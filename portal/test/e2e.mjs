@@ -156,11 +156,15 @@ await session("SharePoint · administrator · header, view modes, every write", 
   await page.waitForSelector("h1:has-text('Form I-9')");
   assert.equal(await page.locator(".crumb-back").count(), 1);
   await btn("Flag for review").click();
-  await page.locator(".fd-panel textarea").fill("Citation changed in the 2026 rule.");
+  const longUrl = "https://syr.sharepoint.com/sites/compliance/Shared%20Documents/Forms/AllItems.aspx?id=" + "AAkALgAAAAAAHYQDEapmEc2byACqAC".repeat(6);
+  await page.locator(".fd-panel textarea").fill("Citation changed in the 2026 rule. See " + longUrl);
   await btn("Submit flag").click();
   await toast(/Flag submitted to the compliance office/);
   const flag = sp["Flags List"].at(-1);
-  assert.equal(flag.FunctionId, 202); assert.equal(flag.field_1, "Citation changed in the 2026 rule.");
+  assert.equal(flag.FunctionId, 202); assert.equal(flag.field_1, "Citation changed in the 2026 rule. See " + longUrl);
+  // a long URL in the comment wraps inside the note instead of running past it
+  await page.waitForSelector(".fd-flagnote");
+  assert.ok(await page.locator(".fd-flagnote").evaluate(e => e.scrollWidth <= e.clientWidth + 1), "the flag comment fits its box");
   assert.equal(flag.field_2, "Manual"); assert.equal(flag.field_3, false); assert.equal(flag.FlaggedById, 101);
   assert.equal(flag.RespondentEmail, "CRuiz@syr.edu", "the directory's email for the signed-in user");
 

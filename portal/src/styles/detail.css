@@ -23,7 +23,7 @@
 .fd-panel-a{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
 .fd-body{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:36px;padding-top:28px;padding-bottom:56px;align-items:start}
 .fd-main{background:#fff;border:1px solid #E2E5EA;padding:26px 28px}
-.fd-flagnote{border-left-color:#F76900;margin-bottom:20px}
+.fd-flagnote{border-left-color:#F76900;margin-bottom:20px;overflow-wrap:break-word;word-break:break-word}
 .dlrow{display:flex;gap:10px;align-items:center;padding:9px 12px;border:1px solid #E2E5EA;border-radius:4px;margin-bottom:6px;flex-wrap:wrap}
 .gaprow{border:1px solid #E2E5EA;border-left:3px solid #DC2626;border-radius:4px;padding:10px 12px;margin-bottom:8px;background:#fff}
 .fd-rail{position:sticky;top:16px;display:flex;flex-direction:column;gap:14px}
