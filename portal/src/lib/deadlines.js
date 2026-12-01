@@ -20,11 +20,13 @@ export function cadenceMonths(cad) {
   if (is(["Quarterly"])) return 3;
   if (is(["Semiannual", "Semi-Annual", "Semi-Annually", "Semiannually"])) return 6;
   if (is(["Annual", "Annually", "Yearly"])) return 12;
-  if (is(["Biennial", "Biennially", "Every 2 Years"])) return 24;
-  if (is(["Triennial", "Triennially", "Every 3 Years"])) return 36;
-  if (is(["Every 4 Years"])) return 48;
-  if (is(["Every 5 Years"])) return 60;
-  if (is(["Every 10 Years"])) return 120;
+  /* Biennial and Every 2 years (two su_cadence options) are the same 24 months */
+  if (is(["Biennial", "Biennially"])) return 24;
+  if (is(["Triennial", "Triennially"])) return 36;
+  /* the su_cadence options Every 2 years to Every 10 years, and the same
+     words as SharePoint text, in either case */
+  const years = /^every\s+(\d+)\s+years?$/i.exec(c);
+  if (years && +years[1] >= 2 && +years[1] <= 10) return 12 * +years[1];
   return 0;
 }
 

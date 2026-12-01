@@ -1055,7 +1055,9 @@ await session("Dataverse · an administrator edits, adds and deletes deadlines",
   assert.equal(await modal().locator("#dle-fn").isDisabled(), true, "the function is fixed");
   assert.equal(await modal().locator("#dle-name").inputValue(), "I-9 internal audit sample | 3/15/2026", "the shown name, without the record number");
   assert.equal(await modal().locator("#dle-cadence").inputValue(), "Quarterly");
-  assert.deepEqual(await modal().locator("#dle-cadence option").allInnerTexts(), ["Annual", "Semi-Annual", "Quarterly", "Monthly", "One-Time", "As Needed"]);
+  assert.deepEqual(await modal().locator("#dle-cadence option").allInnerTexts(), ["Annual", "Semi-Annual", "Quarterly", "Monthly",
+    "Every 2 years", "Every 3 years", "Every 4 years", "Every 5 years", "Every 6 years", "Every 7 years", "Every 8 years", "Every 9 years", "Every 10 years",
+    "One-Time", "As Needed"]);
   assert.match(await modal().locator(".dle-changed").innerText(), /Not changed on the portal yet/);
   // completed Sep 10, 2026: Quarterly to Annual counts a year from the completion
   await modal().locator("#dle-cadence").selectOption("Annually");
@@ -1078,6 +1080,25 @@ await session("Dataverse · an administrator edits, adds and deletes deadlines",
   await modal().locator("#dle-name").fill("Changed and cancelled");
   await btn("Cancel", modal()).click();
   assert.equal(row(G(402)).su_name, "202 | I-9 internal audit sample | 3/15/2026", "Cancel writes nothing");
+  // a multi-year cadence: five years from the last completion, saved as its own option
+  await page.locator(".dlrow", { hasText: "I-9 internal audit sample" }).click({ position: { x: 30, y: 12 } });
+  await modal().locator("#dle-cadence").selectOption("Every 5 years");
+  assert.equal(await modal().locator(".dle-preview").innerText().then(t => t.split(".")[0] + "."), "Next due date will change from Sep 10, 2027 to Sep 10, 2031.");
+  await btn("Save changes", modal()).click();
+  await toast(/Deadline saved/);
+  assert.deepEqual([row(G(402)).su_duedate, row(G(402)).su_cadence, row(G(402)).su_cadencetext, row(G(402)).su_deadlinetype],
+    ["2031-09-10", 111230004, "Every 5 years", 100000070]);
+  // a Biennial row opens on Every 2 years, the same interval, and saving it leaves Biennial stored
+  row(G(402)).su_cadence = 100000014; row(G(402)).su_cadencetext = "Biennial";
+  await page.reload();
+  await page.waitForSelector("h1:has-text('Form I-9')");
+  await page.locator(".dlrow", { hasText: "I-9 internal audit sample" }).click({ position: { x: 30, y: 12 } });
+  assert.equal(await modal().locator("#dle-cadence").inputValue(), "Every 2 years");
+  assert.doesNotMatch((await modal().locator("#dle-cadence option").allInnerTexts()).join("|"), /as entered/);
+  await modal().locator("#dle-desc").fill("Sample 30 new-hire forms.");
+  await btn("Save changes", modal()).click();
+  await toast(/Deadline saved/);
+  assert.deepEqual([row(G(402)).su_cadence, row(G(402)).su_narrative], [100000014, "Sample 30 new-hire forms."], "the cadence is not rewritten");
 
   // add: name and due date are required
   await btn("Add deadline").click();

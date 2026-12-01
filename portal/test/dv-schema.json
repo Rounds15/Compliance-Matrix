@@ -214,7 +214,16 @@
     "100000013": "Monthly",
     "100000014": "Biennial",
     "100000015": "Ongoing",
-    "100000016": "One-time"
+    "100000016": "One-time",
+    "111230001": "Every 2 years",
+    "111230002": "Every 3 years",
+    "111230003": "Every 4 years",
+    "111230004": "Every 5 years",
+    "111230005": "Every 6 years",
+    "111230006": "Every 7 years",
+    "111230007": "Every 8 years",
+    "111230008": "Every 9 years",
+    "111230009": "Every 10 years"
    },
    "su_offsetunit": {
     "100000080": "Days",

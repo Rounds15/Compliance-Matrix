@@ -46,5 +46,50 @@
         <label description="One-time" languagecode="1033"/>
       </labels>
     </option>
+    <option value="111230001" IsHidden="0">
+      <labels>
+        <label description="Every 2 years" languagecode="1033"/>
+      </labels>
+    </option>
+    <option value="111230002" IsHidden="0">
+      <labels>
+        <label description="Every 3 years" languagecode="1033"/>
+      </labels>
+    </option>
+    <option value="111230003" IsHidden="0">
+      <labels>
+        <label description="Every 4 years" languagecode="1033"/>
+      </labels>
+    </option>
+    <option value="111230004" IsHidden="0">
+      <labels>
+        <label description="Every 5 years" languagecode="1033"/>
+      </labels>
+    </option>
+    <option value="111230005" IsHidden="0">
+      <labels>
+        <label description="Every 6 years" languagecode="1033"/>
+      </labels>
+    </option>
+    <option value="111230006" IsHidden="0">
+      <labels>
+        <label description="Every 7 years" languagecode="1033"/>
+      </labels>
+    </option>
+    <option value="111230007" IsHidden="0">
+      <labels>
+        <label description="Every 8 years" languagecode="1033"/>
+      </labels>
+    </option>
+    <option value="111230008" IsHidden="0">
+      <labels>
+        <label description="Every 9 years" languagecode="1033"/>
+      </labels>
+    </option>
+    <option value="111230009" IsHidden="0">
+      <labels>
+        <label description="Every 10 years" languagecode="1033"/>
+      </labels>
+    </option>
   </options>
 </optionset>

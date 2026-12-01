@@ -7,7 +7,7 @@ import { nextOccurrence, cadenceMonths, recalcDue } from "../src/lib/deadlines.j
 import { addMonths, monthDiff, fiscalQ, fiscalTarget, toDay } from "../src/lib/dates.js";
 import { normRisk } from "../src/lib/risk.js";
 import { mapLists, LISTS } from "../src/data/adapters/sharepoint.js";
-import { mapTables, DEFAULT_SETS, WEBAPI_FIELDS } from "../src/data/adapters/dataverse.js";
+import { mapTables, DEFAULT_SETS, WEBAPI_FIELDS, CADENCE } from "../src/data/adapters/dataverse.js";
 import { readFileSync } from "node:fs";
 import { buildDataset, functionsFor, visibleDeadlines, roleOn, NOBODY, deadlineTitle } from "../src/data/model.js";
 import { createSampleAdapter } from "../src/data/adapters/sample.js";
@@ -72,6 +72,46 @@ test("cadence vocabulary matches CadenceMonths()", () => {
   assert.equal(cadenceMonths("Every 2 Years"), 24);
   assert.equal(cadenceMonths("Ongoing"), 0);
   assert.equal(cadenceMonths(""), 0);
+});
+test("multi-year cadences: Every 2 years to Every 10 years, and Biennial the same as Every 2 years", () => {
+  for (let n = 2; n <= 10; n++) {
+    assert.equal(cadenceMonths(`Every ${n} years`), 12 * n, `Every ${n} years`);
+    assert.equal(cadenceMonths(`Every ${n} Years`), 12 * n, "SharePoint's capitalized form");
+  }
+  assert.equal(cadenceMonths("Biennial"), cadenceMonths("Every 2 years"));
+  assert.equal(cadenceMonths("Triennial"), cadenceMonths("Every 3 years"));
+  assert.equal(cadenceMonths("Every 1 years"), 0, "not an option");
+  assert.equal(cadenceMonths("Every 11 years"), 0, "not an option");
+});
+test("multi-year cadences: completing a deadline rolls it a whole interval forward", () => {
+  // completed on its due date, seen after the 30-day hold
+  const today = D("2026-12-15");
+  for (let n = 2; n <= 10; n++) {
+    const r = nextOccurrence(D("2026-10-01"), `Every ${n} years`, D("2026-10-01"), today);
+    assert.deepEqual(r.next, D(`${2026 + n}-10-01`), `Every ${n} years`);
+    assert.equal(r.status, "Upcoming");
+  }
+  // a base date several intervals back steps by whole intervals, never one year at a time
+  assert.deepEqual(nextOccurrence(D("2014-06-30"), "Every 5 years", D("2024-07-15"), today).next, D("2029-06-30"));
+  assert.deepEqual(nextOccurrence(D("2014-06-30"), "Every 5 years", null, today).next, D("2024-06-30"), "the missed 2024 one stays due");
+  // Biennial and Every 2 years give the same dates
+  for (const [base, done] of [["2022-03-31", "2026-04-02"], ["2023-11-15", null], ["2024-01-31", "2024-02-01"]]) {
+    const a = nextOccurrence(D(base), "Biennial", done && D(done), today), b = nextOccurrence(D(base), "Every 2 years", done && D(done), today);
+    assert.deepEqual([a.next, a.status], [b.next, b.status], base);
+  }
+  // an administrator switching to a multi-year cadence counts from the last completion
+  assert.deepEqual(recalcDue({ cadence: "Every 3 years", lastDone: D("2026-10-01"), currentDue: D("2027-10-01"), today }), D("2029-10-01"));
+});
+test("multi-year cadences: the Dataverse option values read as their labels", () => {
+  assert.equal(CADENCE[100000014], "Biennial");
+  assert.deepEqual([111230001, 111230002, 111230003, 111230004, 111230005, 111230006, 111230007, 111230008, 111230009].map(v => CADENCE[v]),
+    ["Every 2 years", "Every 3 years", "Every 4 years", "Every 5 years", "Every 6 years", "Every 7 years", "Every 8 years", "Every 9 years", "Every 10 years"]);
+  const schema = readFileSync(new URL("../../solution/schema/dataverse-schema.yaml", import.meta.url), "utf8");
+  for (const [v, label] of Object.entries(CADENCE)) assert.match(schema, new RegExp(`value: ${v}, label: ${label} }`), "the schema has " + label);
+  const raw = mapTables({ deadlines: [{ su_compliancedeadlineid: "d1", _su_function_value: "f1", su_name: "Inventory", su_duedate: "2026-10-01", su_cadence: 111230006,
+    su_completeddate: "2026-10-01", su_complete: false }] });
+  assert.equal(raw.deadlines[0].cadence, "Every 7 years");
+  assert.deepEqual(nextOccurrence(raw.deadlines[0].base, raw.deadlines[0].cadence, raw.deadlines[0].lastDone, D("2026-12-15")).next, D("2033-10-01"));
 });
 test("a missed annual deadline stays overdue on its latest occurrence", () => {
   const r = nextOccurrence(D("2025-03-31"), "Annual", null, T);

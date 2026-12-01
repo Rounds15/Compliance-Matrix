@@ -42,7 +42,9 @@ export const DEFAULT_SETS = {
 
 /* choice codes from dataverse-schema.yaml */
 export const RISK = { 100000001: "High", 100000002: "Moderate", 100000003: "Low" };
-export const CADENCE = { 100000010: "Annually", 100000011: "Semiannual", 100000012: "Quarterly", 100000013: "Monthly", 100000014: "Biennial", 100000015: "Ongoing", 100000016: "One-time" };
+export const CADENCE = { 100000010: "Annually", 100000011: "Semiannual", 100000012: "Quarterly", 100000013: "Monthly", 100000014: "Biennial", 100000015: "Ongoing", 100000016: "One-time",
+  /* the multi-year options: Every 2 years (111230001) is the same interval as Biennial */
+  ...Object.fromEntries([2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => [111230000 + n - 1, `Every ${n} years`])) };
 export const GAP_STATUS = { 100000020: "Open", 100000022: "In Progress", 100000021: "Closed" };
 export const ROLE = { 100000030: "Executive Owner", 100000031: "Unit Owner", 100000032: "Compliance Owner", 100000033: "General Counsel", 100000034: "Support" };
 export const SUB = { 100000040: "Primary", 100000041: "Advisory", 100000042: "Support" };

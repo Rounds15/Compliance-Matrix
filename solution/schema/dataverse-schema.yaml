@@ -54,6 +54,17 @@ choices:
       - { value: 100000014, label: Biennial }
       - { value: 100000015, label: Ongoing }
       - { value: 100000016, label: One-time }
+      # added on the environment (publisher option prefix 11123); Every 2 years
+      # is the same interval as Biennial
+      - { value: 111230001, label: Every 2 years }
+      - { value: 111230002, label: Every 3 years }
+      - { value: 111230003, label: Every 4 years }
+      - { value: 111230004, label: Every 5 years }
+      - { value: 111230005, label: Every 6 years }
+      - { value: 111230006, label: Every 7 years }
+      - { value: 111230007, label: Every 8 years }
+      - { value: 111230008, label: Every 9 years }
+      - { value: 111230009, label: Every 10 years }
   su_deadlinetype:
     displayName: Deadline Type
     description: >-

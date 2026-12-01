@@ -12,13 +12,15 @@ import { fmtDate, isoDate, toDay } from "../lib/dates.js";
 /* [stored value, label]: the stored values are the su_cadence choice labels
    the reminder flow reads */
 export const CADENCES = [["Annually", "Annual"], ["Semiannual", "Semi-Annual"], ["Quarterly", "Quarterly"],
-  ["Monthly", "Monthly"], ["One-time", "One-Time"], ["Ongoing", "As Needed"]];
+  ["Monthly", "Monthly"], ...[2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => [`Every ${n} years`, `Every ${n} years`]),
+  ["One-time", "One-Time"], ["Ongoing", "As Needed"]];
 /* a row's cadence as one of those values, or as it was entered */
 export function cadenceValue(c) {
   const v = String(c || "").trim();
   if (CADENCES.some(([k]) => k === v)) return v;
   const m = cadenceMonths(v);
-  const hit = { 12: "Annually", 6: "Semiannual", 3: "Quarterly", 1: "Monthly" }[m];
+  /* Biennial is shown as Every 2 years: the same 24 months */
+  const hit = { 12: "Annually", 6: "Semiannual", 3: "Quarterly", 1: "Monthly" }[m] || (m >= 24 && m <= 120 && m % 12 === 0 ? `Every ${m / 12} years` : null);
   if (hit) return hit;
   if (/^one[\s-]?time$/i.test(v)) return "One-time";
   if (/^(ongoing|as needed)$/i.test(v)) return "Ongoing";

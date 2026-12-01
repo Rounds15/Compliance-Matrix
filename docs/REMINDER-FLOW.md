@@ -70,8 +70,10 @@ from it the way the canvas app and the portal compute it
 (`portal/src/lib/deadlines.js`, `nextOccurrence`). Do the same in the flow:
 
 - Cadence months: Monthly 1, Quarterly 3, Semiannual 6, Annually 12,
-  Biennial 24 (read `su_cadencetext` for values with no option, such as
-  Bi-monthly 2 or Triennial 36). One-time and Ongoing do not roll.
+  Biennial 24, and Every 2 years to Every 10 years 24 to 120 (12 times the
+  years; Every 2 years is the same 24 months as Biennial). Read
+  `su_cadencetext` for values with no option, such as Bi-monthly 2 or
+  Triennial 36. One-time and Ongoing do not roll.
 - `n` = whole calendar months from `su_duedate` to today, divided by the
   cadence months, rounded down (never below 0).
 - `next` = `su_duedate` plus `n` times the cadence months. If `next` is before
