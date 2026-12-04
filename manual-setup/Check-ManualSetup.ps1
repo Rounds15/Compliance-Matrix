@@ -19,6 +19,8 @@
       parent page Home (Power Pages would add it to every page's head too)
     - README.md gives a ComplianceMatrix/Flow/* setting a value, has
       registration on, or a table permission with more than Read
+    - a table permission names a role other than Authenticated Users or
+      Administrators, or README.md names a testers role
     - a color value (#hex, rgb(), rgba(), hsl()) appears outside the token
       section (2. tokens) of cm-matrix.css, in a template, in a page's files,
       or in cm-core.js, cm-ui.js or cm-site.js. The DDS snapshot (3. dds)
@@ -85,7 +87,11 @@ if ($readme -notmatch '(?m)^\| `Authentication/Registration/Enabled` \| `false` 
 $perms = $readme.Split(@("### Table permissions"), [StringSplitOptions]::None)[1].Split(@("###"), [StringSplitOptions]::None)[0]
 foreach ($m in [regex]::Matches($perms, '(?m)^\| (CM Preview[^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|$')) {
   if ($m.Groups[4].Value.Trim() -ne "Read") { $problems.Add("table permission $($m.Groups[1].Value.Trim()) on $($m.Groups[2].Value.Trim()) is not Read only") }
+  foreach ($role in $m.Groups[5].Value.Split(",")) {
+    if (@("Authenticated Users", "Administrators") -notcontains $role.Trim()) { $problems.Add("table permission $($m.Groups[1].Value.Trim()) on $($m.Groups[2].Value.Trim()) names role '$($role.Trim())'; use Authenticated Users or Administrators") }
+  }
 }
+if ($readme -match 'Testers') { $problems.Add("README.md names a testers role; the preview uses the site's own Authenticated Users role") }
 
 # Syracuse University Digital Design System: colors, fonts and spacing from the tokens
 $colorRx = '(?<![&\w])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b|\b(?:rgba?|hsla?)\(\s*\d'

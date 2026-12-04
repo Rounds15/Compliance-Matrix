@@ -80,7 +80,7 @@
     /* a Matrix page that is still starting: its shell opens the search */
     if (document.getElementById("cm-root")) { window.cmSearchPending = true; return; }
     /* signed out there is no data to search */
-    if (!document.getElementById("cm-config")) { window.location.href = "/compliance-matrix/"; return; }
+    if (!document.getElementById("cm-config")) { window.location.href = "/"; return; }
     import("/cm-ui.js").then(function (m) { m.openSearch(); }).catch(function (err) {
       if (window.console) console.error(err);
     });

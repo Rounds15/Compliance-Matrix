@@ -1,4 +1,4 @@
-/* Compliance Matrix home: the custom JavaScript of the Power Pages page "Compliance Matrix".
+/* Compliance Matrix home: the custom JavaScript of the Power Pages page "Home".
    Paste into the page's Edit code > JavaScript (or the page's
    custom_javascript file in VS Code for the Web).
 

@@ -458,7 +458,7 @@ if (want("vendor")) write(join(WF, "cm-vendor.js"), await vendor());
 
 /* the pages written so far: [source, folder, title, page name, mount call] */
 const PAGE_LIST = [
-  ["ui/Home.jsx", "compliance-matrix", "Compliance Matrix home", "Compliance Matrix", `mountPage({ screen: "Home", Body: Home, backbar: false });`]
+  ["ui/Home.jsx", "home", "Compliance Matrix home", "Home", `mountPage({ screen: "Home", Body: Home, backbar: false });`]
 ];
 if (want("pages")) {
   for (const [p, folder, title, page, mount] of PAGE_LIST) write(join(OUT, "pages", folder, "custom.js"), pageScript(p, { title, page, mount, exportsByUrl }));

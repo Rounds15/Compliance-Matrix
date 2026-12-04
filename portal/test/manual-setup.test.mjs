@@ -96,6 +96,25 @@ test("preview safety: every table permission is Read only", () => {
   for (const r of rows) assert.equal(r[4].trim(), "Read", r[1] + r[2]);
 });
 
+test("roles: the site's own Authenticated Users and Administrators, no separate testers role; Home unrestricted", () => {
+  assert.ok(!/Testers/.test(readme), "no testers role in the README");
+  const sec = readme.split("### Table permissions")[1].split("###")[0];
+  const rows = [...sec.matchAll(/^\| (CM Preview[^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|$/gm)];
+  for (const r of rows) for (const role of r[5].split(",").map(x => x.trim()))
+    assert.ok(["Authenticated Users", "Administrators"].includes(role), r[1] + r[2] + ": " + role);
+  const list = readme.split("## Page list")[1].split("\n---")[0];
+  const pages = [...list.matchAll(/^\| \d+ \|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|/gm)];
+  assert.ok(pages.length >= 14);
+  for (const r of pages) {
+    const who = r[5].trim();
+    assert.ok(/^(unrestricted|from |Authenticated Users, Administrators$|Administrators$|Authenticated Users$)/.test(who), r[1] + ": " + who);
+  }
+  assert.match(pages[0][2], /`\/`/, "page 1 is the site's Home page at /");
+  assert.match(pages[0][5], /^ unrestricted/, "Home stays unrestricted");
+  assert.match(readme, /Site visibility/, "the README says the site's access list limits who can get in");
+  assert.match(readme, /redirect from `\/compliance-matrix\/`\s+to `\/`/, "the README notes the redirect live needs");
+});
+
 test("the README's Web API settings are exactly what the Dataverse adapter reads", () => {
   for (const [t, fields] of Object.entries(WEBAPI_FIELDS)) {
     assert.equal(settings[`Webapi/${t}/enabled`], "`true`", t);

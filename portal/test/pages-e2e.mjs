@@ -45,7 +45,7 @@ const ready = page => page.waitForSelector("#cm-main .hm-hero, #cm-main .ph, #cm
 await session("Home · draws, preview banner, web files at their partial URLs with ?v=", { admin: true }, async (page, portal) => {
   const asked = [];
   page.on("request", r => asked.push(new URL(r.url()).pathname + new URL(r.url()).search));
-  await page.goto(portal.base + "/compliance-matrix/");
+  await page.goto(portal.base + "/");
   await ready(page);
   assert.equal(await page.locator(".cm-preview-banner").innerText(), "Preview site. Changes are not saved.");
   const pos = await page.locator(".cm-preview-banner").evaluate(e => getComputedStyle(e).position);
@@ -65,7 +65,7 @@ await session("Home · draws, preview banner, web files at their partial URLs wi
 });
 
 await session("Header · menus from Main navigation, current page, dropdowns open and close", { admin: true }, async (page, portal) => {
-  await page.goto(portal.base + "/compliance-matrix/");
+  await page.goto(portal.base + "/");
   await ready(page);
   const tops = await page.locator(".cm-nav > a.navbtn, .cm-nav > .cmh-dd > button.navbtn").allInnerTexts();
   assert.deepEqual(tops.map(t => t.trim()), ["Home", "Browse", "Risk and Reporting", "Executive Team"]);
@@ -84,7 +84,7 @@ await session("Header · menus from Main navigation, current page, dropdowns ope
 });
 
 await session("Header · a non-administrator's menu leaves out the administrator pages; no View as", { admin: false, user: { email: "jsmith@syr.edu", name: "Jordan Smith" } }, async (page, portal) => {
-  await page.goto(portal.base + "/compliance-matrix/");
+  await page.goto(portal.base + "/");
   await ready(page);
   await page.locator("button.navbtn", { hasText: "Risk and Reporting" }).click();
   assert.deepEqual(await page.locator(".menu:not([hidden]) .mi-t").allInnerTexts(), ["Gap Tracker"]);
@@ -93,19 +93,26 @@ await session("Header · a non-administrator's menu leaves out the administrator
 });
 
 await session("Phone · the menu button opens the drawer from the same links", { admin: true }, async (page, portal) => {
-  await page.goto(portal.base + "/compliance-matrix/");
+  await page.goto(portal.base + "/");
   await ready(page);
   assert.equal(await page.locator(".cm-nav").isVisible(), false);
   await page.locator("#cmh-hamb").click();
   assert.ok(await page.locator("#cmh-drawer").isVisible());
   const t = await page.locator("#cmh-drawer").innerText();
   for (const s of ["Home", "Browse", "Compliance Functions", "Risk and Reporting", "Gap Tracker", "Executive Team", "Definitions"]) assert.ok(t.toLowerCase().includes(s.toLowerCase()), s);
+  /* as on live: Home first, the two groups, then More with Executive Team and Definitions */
+  const order = await page.locator("#cmh-drawer > .di, #cmh-drawer > .dgrp").evaluateAll(es => es.map(e => e.textContent.trim().replace(/\s+/g, " ")));
+  assert.equal(order[0], "Home");
+  const more = order.findIndex(x => /^More$/i.test(x));
+  assert.ok(more > 0, "a More group: " + order.join(" | "));
+  assert.deepEqual(order.slice(more + 1), ["Executive Team", "Definitions"]);
+  assert.equal(await page.locator('#cmh-drawer > a.di[href="/"] svg').count(), 1, "Home has its icon");
   await page.keyboard.press("Escape");
   assert.equal(await page.locator("#cmh-drawer").isVisible(), false);
 }, { width: 390 });
 
 await session("View as · kept from page to page in the tab, banner and Home follow it", { admin: true }, async (page, portal) => {
-  await page.goto(portal.base + "/compliance-matrix/");
+  await page.goto(portal.base + "/");
   await ready(page);
   const sel = page.locator(".util-role select");
   const other = await sel.locator("optgroup option").evaluateAll(os => os.map(o => ({ v: o.value, t: o.textContent })).find(o => o.t !== "Camila Ruiz"));
@@ -124,7 +131,7 @@ await session("View as · kept from page to page in the tab, banner and Home fol
 });
 
 await session("Search · Ctrl K, \"/\" and the buttons open the quick search; a function opens /function/?id=", { admin: true }, async (page, portal) => {
-  await page.goto(portal.base + "/compliance-matrix/");
+  await page.goto(portal.base + "/");
   await ready(page);
   await page.keyboard.press("Control+k");
   await page.waitForSelector(".pal");
@@ -146,8 +153,9 @@ await session("Search · Ctrl K, \"/\" and the buttons open the quick search; a 
 });
 
 await session("Search · on a page that is not a Matrix page, the same search loads on its own", { admin: true }, async (page, portal) => {
-  await page.goto(portal.base + "/");
+  await page.goto(portal.base + "/profile");
   await page.waitForSelector(".hdr");
+  assert.equal(await page.locator("#cm-root").count(), 0);
   await page.keyboard.press("Control+k");
   await page.waitForSelector(".pal", { timeout: 15000 });
   await page.locator(".pal input").fill("Deadlines");
@@ -155,12 +163,12 @@ await session("Search · on a page that is not a Matrix page, the same search lo
 });
 
 await session("Home · figures and buttons go to the other pages' addresses", { admin: true }, async (page, portal) => {
-  await page.goto(portal.base + "/compliance-matrix/");
+  await page.goto(portal.base + "/");
   await ready(page);
   const target = async click => {
     const [req] = await Promise.all([page.waitForRequest(r => r.isNavigationRequest()), click()]);
     const u = new URL(req.url());
-    await page.goto(portal.base + "/compliance-matrix/"); await ready(page);
+    await page.goto(portal.base + "/"); await ready(page);
     return u.pathname + u.search;
   };
   assert.equal(await target(() => page.locator(".hm-fig").nth(0).click()), "/browse/functions/?mine=1");
@@ -175,20 +183,49 @@ await session("Home · figures and buttons go to the other pages' addresses", { 
   assert.match(await target(() => row.click()), /^\/function\/\?id=[0-9a-f-]{36}$/);
 });
 
-await session("Old addresses · /compliance-matrix/#/... goes to the new page", { admin: true }, async (page, portal) => {
+await session("Old addresses · /#/... (the old /compliance-matrix/#/... once live redirects it) goes to the new page", { admin: true }, async (page, portal) => {
   for (const [from, to] of [["#/deadlines", "/browse/deadlines/"], ["#/functions?q=clery", "/browse/functions/?q=clery"], ["#/gaps", "/risk/gaps/"],
     ["#/functions/00000000-0000-4000-8000-000000000101", "/function/?id=00000000-0000-4000-8000-000000000101"], ["#/executives", "/executive-team/"],
     ["#/directory?person=42", "/browse/directory/?person=42"], ["#/definitions", "/definitions/"]]) {
     await page.goto("about:blank");
-    await page.goto(portal.base + "/compliance-matrix/" + from).catch(e => { if (!/interrupted/.test(e.message)) throw e; });
-    await page.waitForURL(u => u.pathname !== "/compliance-matrix/", { timeout: 15000 });
+    await page.goto(portal.base + "/" + from).catch(e => { if (!/interrupted/.test(e.message)) throw e; });
+    await page.waitForURL(u => u.pathname !== "/", { timeout: 15000 });
     const u = new URL(page.url());
     assert.equal(u.pathname + u.search, to, from);
   }
 });
 
+await session("Signed out · Home sends the visitor to sign in, keeping the address (old #/... included)", { user: null }, async (page, portal) => {
+  await page.goto(portal.base + "/#/deadlines");
+  await page.waitForURL(u => u.pathname === "/SignIn", { timeout: 15000 });
+  assert.equal(new URL(page.url()).searchParams.get("returnUrl"), "/#/deadlines");
+  /* a restricted page: Power Pages itself sends the visitor to sign in */
+  await page.goto(portal.base + "/browse/deadlines/");
+  assert.equal(new URL(page.url()).pathname, "/SignIn");
+  assert.equal(new URL(page.url()).searchParams.get("returnUrl"), "/browse/deadlines/");
+});
+
+await session("Footer · the live Matrix's columns, Home at /", { admin: true }, async (page, portal) => {
+  await page.goto(portal.base + "/");
+  await ready(page);
+  const cols = await page.locator(".ftr .cols > div").evaluateAll(ds => ds.filter(d => d.querySelector(":scope > .fh")).map(d => [d.querySelector(".fh").textContent.trim(), [...d.querySelectorAll(":scope > a")].map(a => a.textContent.trim() + " " + a.getAttribute("href"))]));
+  assert.deepEqual(cols.slice(1), [
+    ["Browse", ["Compliance Functions /browse/functions/", "Deadlines /browse/deadlines/", "Directory /browse/directory/", "Executive Team /executive-team/", "Definitions /definitions/"]],
+    ["Risk and Reporting", ["Gap Tracker /risk/gaps/", "Risk Dashboard /risk/dashboard/", "Reporting /risk/reporting/", "Flagged Items /risk/flags/"]],
+    ["This site", ["Home /"]],
+    ["Resources", ["Compliance Home Page https://finance.syr.edu/office-of-compliance/", "University Policies https://policies.syr.edu/policies/", "Report a Concern https://finance.syr.edu/office-of-compliance/confidential-hotline/", "Power BI Reports https://app.powerbi.com"]]
+  ]);
+  assert.equal(await page.locator(".hdr .lockup").getAttribute("href"), "/");
+});
+
+await session("Header · Home is highlighted only on /", { admin: true }, async (page, portal) => {
+  await page.goto(portal.base + "/profile");
+  await page.waitForSelector(".hdr");
+  assert.equal(await page.locator(".cm-nav a.navbtn.on").count(), 0);
+});
+
 await session("Preview safety · the page is given no flow, and nothing is written while browsing", { admin: true }, async (page, portal) => {
-  await page.goto(portal.base + "/compliance-matrix/");
+  await page.goto(portal.base + "/");
   await ready(page);
   const flows = await page.locator("#cm-config").evaluate(e => Object.entries(e.dataset).filter(([k]) => k.startsWith("flow")).map(([, v]) => v));
   assert.equal(flows.length, 6);
@@ -198,7 +235,7 @@ await session("Preview safety · the page is given no flow, and nothing is writt
 });
 
 await session("Admin list · the View as query is limited to this website", { admin: true }, async (page, portal) => {
-  await page.goto(portal.base + "/compliance-matrix/");
+  await page.goto(portal.base + "/");
   await ready(page);
   assert.ok(portal.fetchxml.some(x => /powerpagesiteid" operator="eq" value="11111111-2222-4333-8444-555555555555"/.test(x)));
 });
@@ -224,7 +261,7 @@ async function renderedFonts(page, selector) {
 }
 
 await session("Fonts · Sherman Sans in the header subtitle, header links, menus and footer, serif text still Sherman Serif, with the Power Pages theme and its a, .a { font-family: Arial } rule loaded", { admin: true }, async (page, portal) => {
-  await page.goto(portal.base + "/compliance-matrix/");
+  await page.goto(portal.base + "/");
   await ready(page);
   await page.evaluate(() => document.fonts.ready);
   /* the theme is there and would give Arial: to body, and (portalbasictheme.css,

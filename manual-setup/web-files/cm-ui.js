@@ -1149,7 +1149,7 @@ function NoAccess() {
 /* Where each screen lives on the site. These match the page list in
    manual-setup/README.md; change both together. */
 const PAGES = {
-  Home: "/compliance-matrix/",
+  Home: "/",
   Functions: "/browse/functions/",
   Deadlines: "/browse/deadlines/",
   Directory: "/browse/directory/",
@@ -1206,9 +1206,10 @@ function pageUrl(screen, opts = {}) {
   return base;
 }
 
-/* Old single-page addresses (/compliance-matrix/#/deadlines,
-   #/functions/<id>, #/functions?q=) still arrive from bookmarks and from
-   calendar invitations. The Home page sends them to the new page. */
+/* Old single-page addresses (#/deadlines, #/functions/<id>,
+   #/functions?q=, after /compliance-matrix/ on live) still arrive from
+   bookmarks and from calendar invitations. The Home page ("/") sends them
+   to the new page. */
 const OLD = { definitions: "Definitions", functions: "Functions", deadlines: "Deadlines", directory: "Directory",
   executives: "Executive Team", gaps: "Gap Tracker", risk: "Risk Dashboard", reporting: "Reporting", flags: "Flagged Items" };
 function oldHashUrl(hash) {
@@ -1392,6 +1393,14 @@ function configElement() {
   return el;
 }
 
+/* the site's sign-in page (the Header's Sign in link names it), returning
+   to this address */
+export function signInUrl() {
+  const a = document.querySelector("[data-cm-signin]");
+  const base = (a && a.getAttribute("data-cm-signin")) || "/SignIn";
+  return base + "?returnUrl=" + encodeURIComponent(window.location.pathname + window.location.search + window.location.hash);
+}
+
 function whenReady(fn) {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn, { once: true });
   else fn();
@@ -1409,6 +1418,9 @@ function mountPage({ screen, Body, access, backbar = true, parentUrl }) {
   whenReady(() => {
     const root = document.getElementById("cm-root");
     if (!root) return;
+    /* signed out (the Header writes #cm-config only for a signed-in user):
+       go to sign in, and come back here, address and #... included */
+    if (!document.getElementById("cm-config")) { window.location.replace(signInUrl()); return; }
     if (screen === "Home") {
       const to = oldHashUrl(window.location.hash);
       if (to) { window.location.replace(to); return; }

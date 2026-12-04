@@ -29,23 +29,35 @@ manual-setup/
 
 | # | Page name | URL (partial URL) | Navigation | Parent page | Who can see it | Status |
 |---|---|---|---|---|---|---|
-| 1 | Compliance Matrix | `/compliance-matrix/` (`compliance-matrix`) | Main navigation | Home | CM Preview Testers, Administrators | **ready** |
-| 2 | Browse | `/browse/` (`browse`) | Main navigation | Home | CM Preview Testers, Administrators | to come |
+| 1 | Home (the Matrix home) | `/` (the site's own Home page) | the site's root | none | unrestricted; signed-out visitors go to sign in | **ready** |
+| 2 | Browse | `/browse/` (`browse`) | Main navigation | Home | Authenticated Users, Administrators | to come |
 | 3 | Compliance Functions | `/browse/functions/` (`functions`) | Main navigation, under Browse | Browse | from Browse | to come |
 | 4 | Deadlines | `/browse/deadlines/` (`deadlines`) | Main navigation, under Browse | Browse | from Browse | to come |
 | 5 | Directory | `/browse/directory/` (`directory`), `?person=` | Main navigation, under Browse | Browse | from Browse | to come |
-| 6 | Risk and Reporting | `/risk/` (`risk`) | Main navigation | Home | CM Preview Testers, Administrators | to come |
+| 6 | Risk and Reporting | `/risk/` (`risk`) | Main navigation | Home | Authenticated Users, Administrators | to come |
 | 7 | Gap Tracker | `/risk/gaps/` (`gaps`) | Main navigation, under Risk and Reporting | Risk and Reporting | from Risk and Reporting | to come |
 | 8 | Compliance Risk Dashboard | `/risk/dashboard/` (`dashboard`) | Main navigation, under Risk and Reporting | Risk and Reporting | Administrators | to come |
 | 9 | Reporting | `/risk/reporting/` (`reporting`) | Main navigation, under Risk and Reporting | Risk and Reporting | Administrators | to come |
 | 10 | Flagged for Review | `/risk/flags/` (`flags`) | Main navigation, under Risk and Reporting | Risk and Reporting | Administrators | to come |
-| 11 | Executive Team | `/executive-team/` (`executive-team`) | Main navigation | Home | CM Preview Testers, Administrators | to come |
-| 12 | Function Detail | `/function/?id=<function ID>` (`function`) | Other pages | Home | CM Preview Testers, Administrators | to come |
-| 13 | Definitions | `/definitions/` (`definitions`) | Other pages | Home | CM Preview Testers, Administrators | to come |
+| 11 | Executive Team | `/executive-team/` (`executive-team`) | Main navigation | Home | Authenticated Users, Administrators | to come |
+| 12 | Function Detail | `/function/?id=<function ID>` (`function`) | Other pages | Home | Authenticated Users, Administrators | to come |
+| 13 | Definitions | `/definitions/` (`definitions`) | Other pages | Home | Authenticated Users, Administrators | to come |
 | 14 | No Access | `/no-access/` (`no-access`) | Other pages | Home | Authenticated Users | to come |
 
 The addresses are also in `PAGES` at the top of the page shell in
 `web-files/cm-ui.js`. Change both together.
+
+There is no separate Compliance Matrix page: the Matrix home is the site's
+own Home page. **When promoting to live:** the live Matrix home is still
+`/compliance-matrix/`, so live needs a redirect from `/compliance-matrix/`
+to `/` (Power Pages Management > Redirects), or bookmarks and the emails'
+`/compliance-matrix/#/...` links stop working. The Home page forwards the
+old `#/...` addresses once they arrive at `/`.
+
+**Who can get in:** the site is private, so its access list (Design Studio
+> Security > Site visibility) is what limits who can sign in. Pages use the
+site's own Authenticated Users role, which Power Pages gives to each
+signed-in contact; there is no separate testers role.
 
 **Needs sign-off before live:** Risk Dashboard, Reporting and Flagged for
 Review are restricted pages here, so Power Pages leaves them out of the
@@ -178,12 +190,16 @@ Power Pages Management > Web Roles, website **Compliance Matrix Preview**:
 | Web role | Notes |
 |---|---|
 | Administrators | the site's own role; it exists on a new site. `ComplianceMatrix/AdminWebRole` names it |
-| CM Preview Testers | **New**: Name `CM Preview Testers`, Website Compliance Matrix Preview |
+| Authenticated Users | the site's own role; it exists on a new site, and Power Pages gives it to each signed-in contact. Nothing to create |
 
-To add a person: Contacts > open the person > form **Portal Contact
-(Enhanced Form)** > Web Roles > Add Existing Web Role. A contact exists
-once the person has signed in to a Power Pages site with their Syracuse
-account.
+To let a person in: add them to the site's access list (Design Studio >
+Security > Site visibility; the site stays **Private**). For a tester
+that is enough: once they sign in, they have Authenticated Users.
+
+To make a person an administrator as well: Contacts > open the person >
+form **Portal Contact (Enhanced Form)** > Web Roles > Add Existing Web
+Role > Administrators. A contact exists once the person has signed in to
+the site with their Syracuse account.
 
 ### Table permissions (Read only)
 
@@ -193,18 +209,18 @@ Delete, Append or Append to.
 
 | Name | Table | Access type | Privileges | Roles |
 |---|---|---|---|---|
-| CM Preview Read | Risk Area (su_riskarea) | Global | Read | CM Preview Testers, Administrators |
-| CM Preview Read | Domain (su_domain) | Global | Read | CM Preview Testers, Administrators |
-| CM Preview Read | Compliance Function (su_compliancefunction) | Global | Read | CM Preview Testers, Administrators |
-| CM Preview Read | Compliance Directory (su_compliancedirectory) | Global | Read | CM Preview Testers, Administrators |
-| CM Preview Read | Function Ownership (su_functionownership) | Global | Read | CM Preview Testers, Administrators |
-| CM Preview Read | Counsel Assignment (su_counselassignment) | Global | Read | CM Preview Testers, Administrators |
-| CM Preview Read | Compliance Deadline (su_compliancedeadline) | Global | Read | CM Preview Testers, Administrators |
-| CM Preview Read | Function Flag (su_functionflag) | Global | Read | CM Preview Testers, Administrators |
-| CM Preview Read links | Function Link (su_functionlink) | Global | Read | CM Preview Testers, Administrators |
-| CM Preview Read gaps | Compliance Gap (su_compliancegap) | Parent: the CM Preview Read permission on Compliance Function, relationship su_compliancefunction_su_compliancegap | Read | CM Preview Testers, Administrators |
+| CM Preview Read | Risk Area (su_riskarea) | Global | Read | Authenticated Users, Administrators |
+| CM Preview Read | Domain (su_domain) | Global | Read | Authenticated Users, Administrators |
+| CM Preview Read | Compliance Function (su_compliancefunction) | Global | Read | Authenticated Users, Administrators |
+| CM Preview Read | Compliance Directory (su_compliancedirectory) | Global | Read | Authenticated Users, Administrators |
+| CM Preview Read | Function Ownership (su_functionownership) | Global | Read | Authenticated Users, Administrators |
+| CM Preview Read | Counsel Assignment (su_counselassignment) | Global | Read | Authenticated Users, Administrators |
+| CM Preview Read | Compliance Deadline (su_compliancedeadline) | Global | Read | Authenticated Users, Administrators |
+| CM Preview Read | Function Flag (su_functionflag) | Global | Read | Authenticated Users, Administrators |
+| CM Preview Read links | Function Link (su_functionlink) | Global | Read | Authenticated Users, Administrators |
+| CM Preview Read gaps | Compliance Gap (su_compliancegap) | Parent: the CM Preview Read permission on Compliance Function, relationship su_compliancefunction_su_compliancegap | Read | Authenticated Users, Administrators |
 | CM Preview Admin read gaps | Compliance Gap (su_compliancegap) | Global | Read | Administrators |
-| CM Preview Self | Contact | Self | Read | CM Preview Testers, Administrators |
+| CM Preview Self | Contact | Self | Read | Authenticated Users, Administrators |
 
 Design Studio makes one permission per table, so "CM Preview Read" is
 eight permissions with the same name (add a table suffix if you prefer).
@@ -369,29 +385,31 @@ those two templates. Keep a copy of the original source before step 1.
 
 ---
 
-## Step 4. Page 1: Compliance Matrix (the Home screen)
+## Step 4. Page 1: Home (the Matrix home, on the site's Home page)
 
-1. Design Studio (preview site) > Pages > Main navigation > **+ Page**:
-   name `Compliance Matrix`, partial URL `compliance-matrix`, start from
-   blank. Make sure it sits directly under Home (not as a subpage).
-2. The page > ... > **Page settings** > Permissions: **Specific roles**,
-   CM Preview Testers and Administrators. Save.
-3. The page > **Edit code** (opens VS Code for the Web). It shows the
-   page's three files:
-   - the page copy (`...webpage.copy.html`): replace everything with
-     `pages/compliance-matrix/page-copy.html`
-   - the custom JavaScript (`...customjs.js`): replace with
-     `pages/compliance-matrix/custom.js`
-   - the custom CSS (`...customcss.css`): replace with
-     `pages/compliance-matrix/custom.css`
+The Matrix home goes on the site's own Home page (`/`), replacing the
+starter content. Do not create a Compliance Matrix page. If you created
+one earlier, delete it (Design Studio > Pages > the page > ... > Delete).
+
+1. Design Studio (preview site) > Pages > **Home** > ... > **Page
+   settings** > Permissions: leave it **unrestricted**. The shared web
+   files and sign-in sit under Home and inherit its permissions, so
+   restricting Home would break them. A signed-out visitor is sent to
+   sign in by the page itself.
+2. Home > **Edit code** (opens VS Code for the Web). It shows the page's
+   three files:
+   - `Home.en-US.webpage.copy.html`: replace everything (the starter
+     content) with `pages/home/page-copy.html`
+   - `Home.en-US.customjs.js`: replace with `pages/home/custom.js`
+   - `Home.en-US.customcss.css`: replace with `pages/home/custom.css`
    Save each file (Ctrl S); VS Code for the Web saves to the site.
-4. Design Studio > **Sync**, then **Preview**.
+3. Design Studio > **Sync**, then **Preview**.
 
-From here on, edit this page only with Edit code. The visual editor can
+From here on, edit Home only with Edit code. The visual editor can
 rewrite the page copy.
 
-**How to check page 1:** open `/compliance-matrix/` on the preview site,
-signed in as someone in CM Preview Testers or Administrators.
+**How to check page 1:** open `/` on the preview site, signed in as
+someone on the site's access list.
 
 - The navy hero, the orange figures band, Assigned to you, Your next
   deadlines, Start here, and the help panels, looking as the live Matrix's
@@ -409,11 +427,14 @@ signed in as someone in CM Preview Testers or Administrators.
   later, so it shows "Page not found" for now).
 - The figures go to `/browse/functions/?mine=1`, `/browse/deadlines/` and
   so on (also later pages).
-- `/compliance-matrix/#/deadlines` goes to `/browse/deadlines/`.
+- `/#/deadlines` goes to `/browse/deadlines/`.
+- In the menu, **Home** is highlighted on `/`.
+- Signed out, `/#/deadlines` goes to sign in, and after signing in you
+  land back on `/#/deadlines` (which then goes to `/browse/deadlines/`).
 - **Preview safety**, F12 > Console, paste and press Enter:
   `Object.entries(document.getElementById("cm-config").dataset).filter(([k]) => k.startsWith("flow"))`
   Every value shown is `""`.
-- Signed in as someone with neither role: Power Pages refuses the page.
+- Someone not on the site's access list: Power Pages refuses to sign them in.
 
 ---
 
