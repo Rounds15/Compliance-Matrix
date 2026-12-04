@@ -42,6 +42,7 @@ export const DEFAULT_SETS = {
 
 /* choice codes from dataverse-schema.yaml */
 export const RISK = { 100000001: "High", 100000002: "Moderate", 100000003: "Low" };
+export const GOVERNING_BODY = { 100000150: "Federal", 100000151: "State", 100000152: "Other" };
 export const CADENCE = { 100000010: "Annually", 100000011: "Semiannual", 100000012: "Quarterly", 100000013: "Monthly", 100000014: "Biennial", 100000015: "Ongoing", 100000016: "One-time",
   /* the multi-year options: Every 2 years (111230001) is the same interval as Biennial */
   ...Object.fromEntries([2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => [111230000 + n - 1, `Every ${n} years`])) };
@@ -51,7 +52,7 @@ export const SUB = { 100000040: "Primary", 100000041: "Advisory", 100000042: "Su
 export const LINK_TYPE = { 100000140: "Statute", 100000141: "Regulation", 100000142: "Guidance", 100000143: "SU Resource" };
 const FLAG_CLEARED = 100000051;
 const invert = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [v, Number(k)]));
-const RISK_CODE = invert(RISK), ROLE_CODE = invert(ROLE), SUB_CODE = invert(SUB), LINK_TYPE_CODE = invert(LINK_TYPE), CADENCE_CODE = invert(CADENCE);
+const RISK_CODE = invert(RISK), ROLE_CODE = invert(ROLE), SUB_CODE = invert(SUB), LINK_TYPE_CODE = invert(LINK_TYPE), CADENCE_CODE = invert(CADENCE), GOVERNING_BODY_CODE = invert(GOVERNING_BODY);
 /* su_deadlinetype: the reminder flow reads Fixed Recurring and One-time rows */
 const DL_TYPE = { fixed: 100000070, ongoing: 100000072, oneTime: 100000074 };
 const typeFor = cadence => (cadence === "One-time" ? DL_TYPE.oneTime : cadence === "Ongoing" ? DL_TYPE.ongoing : DL_TYPE.fixed);
@@ -69,7 +70,7 @@ const SELECT = {
   su_riskarea: "su_riskareaid,su_name,su_colorhex,su_sortorder",
   su_domain: "su_domainid,su_name,_su_riskarea_value",
   su_compliancedirectory: "su_compliancedirectoryid,su_name,su_email,su_jobtitle,su_unit,su_phone,su_location,su_netid,su_active,_su_contact_value",
-  su_compliancefunction: "su_compliancefunctionid,su_name,su_functioncode,_su_riskarea_value,_su_domain_value,su_statute,su_citation,su_statuteurl,su_description,su_reporting,su_deadlinenarrative,su_resourcelabel,su_resourceurl,su_risk,su_assessedrisk,su_lastreviewed,_su_executiveowner_value,_su_unitowner_value,_su_complianceowner_value",
+  su_compliancefunction: "su_compliancefunctionid,su_name,su_functioncode,_su_riskarea_value,_su_domain_value,su_statute,su_citation,su_statuteurl,su_governingbody,su_description,su_reporting,su_deadlinenarrative,su_resourcelabel,su_resourceurl,su_risk,su_assessedrisk,su_lastreviewed,_su_executiveowner_value,_su_unitowner_value,_su_complianceowner_value",
   su_functionownership: "su_functionownershipid,_su_function_value,_su_person_value,su_role,su_subrole",
   su_compliancedeadline: "su_compliancedeadlineid,su_name,_su_function_value,su_duedate,su_cadence,su_cadencetext,su_complete,su_completeddate,su_completedreason,su_notes,su_deadlinetype,su_narrative,su_reportingrequirement,_su_owner_value,_su_changedby_value,su_changedon",
   su_compliancegap: "su_compliancegapid,su_name,su_gapcode,_su_function_value,su_severity,su_status,su_openeddate,su_closeddate,su_targetquarter,su_targetfy,su_note,su_closenote,_su_owner_value,su_responsibleunit,su_gapsource",
@@ -105,7 +106,7 @@ export function mapTables(t) {
   if (t.functions) out.functions = t.functions.map(r => ({
     id: r.su_compliancefunctionid, code: r.su_functioncode || "", name: r.su_name,
     riskAreaId: r._su_riskarea_value || null, domainId: r._su_domain_value || null,
-    statute: r.su_statute, citation: r.su_citation, statuteUrl: r.su_statuteurl,
+    statute: r.su_statute, citation: r.su_citation, statuteUrl: r.su_statuteurl, governingBody: GOVERNING_BODY[r.su_governingbody] || "",
     description: r.su_description, reporting: r.su_reporting, deadline: r.su_deadlinenarrative,
     resourceLabel: r.su_resourcelabel, resourceUrl: r.su_resourceurl,
     risk: RISK[r.su_risk] || "", assessedRisk: RISK[r.su_assessedrisk] || "", lastReviewed: toDay(r.su_lastreviewed),
@@ -214,6 +215,8 @@ export function createDataverseAdapter(cfg) {
   return {
     name: "dataverse",
     label: "Dataverse",
+    /* su_governingbody: the edit form offers it only where it can be saved */
+    governingBody: true,
     tables: ["riskAreas", "domains", "people", "functions", "ownership", "deadlines", "flags", "gaps", "counsel", "links"],
     canLookupPeople: false,
     /* the roles the ownership editor offers (the Ownership Role choices);
@@ -324,6 +327,7 @@ export function createDataverseAdapter(cfg) {
         su_reporting: draft.reporting || "", su_deadlinenarrative: draft.deadline || "",
         su_resourcelabel: draft.resourceLabel || "", su_resourceurl: draft.resourceUrl || "",
         su_risk: RISK_CODE[draft.risk] || null,
+        su_governingbody: GOVERNING_BODY_CODE[draft.governingBody] || null,
         ...bind("su_riskarea", "su_riskarea", draft.topicId),
         ...bind("su_domain", "su_domain", draft.areaId)
       };

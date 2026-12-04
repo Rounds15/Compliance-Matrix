@@ -43,6 +43,13 @@ choices:
       - { value: 100000001, label: High,     color: "#DC2626" }
       - { value: 100000002, label: Moderate, color: "#D97706" }
       - { value: 100000003, label: Low,      color: "#16A34A" }
+  su_governingbody:
+    displayName: Governing Body
+    description: Who issues the obligation a compliance function carries.
+    options:
+      - { value: 100000150, label: Federal }
+      - { value: 100000151, label: State }
+      - { value: 100000152, label: Other }
   su_cadence:
     displayName: Cadence
     description: Recurrence pattern for a fixed-recurring compliance deadline.
@@ -293,6 +300,7 @@ tables:
       - { name: su_statute, displayName: Statute, type: String, maxLength: 4000 }
       - { name: su_citation, displayName: Citation, type: String, maxLength: 4000 }
       - { name: su_statuteurl, displayName: Statute URL, type: String, format: Url, maxLength: 500 }
+      - { name: su_governingbody, displayName: Governing Body, type: Choice, choice: su_governingbody, description: "Federal, State or Other: who issues the obligation. Shown on Function Detail; set by administrators." }
       - name: su_executiveowner
         displayName: Executive Owner
         type: Lookup

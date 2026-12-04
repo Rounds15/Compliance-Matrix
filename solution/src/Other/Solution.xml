@@ -116,6 +116,7 @@
       <RootComponent type="9" schemaName="su_flagsource" behavior="0"/>
       <RootComponent type="9" schemaName="su_flagstatus" behavior="0"/>
       <RootComponent type="9" schemaName="su_gapstatus" behavior="0"/>
+      <RootComponent type="9" schemaName="su_governingbody" behavior="0"/>
       <RootComponent type="9" schemaName="su_linktype" behavior="0"/>
       <RootComponent type="9" schemaName="su_offsetunit" behavior="0"/>
       <RootComponent type="9" schemaName="su_ownershiprole" behavior="0"/>

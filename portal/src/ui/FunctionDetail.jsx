@@ -21,15 +21,18 @@ import { LinkList, LinksEditor, editableLinks } from "./Links.jsx";
 import { DeadlineEditor } from "./DeadlineEditor.jsx";
 import { STATUTE_TYPES, RESOURCE_TYPES, linkProblem, linksKey } from "../data/links.js";
 
+/* su_governingbody's options */
+export const GOVERNING_BODIES = ["Federal", "State", "Other"];
+
 const draftOf = f => f ? { ...f } : {
   id: null, code: "", name: "", topicId: null, topic: "", areaId: null, area: "", statute: "", citation: "",
-  statuteUrl: "", description: "", reporting: "", deadline: "", resourceLabel: "", resourceUrl: "", risk: "Unrated"
+  statuteUrl: "", governingBody: "", description: "", reporting: "", deadline: "", resourceLabel: "", resourceUrl: "", risk: "Unrated"
 };
 
 /* the canvas app's edit mode: every field of the record, the ownership chain
    and General Counsel, saved together with "Save changes" */
 function EditForm({ f, d, set, own, setOwn, links, setLinks, tried }) {
-  const { ds } = useApp();
+  const { ds, adapter } = useApp();
   const areas = [...ds.topics].sort((a, b) => a.name.localeCompare(b.name));
   const domains = ds.domains.filter(x => String(x.topicId) === String(d.topicId));
   const text = (k, label, ph) => <div><label className="flab" htmlFor={"fd-" + k}>{label}</label>
@@ -58,6 +61,11 @@ function EditForm({ f, d, set, own, setOwn, links, setLinks, tried }) {
     </Field>
     <OwnersEditor value={own} onChange={setOwn} fallback={f && !f.chain.counsel.length ? f.counsel : null} />
     <Field label="Governing statute">
+      {adapter.governingBody && <div style={{ maxWidth: 260 }}><label className="flab" htmlFor="fd-governingbody">Governing body</label>
+        <select id="fd-governingbody" className="ti" value={d.governingBody || ""} onChange={e => set({ governingBody: e.target.value })}>
+          <option value="">Not recorded</option>
+          {GOVERNING_BODIES.map(g => <option key={g} value={g}>{g}</option>)}
+        </select></div>}
       <div className="frow">{text("statute", "Statute", "Statute")}{text("citation", "Statute citation", "Citation")}</div>
       {text("statuteUrl", "Statute URL", "https://")}
       {links && <LinksEditor all={links} onChange={setLinks} types={STATUTE_TYPES} tried={tried} idPrefix="lk-statute" />}
@@ -161,6 +169,7 @@ export function FunctionDetail({ f, isNew }) {
         <h1>{title}</h1>
         <div className="fd-tags">
           {showRisk && <Risk r={shownRisk} />}
+          {(editing ? d.governingBody : f.governingBody) && <span className="fd-chip fd-gov">{editing ? d.governingBody : f.governingBody}</span>}
           {(editing ? d.statute : f.statute) && <span className="fd-chip">{editing ? d.statute : f.statute}</span>}
           {openGaps.length > 0 && <span className="gapbadge">{openGaps.length} open {openGaps.length === 1 ? "gap" : "gaps"}</span>}
           {flag && <span className="flagb"><Icon n="flag" s={11} sw={2.2} />Flagged for review</span>}
@@ -216,6 +225,7 @@ export function FunctionDetail({ f, isNew }) {
         </> : <>
           <Field label="Governing statute">
             <dl className="kv">
+              <dt>Governing body</dt><dd>{f.governingBody || <span className="sub">Not recorded</span>}</dd>
               <dt>Statute</dt><dd>{f.statute || <span className="sub">Not recorded</span>}</dd>
               <dt>Citation</dt><dd>{f.citation || <span className="sub">Not recorded</span>}</dd>
               <dt>Reference</dt><dd>{f.statuteUrl ? <a href={f.statuteUrl} target="_blank" rel="noopener">{bare(f.statuteUrl)} <Icon n="ext" s={12} style={{ verticalAlign: -1 }} /></a> : <span className="sub">No link recorded</span>}</dd>

@@ -271,6 +271,7 @@
    "su_domain": "lookup:su_domain",
    "su_executiveowner": "lookup:su_compliancedirectory",
    "su_functioncode": "String",
+   "su_governingbody": "Choice",
    "su_isflagged": "Boolean",
    "su_lastreviewed": "DateTime",
    "su_legacyspid": "Integer",
@@ -288,6 +289,11 @@
   "set": "su_compliancefunctions",
   "primaryName": "su_name",
   "choiceLabels": {
+   "su_governingbody": {
+    "100000150": "Federal",
+    "100000151": "State",
+    "100000152": "Other"
+   },
    "su_risk": {
     "100000001": "High",
     "100000002": "Moderate",

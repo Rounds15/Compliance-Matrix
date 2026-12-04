@@ -12,7 +12,7 @@
      domains    {id, name, riskAreaId}
      people     {id, name, email, title, unit, phone, location, netid}
      functions  {id, code, name, riskAreaId, domainId, statute, citation,
-                 statuteUrl, description, reporting, deadline, resourceLabel,
+                 statuteUrl, governingBody?, description, reporting, deadline, resourceLabel,
                  resourceUrl, risk, lastReviewed, fixedOwners?, assessedRisk?}
      ownership  {id, functionId, personId, role, sub}
      counsel    {riskAreaId, personId, isDefault}          (Dataverse only)
@@ -158,6 +158,8 @@ export function buildDataset(raw, { today, meEmail, meName, meContactId }) {
       statute: f.statute || "",
       citation: f.citation || "",
       statuteUrl: f.statuteUrl || "",
+      /* Federal, State or Other (su_governingbody); "" when not set */
+      governingBody: f.governingBody || "",
       description: f.description || "",
       reporting: f.reporting || "",
       deadline: f.deadline || "",

@@ -7,7 +7,7 @@ import { nextOccurrence, cadenceMonths, recalcDue } from "../src/lib/deadlines.j
 import { addMonths, monthDiff, fiscalQ, fiscalTarget, toDay } from "../src/lib/dates.js";
 import { normRisk } from "../src/lib/risk.js";
 import { mapLists, LISTS } from "../src/data/adapters/sharepoint.js";
-import { mapTables, DEFAULT_SETS, WEBAPI_FIELDS, CADENCE } from "../src/data/adapters/dataverse.js";
+import { mapTables, DEFAULT_SETS, WEBAPI_FIELDS, CADENCE, GOVERNING_BODY } from "../src/data/adapters/dataverse.js";
 import { readFileSync } from "node:fs";
 import { buildDataset, functionsFor, visibleDeadlines, roleOn, NOBODY, deadlineTitle } from "../src/data/model.js";
 import { createSampleAdapter } from "../src/data/adapters/sample.js";
@@ -567,4 +567,13 @@ test("a 500 HTML error page from Power Pages reads as its title and a hint, not 
       return true;
     });
   } finally { globalThis.fetch = real; if (!hadWindow) delete globalThis.window; }
+});
+
+test("governing body: the su_governingbody options read as Federal, State and Other, and the page asks for the column", () => {
+  assert.deepEqual(GOVERNING_BODY, { 100000150: "Federal", 100000151: "State", 100000152: "Other" });
+  const schema = readFileSync(new URL("../../solution/schema/dataverse-schema.yaml", import.meta.url), "utf8");
+  for (const [v, label] of Object.entries(GOVERNING_BODY)) assert.match(schema, new RegExp(`value: ${v}, label: ${label} }`));
+  assert.ok(WEBAPI_FIELDS.su_compliancefunction.split(",").includes("su_governingbody"));
+  const raw = mapTables({ functions: [{ su_compliancefunctionid: "f1", su_name: "A", su_governingbody: 100000151 }, { su_compliancefunctionid: "f2", su_name: "B" }] });
+  assert.deepEqual(raw.functions.map(f => f.governingBody), ["State", ""]);
 });

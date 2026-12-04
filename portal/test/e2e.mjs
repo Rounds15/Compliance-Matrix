@@ -614,8 +614,13 @@ await session("Dataverse · administrator · every write", { backend: "dataverse
   const ar = dv.su_archives.at(-1);
   assert.deepEqual([ar.su_recordtype, ar.su_eventtype, ar.su_resolvedby, ar.su_reason, ar.su_functionnumber], ["Deadline Completion", "Completed", "Camila Ruiz", "Published.", 201]);
 
+  // governing body: not set yet, so the detail says so and the header has no tag
+  assert.match(await page.locator(".fd-main").innerText(), /Governing body\s+Not recorded/);
+  assert.equal(await page.locator(".fd-head .fd-gov").count(), 0);
   // edit mode: every field, the ownership chain and General Counsel, saved together
   await btn("Edit this record").click();
+  assert.deepEqual(await page.locator("#fd-governingbody option").allInnerTexts(), ["Not recorded", "Federal", "State", "Other"]);
+  await page.locator("#fd-governingbody").selectOption("Federal");
   const rail = page.locator(".rail-acts .button");
   assert.deepEqual((await rail.allTextContents()).slice(0, 2), ["Save changes", "Cancel"], "Save changes and Cancel lead Take action");
   assert.equal(await btn("Delete this function").count(), 0, "no delete while editing");
@@ -634,6 +639,9 @@ await session("Dataverse · administrator · every write", { backend: "dataverse
   assert.equal(await page.locator(".cm-toast").count(), 1, "one save, one message");
   const fn = dv.su_compliancefunctions.find(r => r.su_compliancefunctionid === G(201));
   assert.equal(fn.su_risk, 100000002);
+  assert.equal(fn.su_governingbody, 100000150, "Federal");
+  assert.equal(await page.locator(".fd-head .fd-gov").innerText(), "Federal", "a tag in the header");
+  assert.match(await page.locator(".fd-main").innerText(), /Governing body\s+Federal/);
   assert.equal(fn.su_deadlinenarrative, "Annually by October 1.\nPublished on the safety site.");
   assert.deepEqual(dv.su_functionownerships.filter(r => r._su_function_value === G(201)).map(r => [r._su_person_value, r.su_role, r.su_subrole]).sort(), [
     [G(100), 100000030, 100000040], [G(101), 100000032, 100000040], [G(100), 100000034, 100000040], [G(104), 100000033, 100000041]].sort(),

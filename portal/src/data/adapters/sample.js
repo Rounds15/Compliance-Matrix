@@ -29,10 +29,13 @@ export function sampleRaw(today = todayFn()) {
     const k = domainKey(r[1], r[2]);
     if (!seen.has(k)) { seen.add(k); domains.push({ id: k, name: r[2], riskAreaId: r[1] }); }
   });
+  /* the preview's governing body, from the citation: a federal one (U.S.C.,
+     C.F.R.) reads as Federal, a New York one as State */
+  const body = cite => /U\.?\s?S\.?\s?C\.?|C\.?\s?F\.?\s?R\.?/i.test(cite || "") ? "Federal" : /\bN\.?\s?Y\.?\b|New York/i.test(cite || "") ? "State" : "";
   /* a spread of last-assessed dates, so the record status reads like live data */
   const functions = S.F.map((r, i) => ({
     id: r[0], code: r[0], riskAreaId: r[1], domainId: domainKey(r[1], r[2]), name: r[3],
-    statute: r[4], citation: r[5], statuteUrl: r[6], description: r[10], reporting: r[11],
+    statute: r[4], citation: r[5], statuteUrl: r[6], governingBody: body(r[5] + " " + r[4]), description: r[10], reporting: r[11],
     deadline: r[12], resourceLabel: r[13], resourceUrl: r[14], risk: LIVE_RISK[r[15]] || r[15], lastReviewed: dt(-(20 + (i * 37) % 340))
   }));
   let n = 0;
@@ -89,6 +92,7 @@ export function createSampleAdapter() {
   return {
     name: "sample",
     label: "Sample data",
+    governingBody: true,
     tables: ["riskAreas", "domains", "people", "functions", "ownership", "deadlines", "flags", "gaps", "counsel", "links"],
     canLookupPeople: true,
     /* the roles the ownership editor offers (the Accountability Structure Role choices) */
@@ -157,7 +161,7 @@ export function createSampleAdapter() {
       const row = {
         id: isNew ? newId("CF") : draft.id, code: isNew ? "" : draft.code, name: draft.name,
         riskAreaId: draft.topicId, domainId: draft.areaId, statute: draft.statute, citation: draft.citation,
-        statuteUrl: draft.statuteUrl, description: draft.description, reporting: draft.reporting,
+        statuteUrl: draft.statuteUrl, governingBody: draft.governingBody || "", description: draft.description, reporting: draft.reporting,
         deadline: draft.deadline, resourceLabel: draft.resourceLabel, resourceUrl: draft.resourceUrl,
         risk: draft.risk === "Unrated" ? "" : draft.risk
       };
