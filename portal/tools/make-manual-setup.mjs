@@ -75,7 +75,7 @@ export function useStore(cfg) {`, "store.js");
   },
   "ui/Header.jsx": c => swap(c, "function ViewAs() {", "export function ViewAs() {", "Header.jsx")
 };
-/* declarations left out: the single-page header (the CM Site Header
+/* declarations left out: the single-page header (the Header
    template draws it now) */
 const DROP = { "ui/Header.jsx": ["Dropdown", "Header", "inBrowse", "inRisk"] };
 /* names that would clash once files share one module */
@@ -343,6 +343,18 @@ async function vendor() {
 }
 
 /* ---------------- CSS ---------------- */
+/* edits Ben made to the preview site's cm-matrix.css by hand, applied to the
+   app layer here so a regenerated file keeps them. Each must match once. */
+const CSS_PATCH = [
+  [".util{background:var(--navy)}", ".util{background:var(--navy);font-family:var(--sans)}"],
+  [".util a{color:var(--cm-blue-30);white-space:nowrap;font-size:12px;", ".util a{color:var(--cm-blue-30);white-space:nowrap;font-size:var(--text-xs);"],
+  [".lockup .unit{display:block;white-space:nowrap;font-size:11px;letter-spacing:.12em;", ".lockup .unit{display:block;white-space:nowrap;font-family:var(--sans);font-size:11px;letter-spacing:.02em;"]
+];
+const patchCss = text => CSS_PATCH.reduce((t, [a, b]) => {
+  if (t.split(a).length !== 2) throw new Error("CSS patch does not match once: " + a);
+  return t.replace(a, b);
+}, text);
+
 async function css(contentFiles) {
   const STY = join(SRC, "styles");
   const [dds] = await new PurgeCSS().purge({
@@ -361,7 +373,7 @@ async function css(contentFiles) {
 ${text.trim()}
 `;
   return `/* cm-matrix.css: the Compliance Matrix stylesheet, for every page of the
-   preview site (the CM Site Header template links it). In this order:
+   preview site (the Header template links it). In this order:
      1. fonts      Sherman Sans and Sherman Serif, from their own web files
      2. tokens     the brand tokens
      3. dds        the SU Digital Design System, the part the pages use
@@ -378,7 +390,7 @@ ${text.trim()}
     part("1. fonts", "@font-face, files at /sherman-*.woff2", fonts),
     part("2. tokens", "brand tokens (portal/src/styles/tokens.css)", read(join(STY, "tokens.css"))),
     part("3. dds", "SU Digital Design System, purged to what the pages use", dds.css),
-    part("4. app", "the design's app layer (app.css)", read(join(STY, "app.css"))),
+    part("4. app", "the design's app layer (app.css)", patchCss(read(join(STY, "app.css")))),
     part("5. detail", "Function Detail (detail.css)", read(join(STY, "detail.css"))),
     part("6. portal", "Power Pages additions (portal.css)", read(join(STY, "portal.css"))),
     part("7. extras", "this build's additions (extras.css)", read(join(STY, "extras.css"))),

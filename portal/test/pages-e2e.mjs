@@ -1,5 +1,5 @@
 /* End-to-end checks for the separate-pages build (manual-setup/), against
-   the mock site in its pages mode: the CM Site Header and CM Site Footer
+   the mock site in its pages mode: the site's Header and Footer
    templates rendered with Liquid around each page's copy and custom
    JavaScript, the shared web files served at their partial URLs, and the
    Dataverse Web API. Settings are the preview site's: every
@@ -223,12 +223,14 @@ async function renderedFonts(page, selector) {
   return out;
 }
 
-await session("Fonts · Sherman Sans in the header subtitle, menus and footer, with the default Power Pages theme loaded", { admin: true }, async (page, portal) => {
+await session("Fonts · Sherman Sans in the header subtitle, header links, menus and footer, with the Power Pages theme and its a, .a { font-family: Arial } rule loaded", { admin: true }, async (page, portal) => {
   await page.goto(portal.base + "/compliance-matrix/");
   await ready(page);
   await page.evaluate(() => document.fonts.ready);
-  /* the theme is there and would give Arial */
+  /* the theme is there and would give Arial: to body, and (portalbasictheme.css,
+     the Design Studio Styling theme) to links themselves */
   assert.match(await page.evaluate(() => getComputedStyle(document.body).fontFamily), /^Arial/);
+  assert.ok(await page.evaluate(() => [...document.styleSheets].some(s => /portalbasictheme\.css/.test(s.href || "") && [...s.cssRules].some(r => r.selectorText === "a, .a" && /Arial/.test(r.style.fontFamily)))), "portalbasictheme.css sets a, .a { font-family: Arial }");
   const checks = {
     "header subtitle": ".hdr .lockup .unit",
     "header title": ".hdr .lockup .app",

@@ -18,7 +18,7 @@ Management (and the site name at the top of Design Studio) says
 ```
 manual-setup/
   web-files/        the shared web files (step 2)
-  web-templates/    CM Site Header, CM Site Footer (step 3)
+  web-templates/    the site's Header and Footer templates (step 3)
   pages/<page>/     each page's page-copy.html, custom.js, custom.css
   Check-ManualSetup.ps1   run before you paste or upload anything
 ```
@@ -270,7 +270,7 @@ no row has a value. Table permissions: open each one; only Read is ticked.
 ### 2a. The CM Assets page (holds the stylesheet)
 
 Power Pages adds each CSS web file whose parent page is **Home** to the head
-of every page, with its own cache stamp. The CM Site Header links
+of every page, with its own cache stamp. The Header template links
 `cm-matrix.css` itself, with `?v=` from `ComplianceMatrix/AssetVersion`, so a
 stylesheet under Home loads twice, and the head copy can be a stale version.
 So the stylesheet sits under its own page instead.
@@ -334,18 +334,20 @@ under Home at the site root.
 
 ## Step 3. Header and footer
 
-Make new templates. Do not paste into the site's standard **Header** or
-**Footer** templates: Design Studio builds the site with those, and
-replacing them stops Design Studio from opening ("Sorry, there's been a
-disconnect").
+The Matrix's header and footer live in the site's built-in **Header** and
+**Footer** web templates, so Design Studio's canvas shows them.
 
-1. Power Pages Management > Web Templates > New: Name `CM Site Header`,
-   Website Compliance Matrix Preview, Source = the whole of
-   `web-templates/cm-site-header.liquid`. Save.
-2. Again: Name `CM Site Footer`, Source = `web-templates/cm-site-footer.liquid`.
-3. Websites > Compliance Matrix Preview > **Header Template** =
-   CM Site Header, **Footer Template** = CM Site Footer. Save.
+1. Power Pages Management > Web Templates > **Header** (website Compliance
+   Matrix Preview): replace Source with the whole of
+   `web-templates/header.liquid`. Save.
+2. Web Templates > **Footer**: replace Source with
+   `web-templates/footer.liquid`. Save.
+3. Websites > Compliance Matrix Preview: **Header Template** = Header,
+   **Footer Template** = Footer. Save.
 4. Design Studio > **Sync**, or `/_services/about` > Clear cache.
+
+Edit these two templates only here, in Power Pages Management. Design
+Studio's **Edit site header** and **Edit site footer** rewrite them.
 
 The menu comes from Main navigation. Until pages 2 to 11 exist it shows
 only what is there; on the Matrix home link it reads "Home", as the
@@ -362,8 +364,8 @@ Matrix's menu does today.
 - Ctrl K opens the search (once the home page below exists; before that it
   can show nothing)
 
-To go back: set the website's Header and Footer Template to the original
-ones.
+To go back: paste the site's original Header and Footer source back into
+those two templates. Keep a copy of the original source before step 1.
 
 ---
 
@@ -415,13 +417,30 @@ signed in as someone in CM Preview Testers or Administrators.
 
 ---
 
+## Handoff guide: rules for this site
+
+- Never use Design Studio's **Edit site header** or **Edit site footer** on
+  this site. They rewrite the Header and Footer web templates, which hold
+  the Matrix's header and footer. Edit those templates in Power Pages
+  Management.
+- Never use the font settings in Design Studio's **Styling** workspace on
+  this site. They write `portalbasictheme.css`, whose font rules (for
+  example `a, .a { font-family: Arial }`) override the brand fonts.
+- After editing a web file, raise `ComplianceMatrix/AssetVersion` by one
+  and clear the cache (`/_services/about` > Clear cache), so browsers and
+  the site fetch the new file.
+- Risk Dashboard, Reporting and Flagged for Review are restricted pages on
+  the preview. This differs from live's current menu and needs sign-off
+  before it goes to live.
+
 ## Changing a file later
 
 1. Edit it: for a web file, replace the file in the record's **File
    Content** field in Power Pages Management (or edit it in VS Code for the
    Web); for a page's code, use Edit code.
-2. If a web file changed, raise `ComplianceMatrix/AssetVersion` by one, so
-   browsers fetch the new file.
+2. If a web file changed, raise `ComplianceMatrix/AssetVersion` by one and
+   clear the cache (`/_services/about` > Clear cache), so browsers and the
+   site fetch the new file.
 3. Run `Check-ManualSetup.ps1` on the repo copy before pasting, and copy
    the edited file back into this folder so the repo stays the record.
 

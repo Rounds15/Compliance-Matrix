@@ -522,6 +522,11 @@ export async function startPortal({ backend = "sharepoint", admin = true, user =
       res.writeHead(200, { "Content-Type": "text/css" });
       return res.end("html body { font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #333; }\nh1, h2, h3, h4, h5, h6 { font-family: Arial, Helvetica, sans-serif; }\n");
     }
+    /* and the Design Studio Styling theme, which gives links their own font */
+    if (url.pathname === "/portalbasictheme.css") {
+      res.writeHead(200, { "Content-Type": "text/css" });
+      return res.end("a, .a { font-family: Arial, Helvetica, sans-serif; }\n");
+    }
     const path = url.pathname;
     const parents = msParents();
     const wf = /^\/(?:([a-z0-9-]+)\/)?((?:cm-|sherman-)[a-z0-9-]+\.(js|css|png|svg|woff2))$/.exec(path);
@@ -562,10 +567,10 @@ export async function startPortal({ backend = "sharepoint", admin = true, user =
     const html = "<!DOCTYPE html><html lang=en><head><meta charset=utf-8><meta name=viewport content=\"width=device-width, initial-scale=1\"><title>Preview</title>" +
       /* Power Pages adds each CSS web file under Home to the head, with a cache stamp, before the theme */
       Object.entries(parents).filter(([n, p]) => p === "" && n.endsWith(".css")).map(([n]) => `<link rel=stylesheet href="/${n}?1796404595922">`).join("") +
-      "<link rel=stylesheet href=\"/theme.css\"></head><body>" +
-      await liquid.parseAndRender(readFileSync(join(MS, "web-templates", "cm-site-header.liquid"), "utf8"), ctx) +
+      "<link rel=stylesheet href=\"/theme.css\"><link rel=stylesheet href=\"/portalbasictheme.css\"></head><body>" +
+      await liquid.parseAndRender(readFileSync(join(MS, "web-templates", "header.liquid"), "utf8"), ctx) +
       `<div id="mainContent" class="wrapper-body" role="main">${main}</div>` +
-      await liquid.parseAndRender(readFileSync(join(MS, "web-templates", "cm-site-footer.liquid"), "utf8"), ctx) + "</body></html>";
+      await liquid.parseAndRender(readFileSync(join(MS, "web-templates", "footer.liquid"), "utf8"), ctx) + "</body></html>";
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
     return res.end(html);
   };

@@ -2,7 +2,7 @@
    what the single-page app's App component did once is done here, on every
    page:
 
-   - reads the configuration the CM Site Header template writes into
+   - reads the configuration the Header template writes into
      <div id="cm-config"> (who is signed in, administrator or not, the
      backend and its settings)
    - loads the data (useStore; the browser tab keeps a copy for
@@ -268,7 +268,7 @@ function PageShell({ cfg, screen, Body, access, backbar, parentUrl }) {
 
 function configElement() {
   const el = document.getElementById("cm-config");
-  if (!el) throw new Error("The CM Site Header template is missing from this page (no #cm-config).");
+  if (!el) throw new Error("The Header template is missing from this page (no #cm-config).");
   return el;
 }
 

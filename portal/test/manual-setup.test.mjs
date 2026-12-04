@@ -106,7 +106,7 @@ test("the README's Web API settings are exactly what the Dataverse adapter reads
 });
 
 test("the header's import map lists each shared module, with ?v=", () => {
-  const h = read(join(MS, "web-templates", "cm-site-header.liquid"));
+  const h = read(join(MS, "web-templates", "header.liquid"));
   const map = /<script type="importmap">([\s\S]*?)<\/script>/.exec(h)[1];
   for (const f of ["cm-vendor.js", "cm-core.js", "cm-ui.js"]) assert.ok(map.includes(`"/${f}": "/${f}?v=`), f);
   assert.ok(h.includes("Preview site. Changes are not saved."));
@@ -152,7 +152,8 @@ test("DDS: no color values in the templates, the pages or our scripts", () => {
 const pageCss = () => [["cm-matrix.css 8. pages", cssSections()["8. pages"]],
   ...walk(join(MS, "pages")).filter(f => /custom\.css$/.test(f)).map(f => [f, read(f)]),
   ...[...walk(join(MS, "pages")).filter(f => /\.html$/.test(f)), ...readdirSync(join(MS, "web-templates")).map(f => join(MS, "web-templates", f))]
-    .map(f => [f, [...read(f).matchAll(/style="([^"]*)"/g)].map(m => m[1]).join(";")])];
+    .map(f => [f, [...read(f).matchAll(/style="([^"]*)"/g)].map(m => m[1]).join(";")])]
+  .map(([f, css]) => [f, css.replace(/\/\*[\s\S]*?\*\//g, "")]);   /* comments are not rules */
 
 test("DDS: page CSS takes its fonts from the tokens", () => {
   for (const [f, css] of pageCss())

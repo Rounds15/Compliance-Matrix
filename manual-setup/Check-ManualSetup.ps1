@@ -112,6 +112,7 @@ foreach ($f in @(Get-ChildItem -Path (Join-Path $Path "pages") -Recurse -Filter 
   $pageCss += @{ Name = $f.FullName; Css = $inline }
 }
 foreach ($p in $pageCss) {
+  $p.Css = [regex]::Replace($p.Css, '/\*[\s\S]*?\*/', '')   # comments are not rules
   foreach ($m in [regex]::Matches($p.Css, 'font-family\s*:\s*([^;}]*)')) {
     if ($m.Groups[1].Value.Trim() -notmatch '^(var\(--[a-z0-9-]+\)|inherit)$') { $problems.Add("$($p.Name): font-family $($m.Groups[1].Value.Trim()); use a font token") }
   }

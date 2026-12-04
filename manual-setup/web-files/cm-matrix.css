@@ -1,5 +1,5 @@
 /* cm-matrix.css: the Compliance Matrix stylesheet, for every page of the
-   preview site (the CM Site Header template links it). In this order:
+   preview site (the Header template links it). In this order:
      1. fonts      Sherman Sans and Sherman Serif, from their own web files
      2. tokens     the brand tokens
      3. dds        the SU Digital Design System, the part the pages use
@@ -269,9 +269,9 @@ button{font-family:inherit}
 .wrap{max-width:var(--maxw);margin:0 auto;padding:0 var(--gutter)}
 
 /* ---------- utility strip + masthead (DDS site pattern) ---------- */
-.util{background:var(--navy)}
+.util{background:var(--navy);font-family:var(--sans)}
 .util-in{max-width:var(--maxw);margin:0 auto;padding:0 var(--gutter);height:34px;display:flex;align-items:center;gap:var(--sp-4)}
-.util a{color:var(--cm-blue-30);white-space:nowrap;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;text-decoration:none}
+.util a{color:var(--cm-blue-30);white-space:nowrap;font-size:var(--text-xs);letter-spacing:.08em;text-transform:uppercase;font-weight:700;text-decoration:none}
 .util a:hover{color:var(--orange);text-decoration:underline}
 .util .sp{margin-left:auto}
 .util-role{display:flex;align-items:center;gap:7px;color:var(--cm-blue-60);font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;white-space:nowrap}
@@ -284,7 +284,7 @@ button{font-family:inherit}
 .lockup{display:flex;align-items:center;gap:14px;background:none;border:0;padding:0;text-align:left;cursor:pointer}
 .lockup .block-s{width:36px;height:48px;flex:none;object-fit:contain;display:block}
 .lockup .app{font-family:var(--sans);white-space:nowrap;font-weight:700;font-size:17px;color:var(--navy);line-height:1.35;letter-spacing:-.005em}
-.lockup .unit{display:block;white-space:nowrap;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--navy);font-weight:700;line-height:1.35}
+.lockup .unit{display:block;white-space:nowrap;font-family:var(--sans);font-size:11px;letter-spacing:.02em;text-transform:uppercase;color:var(--navy);font-weight:700;line-height:1.35}
 .lockup:hover .app{color:var(--orange-link)}
 .cm-nav{display:flex;align-items:center;justify-content:flex-end;gap:2px;margin-left:auto}
 .navbtn{display:flex;align-items:center;gap:7px;background:none;border:0;color:var(--navy);font-size:15px;font-weight:700;padding:10px 14px;cursor:pointer;white-space:nowrap;border-bottom:4px solid transparent;min-height:48px}
@@ -1326,9 +1326,13 @@ code { font-size: .88em; overflow-wrap: anywhere }
      .cm-app             #cm-root (the Matrix) and #cm-layer (its dialogs,
                          search and toasts, added at the end of body) */
 .cm-preview-banner, .cmh-skip, .util, .hdr, .drawer, .ftr, .cm-app { font-family: var(--sans) }
+/* and everything inside them takes that font: the Design Studio Styling
+   theme (portalbasictheme.css) sets "a, .a { font-family: Arial }", which
+   beats a font the links would otherwise inherit */
+.cm-preview-banner *, .util *, .hdr *, .drawer *, .ftr *, .cm-app * { font-family: inherit }
 
 /* the preview banner: fixed at the top of every page; the page and the
-   sticky header start below it (CM Site Header sets --cm-banner-h only
+   sticky header start below it (the Header template sets --cm-banner-h only
    while the banner shows) */
 .cm-preview-banner { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; height: var(--cm-banner-h, var(--s-6)); display: flex; align-items: center; justify-content: center;
   background: var(--su-orange); color: var(--su-blue); font-size: var(--text-sm); font-weight: 700; letter-spacing: .02em }
