@@ -199,6 +199,67 @@ await session("Admin list · the View as query is limited to this website", { ad
   assert.ok(portal.fetchxml.some(x => /powerpagesiteid" operator="eq" value="11111111-2222-4333-8444-555555555555"/.test(x)));
 });
 
+/* the fonts an element's own text is drawn in, as Chromium reports them (not
+   the CSS font-family list), from CSS.getPlatformFontsForNode: main is the
+   one that draws the most glyphs */
+async function renderedFonts(page, selector) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("DOM.enable"); await cdp.send("CSS.enable");
+  const { root } = await cdp.send("DOM.getDocument", { depth: -1 });
+  const { nodeIds } = await cdp.send("DOM.querySelectorAll", { nodeId: root.nodeId, selector });
+  const out = [];
+  for (const nodeId of nodeIds) {
+    const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId });
+    const el = await cdp.send("DOM.describeNode", { nodeId });
+    const { object } = await cdp.send("DOM.resolveNode", { nodeId });
+    const { result } = await cdp.send("Runtime.callFunctionOn", { objectId: object.objectId, functionDeclaration: "function () { return [...this.childNodes].filter(n => n.nodeType === 3).map(n => n.data).join('') }", returnByValue: true });
+    out.push({ text: result.value, main: fonts.slice().sort((a, b) => b.glyphCount - a.glyphCount).map(f => f.familyName)[0] || "", all: fonts.map(f => f.familyName + " x" + f.glyphCount).join(", "), node: el.node.localName + "." + (el.node.attributes || []).join(" ") });
+  }
+  await cdp.detach();
+  return out;
+}
+
+await session("Fonts · Sherman Sans in the header subtitle, menus and footer, with the default Power Pages theme loaded", { admin: true }, async (page, portal) => {
+  await page.goto(portal.base + "/compliance-matrix/");
+  await ready(page);
+  await page.evaluate(() => document.fonts.ready);
+  /* the theme is there and would give Arial */
+  assert.match(await page.evaluate(() => getComputedStyle(document.body).fontFamily), /^Arial/);
+  const checks = {
+    "header subtitle": ".hdr .lockup .unit",
+    "header title": ".hdr .lockup .app",
+    "menu links": ".hdr .cm-nav .navbtn",
+    "navy strip links": ".util .util-in > a",
+    "your name": ".util .cmh-me",
+    "preview banner": ".cm-preview-banner",
+    "footer links": ".ftr a",
+    "Matrix headline": "#cm-root .hm-h1"
+  };
+  /* the dropdown and phone menu are hidden until opened */
+  await page.locator(".hdr .cm-nav [data-cmh-toggle]").first().click();
+  checks["dropdown items"] = ".hdr .menu:not([hidden]) .mi-t";
+  for (const [what, sel] of Object.entries(checks)) {
+    const fonts = await renderedFonts(page, sel);
+    assert.ok(fonts.length, what + ": found " + sel);
+    for (const f of fonts) assert.match(f.main, /^Sherman ?Sans/i, what + " (" + sel + ") drawn in " + f.all);
+  }
+  await page.keyboard.press("Escape");
+  /* the search dialog is drawn at the end of body, outside #cm-root */
+  await page.keyboard.press("Control+k");
+  await page.waitForSelector(".pal-scrim");
+  await page.locator(".pal-scrim input").fill("title");
+  await page.waitForTimeout(200);
+  const pal = (await renderedFonts(page, ".pal-scrim *")).filter(f => f.main);
+  assert.ok(pal.length, "search dialog has text");
+  /* a symbol Sherman Sans does not have (the arrow and return keys in the
+     hints) is drawn from a system font; the words are Sherman Sans */
+  for (const f of pal) if (/\p{L}/u.test(f.text)) assert.match(f.main, /^Sherman ?Sans/i, "search dialog text \"" + f.text + "\" drawn in " + f.all);
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.locator("#cmh-hamb").click();
+  for (const f of await renderedFonts(page, ".drawer .di")) assert.match(f.main, /^Sherman ?Sans/i, "phone menu drawn in " + f.all);
+});
+
 await browser.close();
 console.log(`\n${passed} of ${passed + failed} page sessions passed.`);
 if (failed) process.exit(1);

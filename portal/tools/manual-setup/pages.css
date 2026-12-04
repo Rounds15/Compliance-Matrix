@@ -1,10 +1,23 @@
 /* What separate Power Pages pages need on top of the single-page styles. */
 
+/* Sherman Sans on everything the site draws outside the page content. The
+   Power Pages theme sets its own body font, which wins over ours on body,
+   so each container the header, the footer and the Matrix draw into sets
+   the font itself instead of inheriting it from body:
+     .cm-preview-banner  the preview banner
+     .cmh-skip           the skip link
+     .util .hdr .drawer  the navy strip, the masthead with its menus, the
+                         phone menu
+     .ftr                the footer
+     .cm-app             #cm-root (the Matrix) and #cm-layer (its dialogs,
+                         search and toasts, added at the end of body) */
+.cm-preview-banner, .cmh-skip, .util, .hdr, .drawer, .ftr, .cm-app { font-family: var(--sans) }
+
 /* the preview banner: fixed at the top of every page; the page and the
    sticky header start below it (CM Site Header sets --cm-banner-h only
    while the banner shows) */
 .cm-preview-banner { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; height: var(--cm-banner-h, var(--s-6)); display: flex; align-items: center; justify-content: center;
-  background: var(--su-orange); color: var(--su-blue); font-family: var(--font-body); font-size: var(--text-sm); font-weight: 700; letter-spacing: .02em }
+  background: var(--su-orange); color: var(--su-blue); font-size: var(--text-sm); font-weight: 700; letter-spacing: .02em }
 body { padding-top: var(--cm-banner-h, 0px) }
 .hdr { top: var(--cm-banner-h, 0px) }
 .drawer { inset: calc(var(--hdr) + var(--cm-banner-h, 0px)) 0 0 0 }

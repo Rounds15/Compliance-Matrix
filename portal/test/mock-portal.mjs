@@ -507,6 +507,13 @@ export async function startPortal({ backend = "sharepoint", admin = true, user =
       { name: "Executive Team", url: "/executive-team/", weblinks: [] }] } };
   };
   const pagesRoute = async (url, res) => {
+    /* a stand-in for the default Power Pages theme (bootstrap and theme.css,
+       linked in the page head): its body font is Arial, and it beats the
+       Matrix's own body rule, as the real theme does on the preview site */
+    if (url.pathname === "/theme.css") {
+      res.writeHead(200, { "Content-Type": "text/css" });
+      return res.end("html body { font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #333; }\nh1, h2, h3, h4, h5, h6 { font-family: Arial, Helvetica, sans-serif; }\n");
+    }
     const path = url.pathname;
     const wf = /^\/((?:cm-|sherman-)[a-z0-9-]+\.(js|css|png|svg|woff2))$/.exec(path);
     if (wf) {
@@ -541,7 +548,7 @@ export async function startPortal({ backend = "sharepoint", admin = true, user =
       const js = readFileSync(join(dir, "custom.js"), "utf8");
       main = (css.trim() ? `<style>${css}</style>` : "") + copy + `<script>${js}</script>`;
     }
-    const html = "<!DOCTYPE html><html lang=en><head><meta charset=utf-8><meta name=viewport content=\"width=device-width, initial-scale=1\"><title>Preview</title></head><body>" +
+    const html = "<!DOCTYPE html><html lang=en><head><meta charset=utf-8><meta name=viewport content=\"width=device-width, initial-scale=1\"><title>Preview</title><link rel=stylesheet href=\"/theme.css\"></head><body>" +
       await liquid.parseAndRender(readFileSync(join(MS, "web-templates", "cm-site-header.liquid"), "utf8"), ctx) +
       `<div id="mainContent" class="wrapper-body" role="main">${main}</div>` +
       await liquid.parseAndRender(readFileSync(join(MS, "web-templates", "cm-site-footer.liquid"), "utf8"), ctx) + "</body></html>";
