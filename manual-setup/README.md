@@ -256,7 +256,7 @@ altogether; if one exists already, clear its value.
 | `Webapi/su_compliancedirectory/enabled` | `true` |
 | `Webapi/su_compliancedirectory/fields` | `su_compliancedirectoryid,su_name,su_email,su_jobtitle,su_unit,su_phone,su_location,su_netid,su_active,_su_contact_value,su_photo` |
 | `Webapi/su_compliancefunction/enabled` | `true` |
-| `Webapi/su_compliancefunction/fields` | `su_compliancefunctionid,su_name,su_functioncode,_su_riskarea_value,_su_domain_value,su_statute,su_citation,su_statuteurl,su_governingbody,su_description,su_reporting,su_deadlinenarrative,su_resourcelabel,su_resourceurl,su_risk,su_assessedrisk,su_lastreviewed,_su_executiveowner_value,_su_unitowner_value,_su_complianceowner_value` |
+| `Webapi/su_compliancefunction/fields` | `su_compliancefunctionid,su_name,su_functioncode,su_riskarea,_su_riskarea_value,su_domain,_su_domain_value,su_statute,su_citation,su_statuteurl,su_description,su_reporting,su_deadlinenarrative,su_resourcelabel,su_resourceurl,su_risk,su_assessedrisk,su_lastreviewed,su_executiveowner,_su_executiveowner_value,su_unitowner,_su_unitowner_value,su_complianceowner,_su_complianceowner_value` |
 | `Webapi/su_functionownership/enabled` | `true` |
 | `Webapi/su_functionownership/fields` | `su_functionownershipid,_su_function_value,_su_person_value,su_role,su_subrole,su_name` |
 | `Webapi/su_compliancedeadline/enabled` | `true` |
@@ -278,6 +278,57 @@ page 14.
 
 **How to check step 1:** Site Settings, filtered to `ComplianceMatrix/Flow`:
 no row has a value. Table permissions: open each one; only Read is ticked.
+
+---
+
+### Governing body (su_governingbody): not created yet
+
+The Function Detail page shows a governing body (Federal, State or Other)
+when the column exists. It does not exist in Dataverse yet, so it is not in
+the fields value above. Until it is, the page asks for it once per browser
+tab, Power Pages refuses that request, and the page loads without it: no
+Governing body row, no tag in the header, and no Governing body dropdown
+in Edit. You can see the refused request in F12 > Network; that one is
+expected.
+
+**Create the column** (a Dataverse change, so on the tables both sites
+share; the live page does not ask for it, so live is unaffected).
+make.powerapps.com > the environment > Solutions > **Compliance Matrix** >
+Tables > **Compliance Function** > Columns > **New column**:
+
+| Property | Value |
+|---|---|
+| Display name | `Governing Body` |
+| Schema name | `su_GoverningBody` (logical name `su_governingbody`) |
+| Description | `Federal, State or Other: who issues the obligation. Shown on Function Detail; set by administrators.` |
+| Data type | **Choice** (single choice) |
+| Sync this choice with | **New choice**: display name `Governing Body`, name `su_governingbody`, description `Who issues the obligation a compliance function carries.` |
+| Required | Optional |
+| Default choice | None |
+| Searchable | Yes |
+
+The choices, with these exact values (open each one's Advanced options
+to change its Value; the page reads the numbers, not the labels):
+
+| Label | Value |
+|---|---|
+| Federal | `100000150` |
+| State | `100000151` |
+| Other | `100000152` |
+
+Save, then **Publish all customizations**.
+
+**Then, on the preview:** set `Webapi/su_compliancefunction/fields` to
+the value above plus `,su_governingbody` at the end:
+`su_compliancefunctionid,su_name,su_functioncode,su_riskarea,_su_riskarea_value,su_domain,_su_domain_value,su_statute,su_citation,su_statuteurl,su_description,su_reporting,su_deadlinenarrative,su_resourcelabel,su_resourceurl,su_risk,su_assessedrisk,su_lastreviewed,su_executiveowner,_su_executiveowner_value,su_unitowner,_su_unitowner_value,su_complianceowner,_su_complianceowner_value,su_governingbody`.
+Clear the cache (`/_services/about`) and open the site in a new tab (a tab
+that already saw the refusal keeps leaving the column out). No file
+changes.
+
+**A blank governing body**, once the column exists: Function Detail shows
+"Governing body: Not recorded" and no tag in the header. In Edit the
+dropdown starts on "Not recorded"; choosing it saves the column empty.
+Existing functions start blank until someone sets them.
 
 ---
 

@@ -169,7 +169,7 @@ export function FunctionDetail({ f, isNew }) {
         <h1>{title}</h1>
         <div className="fd-tags">
           {showRisk && <Risk r={shownRisk} />}
-          {(editing ? d.governingBody : f.governingBody) && <span className="fd-chip fd-gov">{editing ? d.governingBody : f.governingBody}</span>}
+          {adapter.governingBody && (editing ? d.governingBody : f.governingBody) && <span className="fd-chip fd-gov">{editing ? d.governingBody : f.governingBody}</span>}
           {(editing ? d.statute : f.statute) && <span className="fd-chip">{editing ? d.statute : f.statute}</span>}
           {openGaps.length > 0 && <span className="gapbadge">{openGaps.length} open {openGaps.length === 1 ? "gap" : "gaps"}</span>}
           {flag && <span className="flagb"><Icon n="flag" s={11} sw={2.2} />Flagged for review</span>}
@@ -225,7 +225,7 @@ export function FunctionDetail({ f, isNew }) {
         </> : <>
           <Field label="Governing statute">
             <dl className="kv">
-              <dt>Governing body</dt><dd>{f.governingBody || <span className="sub">Not recorded</span>}</dd>
+              {adapter.governingBody && <><dt>Governing body</dt><dd>{f.governingBody || <span className="sub">Not recorded</span>}</dd></>}
               <dt>Statute</dt><dd>{f.statute || <span className="sub">Not recorded</span>}</dd>
               <dt>Citation</dt><dd>{f.citation || <span className="sub">Not recorded</span>}</dd>
               <dt>Reference</dt><dd>{f.statuteUrl ? <a href={f.statuteUrl} target="_blank" rel="noopener">{bare(f.statuteUrl)} <Icon n="ext" s={12} style={{ verticalAlign: -1 }} /></a> : <span className="sub">No link recorded</span>}</dd>

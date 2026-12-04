@@ -7,7 +7,7 @@ import { nextOccurrence, cadenceMonths, recalcDue } from "../src/lib/deadlines.j
 import { addMonths, monthDiff, fiscalQ, fiscalTarget, toDay } from "../src/lib/dates.js";
 import { normRisk } from "../src/lib/risk.js";
 import { mapLists, LISTS } from "../src/data/adapters/sharepoint.js";
-import { mapTables, DEFAULT_SETS, WEBAPI_FIELDS, CADENCE, GOVERNING_BODY } from "../src/data/adapters/dataverse.js";
+import { mapTables, DEFAULT_SETS, WEBAPI_FIELDS, WEBAPI_FIELDS_WITH_OPTIONAL, CADENCE, GOVERNING_BODY } from "../src/data/adapters/dataverse.js";
 import { readFileSync } from "node:fs";
 import { buildDataset, functionsFor, visibleDeadlines, roleOn, NOBODY, deadlineTitle } from "../src/data/model.js";
 import { createSampleAdapter } from "../src/data/adapters/sample.js";
@@ -359,7 +359,8 @@ test("the guide lists each table's Webapi fields value exactly as the adapter us
     const schema = JSON.parse(readFileSync(new URL("./dv-schema.json", import.meta.url), "utf8"));
     for (const c of fields.split(",")) {
       const kind = String(schema[table].columns[c] || "");
-      assert.ok(!kind.startsWith("lookup:"), table + ": lookup " + c + " must be listed as _" + c + "_value");
+      /* a lookup by its own name only next to its _<lookup>_value, as live lists them */
+      if (kind.startsWith("lookup:")) assert.ok(fields.split(",").includes("_" + c + "_value"), table + ": lookup " + c + " must be listed as _" + c + "_value");
       const lk = /^_(.+)_value$/.exec(c);
       if (lk) assert.ok(String(schema[table].columns[lk[1]] || "").startsWith("lookup:"), table + ": " + c + " is a lookup");
     }
@@ -573,7 +574,15 @@ test("governing body: the su_governingbody options read as Federal, State and Ot
   assert.deepEqual(GOVERNING_BODY, { 100000150: "Federal", 100000151: "State", 100000152: "Other" });
   const schema = readFileSync(new URL("../../solution/schema/dataverse-schema.yaml", import.meta.url), "utf8");
   for (const [v, label] of Object.entries(GOVERNING_BODY)) assert.match(schema, new RegExp(`value: ${v}, label: ${label} }`));
-  assert.ok(WEBAPI_FIELDS.su_compliancefunction.split(",").includes("su_governingbody"));
+  /* optional until the column exists: not in today's fields value, added once it is */
+  assert.ok(!WEBAPI_FIELDS.su_compliancefunction.split(",").includes("su_governingbody"));
+  assert.equal(WEBAPI_FIELDS_WITH_OPTIONAL.su_compliancefunction, WEBAPI_FIELDS.su_compliancefunction + ",su_governingbody");
   const raw = mapTables({ functions: [{ su_compliancefunctionid: "f1", su_name: "A", su_governingbody: 100000151 }, { su_compliancefunctionid: "f2", su_name: "B" }] });
   assert.deepEqual(raw.functions.map(f => f.governingBody), ["State", ""]);
+});
+
+test("Compliance Function: the fields value is live's Webapi/su_compliancefunction/fields exactly", () => {
+  /* Power Pages refuses the whole request when the page names a column that
+     is not in it, as su_governingbody was (400) */
+  assert.equal(WEBAPI_FIELDS.su_compliancefunction, "su_compliancefunctionid,su_name,su_functioncode,su_riskarea,_su_riskarea_value,su_domain,_su_domain_value,su_statute,su_citation,su_statuteurl,su_description,su_reporting,su_deadlinenarrative,su_resourcelabel,su_resourceurl,su_risk,su_assessedrisk,su_lastreviewed,su_executiveowner,_su_executiveowner_value,su_unitowner,_su_unitowner_value,su_complianceowner,_su_complianceowner_value");
 });

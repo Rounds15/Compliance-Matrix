@@ -27,9 +27,11 @@ async function session(name, opts, fn, { width = 1280 } = {}) {
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", e => errors.push("pageerror: " + e.message));
-  page.on("console", m => { if (m.type() === "error") errors.push("console: " + m.text()); });
+  page.on("console", m => { if (m.type() === "error" && !/su_governingbody/.test(decodeURIComponent((m.location() || {}).url || ""))) errors.push("console: " + m.text()); });
   /* a page not written yet answers 404; going there is what some checks look for */
-  page.on("response", r => { if (r.status() >= 400 && !/favicon/.test(r.url()) && !r.request().isNavigationRequest()) errors.push(r.status() + " " + r.url()); });
+  /* the one expected refusal: su_governingbody is not in the preview's fields
+     setting yet, so the page asks once with it and again without it */
+  page.on("response", r => { if (r.status() >= 400 && !/favicon/.test(r.url()) && !r.request().isNavigationRequest() && !/su_governingbody/.test(decodeURIComponent(r.url()))) errors.push(r.status() + " " + r.url()); });
   try {
     await fn(page, portal, errors);
     assert.deepEqual(errors, [], "no errors in the browser");
@@ -232,6 +234,18 @@ await session("Preview safety · the page is given no flow, and nothing is writt
   assert.ok(flows.every(v => v === ""), "every flow setting empty");
   const writes = portal.log.filter(l => l.flow || l.form || (l.api && !/^GET /.test(l.api)));
   assert.deepEqual(writes, []);
+});
+
+await session("Compliance Function · su_governingbody not created yet: asked for once per tab, then left out", { admin: true }, async (page, portal) => {
+  const withIt = [];
+  page.on("response", r => { if (/su_compliancefunctions/.test(r.url())) withIt.push([/su_governingbody/.test(decodeURIComponent(r.url())), r.status()]); });
+  await page.goto(portal.base + "/");
+  await ready(page);
+  assert.deepEqual(withIt, [[true, 403], [false, 200]], "refused with the column, then loaded without it");
+  await page.evaluate(() => window.sessionStorage.removeItem("cm-matrix-cache-v1"));
+  await page.reload();
+  await ready(page);
+  assert.deepEqual(withIt.slice(2), [[false, 200]], "not asked for again in this tab");
 });
 
 await session("Admin list · the View as query is limited to this website", { admin: true }, async (page, portal) => {

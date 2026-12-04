@@ -9,7 +9,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import * as esbuild from "esbuild";
-import { WEBAPI_FIELDS } from "../src/data/adapters/dataverse.js";
+import { WEBAPI_FIELDS, WEBAPI_FIELDS_WITH_OPTIONAL, GOVERNING_BODY } from "../src/data/adapters/dataverse.js";
 
 const MS = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "manual-setup");
 const WF = join(MS, "web-files");
@@ -183,4 +183,11 @@ test("DDS: page CSS takes its spacing from the tokens", () => {
   for (const [f, css] of pageCss())
     for (const m of css.matchAll(/(?:^|[;{\s])((?:margin|padding|gap|row-gap|column-gap)(?:-[a-z]+)?)\s*:\s*([^;}]*)/g))
       assert.ok(!/(?<![\w-])(?:[2-9]|\d{2,})(?:\.\d+)?(?:px|rem|em)\b/.test(m[2]), f + ": " + m[1] + ": " + m[2]);
+});
+
+test("governing body: the README gives the column's spec and the fields value to use once it exists", () => {
+  const sec = readme.split("### Governing body (su_governingbody)")[1].split("\n## ")[0];
+  assert.ok(sec.includes("`" + WEBAPI_FIELDS_WITH_OPTIONAL.su_compliancefunction + "`"));
+  for (const [v, label] of Object.entries(GOVERNING_BODY)) assert.ok(sec.includes(`| ${label} | \`${v}\` |`), label);
+  assert.match(sec, /`su_GoverningBody` \(logical name `su_governingbody`\)/);
 });

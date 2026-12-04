@@ -2099,7 +2099,7 @@ const SELECT = {
   su_riskarea: "su_riskareaid,su_name,su_colorhex,su_sortorder",
   su_domain: "su_domainid,su_name,_su_riskarea_value",
   su_compliancedirectory: "su_compliancedirectoryid,su_name,su_email,su_jobtitle,su_unit,su_phone,su_location,su_netid,su_active,_su_contact_value",
-  su_compliancefunction: "su_compliancefunctionid,su_name,su_functioncode,_su_riskarea_value,_su_domain_value,su_statute,su_citation,su_statuteurl,su_governingbody,su_description,su_reporting,su_deadlinenarrative,su_resourcelabel,su_resourceurl,su_risk,su_assessedrisk,su_lastreviewed,_su_executiveowner_value,_su_unitowner_value,_su_complianceowner_value",
+  su_compliancefunction: "su_compliancefunctionid,su_name,su_functioncode,_su_riskarea_value,_su_domain_value,su_statute,su_citation,su_statuteurl,su_description,su_reporting,su_deadlinenarrative,su_resourcelabel,su_resourceurl,su_risk,su_assessedrisk,su_lastreviewed,_su_executiveowner_value,_su_unitowner_value,_su_complianceowner_value",
   su_functionownership: "su_functionownershipid,_su_function_value,_su_person_value,su_role,su_subrole",
   su_compliancedeadline: "su_compliancedeadlineid,su_name,_su_function_value,su_duedate,su_cadence,su_cadencetext,su_complete,su_completeddate,su_completedreason,su_notes,su_deadlinetype,su_narrative,su_reportingrequirement,_su_owner_value,_su_changedby_value,su_changedon",
   su_compliancegap: "su_compliancegapid,su_name,su_gapcode,_su_function_value,su_severity,su_status,su_openeddate,su_closeddate,su_targetquarter,su_targetfy,su_note,su_closenote,_su_owner_value,su_responsibleunit,su_gapsource",
@@ -2107,6 +2107,19 @@ const SELECT = {
   su_counselassignment: "su_counselassignmentid,_su_riskarea_value,_su_attorney_value,su_isdefault",
   su_functionlink: "su_functionlinkid,su_name,_su_function_value,su_url,su_linktype,su_sortorder,su_source"
 };
+
+/* Columns the page reads only where the site has them. su_governingbody is
+   not in Dataverse yet: once it is created and added to
+   Webapi/su_compliancefunction/fields (WEBAPI_FIELDS_WITH_OPTIONAL), the page
+   picks it up. Until then Power Pages refuses a request that names it, so
+   the page asks again without it, leaves the governing body out, and
+   remembers that for the browser tab (MISSING_KEY). */
+const OPTIONAL = { su_compliancefunction: ["su_governingbody"] };
+const MISSING_KEY = "cm-dv-missing-columns";
+/* Lookups the fields setting also names by their own name, as live's
+   Webapi/su_compliancefunction/fields does (su_riskarea next to
+   _su_riskarea_value). The page reads and clears them as _<lookup>_value. */
+const ALSO_BY_NAME = { su_compliancefunction: ["su_riskarea", "su_domain", "su_executiveowner", "su_unitowner", "su_complianceowner"] };
 
 /* Columns the page writes but does not read back. */
 const WRITE_ONLY = { su_functionownership: ["su_name"] };
@@ -2120,7 +2133,13 @@ const IMAGES = { su_compliancedirectory: ["su_photo"] };
    request that reads or writes any other column, and no longer accepts "*".
    docs/DATAVERSE-MIGRATION.md, section 5, lists these values. */
 const WEBAPI_FIELDS = Object.fromEntries(Object.entries(SELECT).map(([table, select]) => [table,
-  [...new Set([...select.split(","), ...(WRITE_ONLY[table] || []), ...(IMAGES[table] || [])])].join(",")]));
+  [...new Set([...select.split(",").flatMap(c => {
+    const m = /^_(.+)_value$/.exec(c);
+    return m && (ALSO_BY_NAME[table] || []).includes(m[1]) ? [m[1], c] : [c];
+  }), ...(WRITE_ONLY[table] || []), ...(IMAGES[table] || [])])].join(",")]));
+/* the same with each optional column: the value once the column exists */
+const WEBAPI_FIELDS_WITH_OPTIONAL = Object.fromEntries(Object.entries(WEBAPI_FIELDS).map(([table, fields]) => [table,
+  [fields, ...(OPTIONAL[table] || [])].join(",")]));
 
 function mapTables(t) {
   const out = {};
@@ -2182,6 +2201,23 @@ function mapTables(t) {
 }
 
 function createDataverseAdapter(cfg) {
+  /* optional columns this site does not have, as "<table>.<column>" */
+  const missing = new Set((() => { try { return JSON.parse(window.sessionStorage.getItem(MISSING_KEY) || "[]"); } catch (e) { return []; } })());
+  const has = (table, column) => !missing.has(table + "." + column);
+  const selectFor = table => [SELECT[table], ...(OPTIONAL[table] || []).filter(c => has(table, c))].join(",");
+  /* a table's rows; a refusal over its optional columns marks them missing */
+  async function readTable(table) {
+    const optional = (OPTIONAL[table] || []).filter(c => has(table, c));
+    try {
+      return await webApiAll(`/_api/${set(table)}?$select=${selectFor(table)}`);
+    } catch (e) {
+      if (!optional.length || (e.status !== 400 && e.status !== 403)) throw e;
+      const rows = await webApiAll(`/_api/${set(table)}?$select=${SELECT[table]}`);
+      optional.forEach(c => missing.add(table + "." + c));
+      try { window.sessionStorage.setItem(MISSING_KEY, JSON.stringify([...missing])); } catch (err) { /* the page works without it */ }
+      return rows;
+    }
+  }
   const sets = { ...DEFAULT_SETS, ...(cfg.dataverseSets || {}) };
   const set = table => sets[table];
   const ref = (table, id) => `/${set(table)}(${id})`;
@@ -2244,8 +2280,9 @@ function createDataverseAdapter(cfg) {
   return {
     name: "dataverse",
     label: "Dataverse",
-    /* su_governingbody: the edit form offers it only where it can be saved */
-    governingBody: true,
+    /* su_governingbody: shown, offered in the edit form and saved only where
+       the site has the column (see OPTIONAL) */
+    get governingBody() { return has("su_compliancefunction", "su_governingbody"); },
     tables: ["riskAreas", "domains", "people", "functions", "ownership", "deadlines", "flags", "gaps", "counsel", "links"],
     canLookupPeople: false,
     /* the roles the ownership editor offers (the Ownership Role choices);
@@ -2264,7 +2301,7 @@ function createDataverseAdapter(cfg) {
       const got = await Promise.all(keys.map(async k => {
         const table = TABLE_OF[k];
         try {
-          return [k, await webApiAll(`/_api/${set(table)}?$select=${SELECT[table]}`)];
+          return [k, await readTable(table)];
         } catch (e) {
           // counsel assignments are optional; everything else must load
           if (k === "counsel") return [k, []];
@@ -2356,7 +2393,7 @@ function createDataverseAdapter(cfg) {
         su_reporting: draft.reporting || "", su_deadlinenarrative: draft.deadline || "",
         su_resourcelabel: draft.resourceLabel || "", su_resourceurl: draft.resourceUrl || "",
         su_risk: RISK_CODE[draft.risk] || null,
-        su_governingbody: GOVERNING_BODY_CODE[draft.governingBody] || null,
+        ...(has("su_compliancefunction", "su_governingbody") ? { su_governingbody: GOVERNING_BODY_CODE[draft.governingBody] || null } : {}),
         ...bind("su_riskarea", "su_riskarea", draft.topicId),
         ...bind("su_domain", "su_domain", draft.areaId)
       };
@@ -2916,8 +2953,10 @@ export {
   SUB,
   LINK_TYPE,
   ACTION,
+  OPTIONAL,
   IMAGES,
   WEBAPI_FIELDS,
+  WEBAPI_FIELDS_WITH_OPTIONAL,
   mapTables,
   createDataverseAdapter,
   createAdapter,

@@ -534,6 +534,33 @@ await session("SharePoint · directory edit, reassign, remove; view as a user", 
 });
 
 /* ======================= Dataverse, administrator ======================= */
+await session("Dataverse · su_governingbody not created yet: the page asks again without it, leaves it out, and saves without it", { backend: "dataverse", admin: true, governingBody: false }, async ({ page, portal, go, toast, btn }) => {
+  const dv = portal.dv;
+  const served = () => portal.log.filter(x => x.api && /^GET \/_api\/su_compliancefunctions/.test(x.api)).map(x => decodeURIComponent(x.api));
+  assert.ok(served().length && served().every(a => !/su_governingbody/.test(a)), "loaded without the column");
+  assert.deepEqual(await page.evaluate(() => JSON.parse(window.sessionStorage.getItem("cm-dv-missing-columns"))), ["su_compliancefunction.su_governingbody"], "the tab remembers it is missing");
+  const withIt = [];
+  page.on("request", r => { if (/su_compliancefunctions/.test(r.url()) && /su_governingbody/.test(decodeURIComponent(r.url()))) withIt.push(r.url()); });
+  await go("#/functions/" + G(201));
+  await page.waitForSelector("h1:has-text('Clery Act')");
+  assert.doesNotMatch(await page.locator(".fd-main").innerText(), /Governing body/);
+  assert.equal(await page.locator(".fd-head .fd-gov").count(), 0);
+  await btn("Edit this record").click();
+  assert.equal(await page.locator("#fd-governingbody").count(), 0, "no dropdown for a column the site does not have");
+  await page.locator("#fd-risk").selectOption("Moderate");
+  await btn("Save changes", page.locator(".rail-acts")).click();
+  await toast(/Changes saved/);
+  const fn = dv.su_compliancefunctions.find(r => r.su_compliancefunctionid === G(201));
+  assert.equal(fn.su_risk, 100000002);
+  assert.ok(!("su_governingbody" in fn), "the save leaves the column out");
+  /* the tab remembers: loading the page again does not ask for it */
+  await page.evaluate(() => window.sessionStorage.removeItem("cm-matrix-cache-v1"));
+  await page.goto(portal.url);
+  await page.waitForSelector(".hm-band", { timeout: 20000 });
+  assert.deepEqual(withIt, [], "not asked again in this tab");
+  assert.ok(served().length >= 2, "loaded again");
+});
+
 await session("Dataverse · administrator · every write", { backend: "dataverse", admin: true }, async ({ page, portal, go, toast, btn, modal, view, fig, text, pick }) => {
   const dv = portal.dv;
   assert.equal(await fig(0), "1");

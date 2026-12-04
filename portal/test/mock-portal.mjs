@@ -42,7 +42,7 @@ import { randomUUID } from "node:crypto";
 import { Liquid } from "liquidjs";
 import { sharepointLists, dataverseTables, CONTACTS, ASSESSMENTS, internalRisk, universityRisk } from "./fixtures.mjs";
 import { loadFlows, runFlow, dataverseConnector, usersConnector, outlookConnector } from "./flow-runner.mjs";
-import { WEBAPI_FIELDS } from "../src/data/adapters/dataverse.js";
+import { WEBAPI_FIELDS, WEBAPI_FIELDS_WITH_OPTIONAL } from "../src/data/adapters/dataverse.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DIST = join(HERE, "..", "dist");
@@ -100,7 +100,10 @@ liquid.registerTag("fetchxml", {
   }
 });
 
-export async function startPortal({ backend = "sharepoint", admin = true, user = { email: "cruiz@syr.edu", name: "Camila Ruiz" }, settings: extra = {}, formWithout = null, formDone = null, webApiOff = [], refuse = [], assessments = false, tokenFail = false, webRoleMembers = null, pages = false } = {}) {
+export async function startPortal({ backend = "sharepoint", admin = true, user = { email: "cruiz@syr.edu", name: "Camila Ruiz" }, settings: extra = {}, formWithout = null, formDone = null, webApiOff = [], refuse = [], assessments = false, tokenFail = false, webRoleMembers = null, pages = false, governingBody = !pages } = {}) {
+  /* Webapi/<table>/fields: governingBody false is a site without su_governingbody
+     in it (the preview today), so the page has to ask again without it */
+  const FIELDS = governingBody ? WEBAPI_FIELDS_WITH_OPTIONAL : WEBAPI_FIELDS;
   const sp = sharepointLists();
   const dv = dataverseTables();
   /* assessments: the 9 assessments with their current figures, and the open
@@ -336,7 +339,7 @@ export async function startPortal({ backend = "sharepoint", admin = true, user =
     /* a table without Webapi/<table>/enabled answers 404, as Power Pages does */
     if (webApiOff.includes(tableName)) return fail(res, 404, `Resource not found for the segment '${set}'.`);
     /* Webapi/<table>/fields: only the listed columns may be read or written */
-    const allowed = new Set(String(WEBAPI_FIELDS[tableName] || "").split(","));
+    const allowed = new Set(String(FIELDS[tableName] || "").split(","));
     /* lookups are listed as _<lookup>_value, which covers reading the lookup
        and setting or clearing it (su_<lookup>@odata.bind, .../su_<lookup>/$ref) */
     const asListed = c => (c.endsWith("@odata.bind") ? "_" + c.slice(0, -11) + "_value" : c);
