@@ -163,6 +163,25 @@ Pages calls a flow* is the supported bridge.
 
 ## Deploy
 
+> **Do not deploy this build to live yet.** It includes the governing body
+> on Function Detail (commit 5d66d7f), which asks the Web API for
+> `su_compliancefunction.su_governingbody`. That column does not exist in
+> Dataverse, and it is not in live's `Webapi/su_compliancefunction/fields`,
+> so Power Pages refuses the page's Compliance Function request and the
+> Matrix does not load (the preview site showed the same 400). Deploy it
+> only after both:
+>
+> 1. the column exists: Compliance Function > Governing Body
+>    (`su_governingbody`), a Choice synced with a new global choice
+>    `su_governingbody` (Federal `100000150`, State `100000151`, Other
+>    `100000152`), optional, no default; and
+> 2. `su_governingbody` is added to the end of live's
+>    `Webapi/su_compliancefunction/fields`.
+>
+> Branch claude/gifted-lovelace-itkdwr (commit 8d7026d) has a version that
+> loads without the column and leaves the governing body out until it
+> exists; use that if this has to ship first.
+
 What you upload: two web files and one template. Fonts and images are
 embedded, so there is nothing else.
 
