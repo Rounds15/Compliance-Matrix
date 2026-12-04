@@ -20,7 +20,9 @@
     - #cm-config: who is signed in, administrator or not, the backend and
       its site settings (the single-page template's data- attributes)
     - #cm-site-links: the Main navigation links, for the quick search
-    - the stylesheet, cm-site.js, and an import map that adds
+    - the stylesheet (web file cm-matrix.css under the CM Assets page, so
+      Power Pages does not add a second copy to the head, as it does for a
+      CSS web file under Home), cm-site.js, and an import map that adds
       ?v={{ ComplianceMatrix/AssetVersion }} to the shared modules, so a
       new upload is not served from a stale browser cache. Change that
       setting after you change a web file.
@@ -31,7 +33,7 @@
   empty, so nothing can be written.
 {% endcomment %}{% assign cm_v = settings['ComplianceMatrix/AssetVersion'] | default: '1' %}{% assign cm_home = '/compliance-matrix/' %}{% assign cm_set = settings['ComplianceMatrix/SiteNavigation'] | default: 'Default' %}{% assign cm_nav = weblinks[cm_set] %}{% assign cm_path = request.path | downcase %}{% assign cm_admin_role = settings['ComplianceMatrix/AdminWebRole'] | default: 'Administrators' %}{% assign cm_is_admin = false %}{% if user %}{% for r in user.roles %}{% if r == cm_admin_role %}{% assign cm_is_admin = true %}{% endif %}{% endfor %}{% endif %}{% assign cm_banner = settings['ComplianceMatrix/PreviewBanner'] | default: 'on' %}
 <script type="importmap">{ "imports": { "/cm-vendor.js": "/cm-vendor.js?v={{ cm_v | url_escape }}", "/cm-core.js": "/cm-core.js?v={{ cm_v | url_escape }}", "/cm-ui.js": "/cm-ui.js?v={{ cm_v | url_escape }}" } }</script>
-<link rel="stylesheet" href="/cm-matrix.css?v={{ cm_v | url_escape }}">
+<link rel="stylesheet" href="/cm-assets/cm-matrix.css?v={{ cm_v | url_escape }}">
 <link rel="modulepreload" href="/cm-vendor.js?v={{ cm_v | url_escape }}">
 <link rel="modulepreload" href="/cm-core.js?v={{ cm_v | url_escape }}">
 <link rel="modulepreload" href="/cm-ui.js?v={{ cm_v | url_escape }}">

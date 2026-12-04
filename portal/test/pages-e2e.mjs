@@ -50,10 +50,14 @@ await session("Home · draws, preview banner, web files at their partial URLs wi
   assert.equal(await page.locator(".cm-preview-banner").innerText(), "Preview site. Changes are not saved.");
   const pos = await page.locator(".cm-preview-banner").evaluate(e => getComputedStyle(e).position);
   assert.equal(pos, "fixed");
-  for (const f of ["/cm-vendor.js?v=test1", "/cm-core.js?v=test1", "/cm-ui.js?v=test1", "/cm-matrix.css?v=test1", "/cm-site.js?v=test1"])
+  for (const f of ["/cm-vendor.js?v=test1", "/cm-core.js?v=test1", "/cm-ui.js?v=test1", "/cm-assets/cm-matrix.css?v=test1", "/cm-site.js?v=test1"])
     assert.ok(asked.includes(f), "requested " + f + " (got " + asked.filter(a => a.startsWith("/cm-")).join(", ") + ")");
   assert.ok(asked.includes("/cm-block-s.png"), "Block S from its web file");
   assert.ok(asked.some(a => /^\/sherman-sans-\d+i?\.woff2$/.test(a)), "a font from its web file");
+  /* the stylesheet once: from the header, not also from the head (where
+     Power Pages puts a CSS web file whose parent page is Home) */
+  assert.deepEqual(asked.filter(a => /cm-matrix\.css/.test(a)), ["/cm-assets/cm-matrix.css?v=test1"], "cm-matrix.css loaded once");
+  assert.equal(await page.locator('head link[href*="cm-matrix.css"]').count(), 0, "no head copy of the stylesheet");
   /* each shared module loaded once, so there is one React */
   for (const f of ["/cm-vendor.js", "/cm-core.js", "/cm-ui.js"]) assert.equal(asked.filter(a => a.split("?")[0] === f).length, 1, f + " once");
   assert.match(await page.locator(".hm-h1").innerText(), /foundation of the University/);

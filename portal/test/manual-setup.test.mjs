@@ -58,7 +58,22 @@ test("files the templates, the stylesheet and the pages refer to are web files t
     for (const m of read(f).matchAll(/(?:href|src)="(\/cm-[^"?]+)|url\("(\/[^")]+)"\)|"(\/cm-[a-z-]+\.(?:png|svg|css|js))"/g)) refs.add(m[1] || m[2] || m[3]);
   }
   assert.ok(refs.size > 8);
-  for (const r of refs) assert.ok(existsSync(join(WF, r.slice(1))), "missing web file " + r);
+  for (const r of refs) {
+    const [, folder = "", name] = /^\/(?:([a-z0-9-]+)\/)?([^/]+)$/.exec(r);
+    assert.ok(existsSync(join(WF, name)), "missing web file " + r);
+    assert.equal(folder, PARENTS[name] === "Home" ? "" : "cm-assets", r + " is not where its parent page (" + PARENTS[name] + ") serves it");
+  }
+});
+
+/* the README's web files table: web file name -> parent page */
+const PARENTS = {};
+for (const row of readme.matchAll(/^\| (`[^|]+`) \| `web-files\/[^`]*` [^|]*\| ([^|]+) \|/gm))
+  for (const [, n] of row[1].matchAll(/`([^`]+)`/g)) PARENTS[n] = row[2].trim();
+
+test("the stylesheet's parent page is not Home, so Power Pages does not add it to the head as well", () => {
+  assert.equal(PARENTS["cm-matrix.css"], "CM Assets");
+  for (const f of readdirSync(WF)) assert.ok(PARENTS[f], "README lists a parent page for " + f);
+  for (const [n, p] of Object.entries(PARENTS)) if (n.endsWith(".css")) assert.notEqual(p, "Home", n);
 });
 
 /* the README's site settings table, as name -> value */

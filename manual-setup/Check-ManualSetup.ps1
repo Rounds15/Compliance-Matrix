@@ -13,7 +13,10 @@
       in any letter case: Power Pages would add a nonce to it
     - any file contains an em dash
     - a .js file imports a web file that is not in web-files
-    - a file the templates or the stylesheet refer to is not in web-files
+    - a file the templates or the stylesheet refer to is not in web-files,
+      or is referred to at an address its parent page does not serve
+    - a web file has no parent page in README.md, or a CSS web file has
+      parent page Home (Power Pages would add it to every page's head too)
     - README.md gives a ComplianceMatrix/Flow/* setting a value, has
       registration on, or a table permission with more than Read
     - a color value (#hex, rgb(), rgba(), hsl()) appears outside the token
@@ -47,16 +50,32 @@ foreach ($f in $text) {
   if ([System.IO.File]::ReadAllText($f.FullName).Contains($emDash)) { $problems.Add("contains an em dash: $($f.FullName)") }
 }
 
+$readme = [System.IO.File]::ReadAllText((Join-Path $Path "README.md"))
+# the README's web files table: web file name -> parent page
+$parents = @{}
+foreach ($row in [regex]::Matches($readme, '(?m)^\| (`[^|]+`) \| `web-files/[^`]*` [^|]*\| ([^|]+) \|')) {
+  foreach ($n in [regex]::Matches($row.Groups[1].Value, '`([^`]+)`')) { $parents[$n.Groups[1].Value] = $row.Groups[2].Value.Trim() }
+}
+foreach ($f in Get-ChildItem -Path $webFiles -File) {
+  if (-not $parents.ContainsKey($f.Name)) { $problems.Add("README.md lists no parent page for web file $($f.Name)") }
+  elseif ($f.Extension -eq ".css" -and $parents[$f.Name] -eq "Home") { $problems.Add("$($f.Name) has parent page Home: Power Pages would add it to the head as well as the header's link") }
+}
+
 $refs = @(Get-ChildItem -Path (Join-Path $Path "web-templates") -File) + @(Get-Item (Join-Path $webFiles "cm-matrix.css"))
 foreach ($f in $refs) {
   $t = [System.IO.File]::ReadAllText($f.FullName)
-  foreach ($m in [regex]::Matches($t, '(?:href|src)="/(cm-[^"?]+)|url\("/([^")]+)"\)')) {
-    $name = if ($m.Groups[1].Success) { $m.Groups[1].Value } else { $m.Groups[2].Value }
-    if (-not (Test-Path (Join-Path $webFiles $name))) { $problems.Add("$($f.Name) refers to /$name, which is not in web-files") }
+  foreach ($m in [regex]::Matches($t, '(?:href|src)="/((?:[a-z0-9-]+/)?cm-[^"?/]+)|url\("/([^")]+)"\)')) {
+    $ref = if ($m.Groups[1].Success) { $m.Groups[1].Value } else { $m.Groups[2].Value }
+    $name = Split-Path $ref -Leaf
+    $folder = if ($ref.Contains("/")) { $ref.Substring(0, $ref.LastIndexOf("/")) } else { "" }
+    if (-not (Test-Path (Join-Path $webFiles $name))) { $problems.Add("$($f.Name) refers to /$ref, which is not in web-files") }
+    elseif ($parents.ContainsKey($name)) {
+      $want = if ($parents[$name] -eq "Home") { "" } else { "cm-assets" }
+      if ($folder -ne $want) { $problems.Add("$($f.Name) refers to /$ref, but its parent page $($parents[$name]) serves it at /$(if ($want) { "$want/" })$name") }
+    }
   }
 }
 
-$readme = [System.IO.File]::ReadAllText((Join-Path $Path "README.md"))
 $flowRows = [regex]::Matches($readme, '(?m)^\| `(ComplianceMatrix/Flow/[^`]+)` \| (.*?) \|$')
 if ($flowRows.Count -ne 6) { $problems.Add("README.md should list the six ComplianceMatrix/Flow/* settings; found $($flowRows.Count)") }
 foreach ($m in $flowRows) {

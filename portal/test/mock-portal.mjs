@@ -48,6 +48,14 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const DIST = join(HERE, "..", "dist");
 /* the separate-pages build (manual-setup/), served when startPortal({ pages: true }) */
 const MS = join(HERE, "..", "..", "manual-setup");
+/* each web file's parent page, from the README's web files table: "" for
+   Home (served at /name), else the parent's partial URL (/parent/name) */
+const msParents = () => {
+  const readme = readFileSync(join(MS, "README.md"), "utf8"), out = {};
+  for (const row of readme.matchAll(/^\| (`[^|]+`) \| `web-files\/[^`]*` [^|]*\| (Home|CM Assets) \|/gm))
+    for (const [, n] of row[1].matchAll(/`([^`]+)`/g)) out[n] = row[2] === "Home" ? "" : "cm-assets";
+  return out;
+};
 const MS_TYPES = { js: "text/javascript", css: "text/css", png: "image/png", svg: "image/svg+xml", woff2: "font/woff2" };
 /* the preview site's pages: address, folder in manual-setup/pages, administrators only */
 const MS_PAGES = {
@@ -515,11 +523,14 @@ export async function startPortal({ backend = "sharepoint", admin = true, user =
       return res.end("html body { font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #333; }\nh1, h2, h3, h4, h5, h6 { font-family: Arial, Helvetica, sans-serif; }\n");
     }
     const path = url.pathname;
-    const wf = /^\/((?:cm-|sherman-)[a-z0-9-]+\.(js|css|png|svg|woff2))$/.exec(path);
-    if (wf) {
-      const f = join(MS, "web-files", wf[1]);
+    const parents = msParents();
+    const wf = /^\/(?:([a-z0-9-]+)\/)?((?:cm-|sherman-)[a-z0-9-]+\.(js|css|png|svg|woff2))$/.exec(path);
+    if (wf && parents[wf[2]] !== undefined) {
+      /* served only under its own parent page */
+      if ((wf[1] || "") !== parents[wf[2]]) { fail(res, 404, "No web file at " + path); return true; }
+      const f = join(MS, "web-files", wf[2]);
       if (!existsSync(f)) { fail(res, 404, "No web file " + wf[1]); return true; }
-      res.writeHead(200, { "Content-Type": MS_TYPES[wf[2]] });
+      res.writeHead(200, { "Content-Type": MS_TYPES[wf[3]] });
       return res.end(readFileSync(f));
     }
     const folder = MS_PAGES[path];
@@ -548,7 +559,10 @@ export async function startPortal({ backend = "sharepoint", admin = true, user =
       const js = readFileSync(join(dir, "custom.js"), "utf8");
       main = (css.trim() ? `<style>${css}</style>` : "") + copy + `<script>${js}</script>`;
     }
-    const html = "<!DOCTYPE html><html lang=en><head><meta charset=utf-8><meta name=viewport content=\"width=device-width, initial-scale=1\"><title>Preview</title><link rel=stylesheet href=\"/theme.css\"></head><body>" +
+    const html = "<!DOCTYPE html><html lang=en><head><meta charset=utf-8><meta name=viewport content=\"width=device-width, initial-scale=1\"><title>Preview</title>" +
+      /* Power Pages adds each CSS web file under Home to the head, with a cache stamp, before the theme */
+      Object.entries(parents).filter(([n, p]) => p === "" && n.endsWith(".css")).map(([n]) => `<link rel=stylesheet href="/${n}?1796404595922">`).join("") +
+      "<link rel=stylesheet href=\"/theme.css\"></head><body>" +
       await liquid.parseAndRender(readFileSync(join(MS, "web-templates", "cm-site-header.liquid"), "utf8"), ctx) +
       `<div id="mainContent" class="wrapper-body" role="main">${main}</div>` +
       await liquid.parseAndRender(readFileSync(join(MS, "web-templates", "cm-site-footer.liquid"), "utf8"), ctx) + "</body></html>";

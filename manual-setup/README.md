@@ -267,24 +267,55 @@ no row has a value. Table permissions: open each one; only Read is ticked.
 
 ## Step 2. The shared web files
 
+### 2a. The CM Assets page (holds the stylesheet)
+
+Power Pages adds each CSS web file whose parent page is **Home** to the head
+of every page, with its own cache stamp. The CM Site Header links
+`cm-matrix.css` itself, with `?v=` from `ComplianceMatrix/AssetVersion`, so a
+stylesheet under Home loads twice, and the head copy can be a stale version.
+So the stylesheet sits under its own page instead.
+
+Power Pages Management > Web Pages > New:
+
+| Field | Value |
+|---|---|
+| Name | `CM Assets` |
+| Website | Compliance Matrix Preview |
+| Parent Page | Home |
+| Partial URL | `cm-assets` |
+| Page Template | the one your other pages use (for example Default studio template) |
+| Publishing State | Published |
+| Hidden From Sitemap | Yes |
+
+Give it no page permissions (Design Studio > the page > Page settings >
+Permissions: Anyone can see this page). Its web files inherit its access,
+and the stylesheet has to load on the sign-in, Access Denied and not-found
+pages too. The page has no content; opening `/cm-assets/` shows an empty
+page.
+
+### 2b. The web files
+
 Power Pages Management > Web Files > New, once per file. For each:
-Website **Compliance Matrix Preview**, Parent Page **Home**, Partial URL
-exactly as below, Publishing State **Published**; save, then attach the
-file (the form's file upload, or Notes > attach). A file is then served at
-`/<partial URL>`.
+Website **Compliance Matrix Preview**, Parent Page as in the table below,
+Partial URL exactly as below, Publishing State **Published**. Put the file
+in the record's **File Content** field (on this site it goes there, not in
+Notes) and save. A file is then served at `/<partial URL>` under Home, or
+`/cm-assets/<partial URL>` under CM Assets.
 
-| Name and partial URL | File | What it is |
-|---|---|---|
-| `cm-vendor.js` | `web-files/cm-vendor.js` | React 18.3.1, ReactDOM, htm. Not edited by hand. |
-| `cm-core.js` | `web-files/cm-core.js` | data access (Dataverse, SharePoint, sample), dates, risk, deadlines, the data model, exports. No React components. |
-| `cm-ui.js` | `web-files/cm-ui.js` | shared UI: icons, dialogs, the people picker, quick search, complete and reverse, editors, No Access, and the page shell (`mountPage`, page addresses, Back, View as) |
-| `cm-site.js` | `web-files/cm-site.js` | the header's menus, phone menu and Search keys, on every page |
-| `cm-matrix.css` | `web-files/cm-matrix.css` | the stylesheet, every page |
-| `cm-block-s.png` | `web-files/cm-block-s.png` | Block S |
-| `cm-wordmark-knockout.svg` | `web-files/cm-wordmark-knockout.svg` | footer wordmark |
-| `sherman-sans-400.woff2`, `sherman-sans-400i.woff2`, `sherman-sans-700.woff2`, `sherman-sans-700i.woff2`, `sherman-serif-400.woff2`, `sherman-serif-400i.woff2`, `sherman-serif-700.woff2`, `sherman-serif-700i.woff2` | `web-files/` (same names) | the brand fonts, eight web files |
+| Name and partial URL | File | Parent page | What it is |
+|---|---|---|---|
+| `cm-vendor.js` | `web-files/cm-vendor.js` | Home | React 18.3.1, ReactDOM, htm. Not edited by hand. |
+| `cm-core.js` | `web-files/cm-core.js` | Home | data access (Dataverse, SharePoint, sample), dates, risk, deadlines, the data model, exports. No React components. |
+| `cm-ui.js` | `web-files/cm-ui.js` | Home | shared UI: icons, dialogs, the people picker, quick search, complete and reverse, editors, No Access, and the page shell (`mountPage`, page addresses, Back, View as) |
+| `cm-site.js` | `web-files/cm-site.js` | Home | the header's menus, phone menu and Search keys, on every page |
+| `cm-matrix.css` | `web-files/cm-matrix.css` | CM Assets | the stylesheet, every page, served at `/cm-assets/cm-matrix.css` |
+| `cm-block-s.png` | `web-files/cm-block-s.png` | Home | Block S |
+| `cm-wordmark-knockout.svg` | `web-files/cm-wordmark-knockout.svg` | Home | footer wordmark |
+| `sherman-sans-400.woff2`, `sherman-sans-400i.woff2`, `sherman-sans-700.woff2`, `sherman-sans-700i.woff2`, `sherman-serif-400.woff2`, `sherman-serif-400i.woff2`, `sherman-serif-700.woff2`, `sherman-serif-700i.woff2` | `web-files/` (same names) | Home | the brand fonts, eight web files |
 
-That is five code files plus ten font and image files.
+That is five code files plus ten font and image files. Only CSS web files
+under Home are added to the head, so the scripts, fonts and images stay
+under Home at the site root.
 
 **How to check step 2**, in a browser signed in to the preview site:
 
@@ -293,8 +324,11 @@ That is five code files plus ten font and image files.
 2. DevTools (F12) > Network > reload that address > the row's
    **Content-Type** is `text/javascript` or `application/javascript`.
    Browsers refuse to run a module served as anything else. Check
-   `cm-vendor.js`, `cm-ui.js` and `cm-matrix.css` (`text/css`) too.
+   `cm-vendor.js`, `cm-ui.js` and `/cm-assets/cm-matrix.css` (`text/css`) too.
 3. `/sherman-sans-400.woff2` and `/cm-block-s.png` download (not 404).
+4. On any page, DevTools > Network, filter `cm-matrix`, reload: one row,
+   `/cm-assets/cm-matrix.css?v=<AssetVersion>`. In Elements, the page
+   head has no `cm-matrix.css` link of its own.
 
 ---
 
@@ -383,8 +417,9 @@ signed in as someone in CM Preview Testers or Administrators.
 
 ## Changing a file later
 
-1. Edit it: a web file in Power Pages Management (or VS Code for the Web),
-   a page's code with Edit code.
+1. Edit it: for a web file, replace the file in the record's **File
+   Content** field in Power Pages Management (or edit it in VS Code for the
+   Web); for a page's code, use Edit code.
 2. If a web file changed, raise `ComplianceMatrix/AssetVersion` by one, so
    browsers fetch the new file.
 3. Run `Check-ManualSetup.ps1` on the repo copy before pasting, and copy
