@@ -15,7 +15,7 @@
 /* and everything inside them takes that font: the Design Studio Styling
    theme (portalbasictheme.css) sets "a, .a { font-family: Arial }", which
    beats a font the links would otherwise inherit */
-.cm-preview-banner *, .util *, .hdr *, .drawer *, .ftr *, .cm-app * { font-family: inherit }
+:is(.cm-preview-banner, .util, .hdr, .drawer, .ftr, .cm-app) :is(a, button, input, select, textarea) { font-family: inherit }
 
 /* the preview banner: fixed at the top of every page; the page and the
    sticky header start below it (the Header template sets --cm-banner-h only

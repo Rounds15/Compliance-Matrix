@@ -223,7 +223,7 @@ async function renderedFonts(page, selector) {
   return out;
 }
 
-await session("Fonts · Sherman Sans in the header subtitle, header links, menus and footer, with the Power Pages theme and its a, .a { font-family: Arial } rule loaded", { admin: true }, async (page, portal) => {
+await session("Fonts · Sherman Sans in the header subtitle, header links, menus and footer, serif text still Sherman Serif, with the Power Pages theme and its a, .a { font-family: Arial } rule loaded", { admin: true }, async (page, portal) => {
   await page.goto(portal.base + "/compliance-matrix/");
   await ready(page);
   await page.evaluate(() => document.fonts.ready);
@@ -250,6 +250,23 @@ await session("Fonts · Sherman Sans in the header subtitle, header links, menus
     for (const f of fonts) assert.match(f.main, /^Sherman ?Sans/i, what + " (" + sel + ") drawn in " + f.all);
   }
   await page.keyboard.press("Escape");
+  /* the serif text stays serif: no font-family: inherit rule (there for the
+     theme's a, .a { font-family: Arial }) overrides the Matrix's own serif
+     rules. Each rule in cm-matrix.css that sets the serif token, and each
+     element on this page it matches. */
+  const serif = await page.evaluate(() => {
+    const css = [...document.styleSheets].find(s => /\/cm-matrix\.css/.test(s.href || ""));
+    const rules = [];
+    const walk = list => { for (const r of list) { if (r.cssRules && !r.selectorText) walk(r.cssRules); else if (r.selectorText && /var\(--(?:font-)?serif\)/.test(r.style.fontFamily)) rules.push(r.selectorText); } };
+    walk(css.cssRules);
+    return rules.flatMap(sel => [...document.querySelectorAll(sel)].filter(e => e.closest(".cm-app, .hdr, .util, .ftr, .drawer")).map((e, i) => ({ sel, i, family: getComputedStyle(e).fontFamily, mark: (e.dataset.serifCheck = sel + "#" + i) })));
+  });
+  assert.ok(serif.some(x => x.sel === ".hm-lede") && serif.some(x => x.sel === ".hm-asof"), "the home lede and date are on the page: " + serif.map(x => x.sel));
+  for (const x of serif) {
+    assert.match(x.family, /^ShermanSerif/, x.sel + " computed font-family " + x.family);
+    const [f] = await renderedFonts(page, `[data-serif-check="${x.mark}"]`);
+    if (f && f.main) assert.match(f.main, /^Sherman ?Serif/i, x.sel + " drawn in " + f.all);
+  }
   /* the search dialog is drawn at the end of body, outside #cm-root */
   await page.keyboard.press("Control+k");
   await page.waitForSelector(".pal-scrim");

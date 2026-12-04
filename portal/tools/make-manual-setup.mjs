@@ -9,13 +9,21 @@
      manual-setup/web-files/<fonts, images>
      manual-setup/pages/<page>/custom.js   each screen, as a page's custom JavaScript
 
-   After the first run the files in manual-setup/ are the source and are
-   edited by hand (or in the Power Pages editor). This refuses to overwrite
-   them unless run with --force.
+   The files in manual-setup/ are the source of truth, not this script:
+   they are edited by hand (and on the preview site). So this script
+   overwrites nothing that was edited since it wrote it:
+     - without --force it writes only files that do not exist yet
+     - with --force it also rewrites a file that is exactly what this script
+       last wrote (tools/manual-setup/generated.json keeps a SHA-256 of each)
+     - a file whose content differs from that record, or that has no record,
+       was edited by hand: the run stops and writes nothing. Only
+       --discard-hand-edits rewrites such files, and it names each one.
+   Every check runs before the first write, so a refused run changes nothing.
 
-     node tools/make-manual-setup.mjs [--force] [--only=core,ui,vendor,css,pages] */
+     node tools/make-manual-setup.mjs [--force] [--discard-hand-edits] [--only=core,ui,vendor,css,pages] */
 
-import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync, readdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { join, dirname, normalize, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "@babel/parser";
@@ -28,18 +36,47 @@ const traverse = _traverse.default || _traverse;
 const PORTAL = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = join(PORTAL, "src");
 const HERE = join(PORTAL, "tools", "manual-setup");
-const OUT = join(PORTAL, "..", "manual-setup");
+/* CM_SETUP_OUT and CM_SETUP_MANIFEST point a test at a copy */
+const OUT = process.env.CM_SETUP_OUT || join(PORTAL, "..", "manual-setup");
 const WF = join(OUT, "web-files");
 const force = process.argv.includes("--force");
+const discard = process.argv.includes("--discard-hand-edits");
+const MANIFEST = process.env.CM_SETUP_MANIFEST || join(HERE, "generated.json");
 const onlyArg = (process.argv.find(a => a.startsWith("--only=")) || "").slice(7);
 const only = onlyArg ? new Set(onlyArg.split(",")) : null;
 const want = k => !only || only.has(k);
 
 const read = p => readFileSync(p, "utf8");
-function write(p, text) {
-  if (existsSync(p) && !force) throw new Error("refusing to overwrite " + p + " (run with --force)");
-  mkdirSync(dirname(p), { recursive: true });
-  writeFileSync(p, text);
+/* outputs are staged here, checked, and only then written */
+const staged = new Map();
+function write(p, text) { staged.set(p, Buffer.isBuffer(text) ? text : Buffer.from(text)); }
+const sha = b => createHash("sha256").update(b).digest("hex");
+const rel = p => posix.normalize(p.slice(OUT.length + 1).split("\\").join("/"));
+function commit() {
+  const manifest = existsSync(MANIFEST) ? JSON.parse(read(MANIFEST)) : {};
+  const plan = [], refused = [], discarded = [];
+  for (const [p, bytes] of staged) {
+    const k = rel(p);
+    if (!existsSync(p)) { plan.push([p, bytes]); continue; }
+    const now = sha(readFileSync(p));
+    if (now === sha(bytes)) { manifest[k] = now; continue; }          /* already the same */
+    if (!force) { refused.push(k + " exists (rerun with --force to rewrite files this script wrote)"); continue; }
+    if (manifest[k] !== now) {
+      if (discard) { discarded.push(k); plan.push([p, bytes]); }
+      else refused.push(k + (manifest[k] ? " was edited by hand since this script wrote it" : " has no record of being written by this script, so it may hold hand edits"));
+      continue;
+    }
+    plan.push([p, bytes]);
+  }
+  if (refused.length) {
+    console.error("Nothing written. These files would be overwritten:\n  " + refused.join("\n  ") +
+      "\nEdit them in manual-setup/ instead, or, to throw their edits away, rerun with --force --discard-hand-edits.");
+    process.exit(1);
+  }
+  for (const [p, bytes] of plan) { mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, bytes); manifest[rel(p)] = sha(bytes); }
+  writeFileSync(MANIFEST, JSON.stringify(Object.fromEntries(Object.entries(manifest).sort()), null, 2) + "\n");
+  if (discarded.length) console.log("Hand edits discarded in:\n  " + discarded.join("\n  "));
+  console.log(plan.length + " file(s) written, " + (staged.size - plan.length) + " unchanged");
 }
 
 /* ---------------- edits to the source, by file ----------------
@@ -431,7 +468,7 @@ if (want("css")) {
     ...readdirSync(join(OUT, "web-templates")).map(f => read(join(OUT, "web-templates", f)))];
   write(join(WF, "cm-matrix.css"), await css(content));
   const fontDir = join(SRC, "styles", "fonts");
-  for (const f of readdirSync(fontDir)) { const t = join(WF, f); if (force || !existsSync(t)) copyFileSync(join(fontDir, f), t); }
-  for (const [from, to] of Object.entries(ASSETS)) { const t = join(WF, to.slice(1)); if (force || !existsSync(t)) copyFileSync(join(SRC, from), t); }
+  for (const f of readdirSync(fontDir)) write(join(WF, f), readFileSync(join(fontDir, f)));
+  for (const [from, to] of Object.entries(ASSETS)) write(join(WF, to.slice(1)), readFileSync(join(SRC, from)));
 }
-console.log("manual-setup written");
+commit();

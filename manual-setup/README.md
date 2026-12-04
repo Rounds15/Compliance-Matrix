@@ -435,6 +435,11 @@ signed in as someone in CM Preview Testers or Administrators.
 
 ## Changing a file later
 
+The files in this folder are the source of truth. Edit them here (and on
+the site); do not regenerate them. `portal/tools/make-manual-setup.mjs`
+made the first versions, and it refuses to overwrite a file that was
+edited since it wrote it, even with `--force`.
+
 1. Edit it: for a web file, replace the file in the record's **File
    Content** field in Power Pages Management (or edit it in VS Code for the
    Web); for a page's code, use Edit code.
