@@ -12,6 +12,8 @@
     - any .js file (web-files\*.js, pages\*\custom.js) contains "<script"
       in any letter case: Power Pages would add a nonce to it
     - any file contains an em dash
+    - a page's custom.js contains {{, {% or }} (Power Pages may run Liquid
+      over a page's custom JavaScript and swallow them)
     - a .js file imports a web file that is not in web-files
     - a file the templates or the stylesheet refer to is not in web-files,
       or is referred to at an address its parent page does not serve
@@ -51,6 +53,10 @@ $text = Get-ChildItem -Path $Path -Recurse -File -Include *.js, *.css, *.html, *
 foreach ($f in $text) {
   if ([System.IO.File]::ReadAllText($f.FullName).Contains($emDash)) { $problems.Add("contains an em dash: $($f.FullName)") }
 }
+foreach ($f in Get-ChildItem (Join-Path $Path "pages") -Recurse -Filter custom.js) {
+  if ([System.IO.File]::ReadAllText($f.FullName) -match '\{\{|\{%|\}\}') { $problems.Add("$($f.FullName) contains {{, {% or }}: Power Pages may run Liquid over it. Put a space between the braces.") }
+}
+
 
 $readme = [System.IO.File]::ReadAllText((Join-Path $Path "README.md"))
 # the README's web files table: web file name -> parent page

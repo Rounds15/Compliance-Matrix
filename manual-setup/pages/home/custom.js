@@ -82,11 +82,11 @@
       <div className="wrap page">
         <div className="sec-h"><span className="lbl">Assigned to you</span><span className="rule"></span><span>${me.n}</span></div>
         <div className="cm-grid hm-split">
-          <div className="cm-panel hm-assigned" style=${{ overflow: "hidden" }}>
+          <div className="cm-panel hm-assigned" style=${ { overflow: "hidden" } }>
             ${mine.length ? mine.slice(0, SHOW).map(f => {
               const g = gapsOf(f);
               return html`<button key=${f.id} className="srow" onClick=${() => openFn(f)}>
-                <div style=${{ minWidth: 0, flex: 1 }}>
+                <div style=${ { minWidth: 0, flex: 1 } }>
                   <div className="fname">${f.name}</div>
                   <div className="sub">${f.topic} ${"·"} ${f.area} ${"·"} ${roleOn(f, me)}</div>
                 </div>
@@ -94,24 +94,24 @@
                 ${flagOf(f) && html`<span className="flagb"><${Icon} n="flag" s=${11} sw=${2.2} />Flagged</span>`}
                 <${Risk} r=${f.displayRisk} />
               </button>`;
-            }) : html`<div className="empty" style=${{ border: 0 }}><h3>Nothing assigned</h3><p className="sub">No functions list ${me.n} in the Accountability Structure.</p></div>`}
+            }) : html`<div className="empty" style=${ { border: 0 } }><h3>Nothing assigned</h3><p className="sub">No functions list ${me.n} in the Accountability Structure.</p></div>`}
             ${mine.length > SHOW && html`<button className="srow hm-more" onClick=${() => go("Functions", { filter: { mine: true } })}>View all ${mine.length} assigned functions <${Icon} n="arrow-right" s=${14} /></button>`}
             ${!!mine.length && html`<div className="endlist">End of list</div>`}
           </div>
-          <div className="cm-panel" style=${{ padding: 16 }}>
+          <div className="cm-panel" style=${ { padding: 16 } }>
             <div className="hm-panel-h">Your next deadlines</div>
             ${upcoming.length ? upcoming.map(d => {
               const fn = ds.fnById.get(String(d.functionId));
-              return html`<div key=${d.id} className="dlmini" role="button" tabIndex=${0} onClick=${() => fn && openFn(fn)} onKeyDown=${e => { if (e.key === "Enter" && fn) openFn(fn); }}>
-                <div style=${{ minWidth: 0, flex: 1 }}>
-                  <div style=${{ fontSize: 14, fontWeight: 700, color: "var(--navy)", lineHeight: 1.3 }}>${d.functionName}</div>
+              return html`<div key=${d.id} className="dlmini" role="button" tabIndex=${0} onClick=${() => fn && openFn(fn)} onKeyDown=${e => { if (e.key === "Enter" && fn) openFn(fn); } }>
+                <div style=${ { minWidth: 0, flex: 1 } }>
+                  <div style=${ { fontSize: 14, fontWeight: 700, color: "var(--navy)", lineHeight: 1.3 } }>${d.functionName}</div>
                   <div className="sub">${fmtDate(d.due)} ${"·"} ${d.cadence}</div>
                 </div>
                 <${DuePill} dl=${d} today=${today} />
                 <${CompleteButton} dl=${d} />
               </div>`;
             }) : html`<p className="sub">Nothing due in the next 90 days.</p>`}
-            <div className="note" style=${{ marginTop: 14 }}><b>Reminders</b> are sent automatically at 90 days, 30 days, on the due date, and weekly once overdue.</div>
+            <div className="note" style=${ { marginTop: 14 } }><b>Reminders</b> are sent automatically at 90 days, 30 days, on the due date, and weekly once overdue.</div>
           </div>
         </div>
 

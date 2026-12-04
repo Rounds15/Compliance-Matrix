@@ -220,6 +220,24 @@ function useSearchHook(setPalette) {
   }, [setPalette]);
 }
 
+/* One bad value on a screen shows this message, with the error, instead of
+   leaving the page blank. The header, footer and Back bar stay usable. */
+class ScreenBoundary extends React.Component {
+  constructor(props) { super(props); this.state = { error: null }; }
+  static getDerivedStateFromError(error) { return { error }; }
+  componentDidCatch(error, info) { if (window.console) console.error("Compliance Matrix screen error:", error, info && info.componentStack); }
+  render() {
+    const e = this.state.error;
+    if (!e) return this.props.children;
+    return html`<div className="wrap" style=${{ padding: "var(--s-7) var(--gutter)" }}><div className="empty" role="alert">
+      <h3>This screen could not be shown</h3>
+      <p className="sub">Something in the data could not be displayed. Reload the page to try again.</p>
+      <p className="sub" style=${{ fontSize: "var(--text-xs)" }}>${String((e && e.message) || e)}</p>
+      <button className="button" onClick=${() => window.location.reload()}>Reload</button>
+    </div></div>`;
+  }
+}
+
 function PageShell({ cfg, screen, Body, access, backbar, parentUrl }) {
   const store = useStore(cfg);
   const nav = useShell(store, parentUrl);
@@ -247,7 +265,7 @@ function PageShell({ cfg, screen, Body, access, backbar, parentUrl }) {
 
   let body;
   if (status === "loading" || !ds) body = status === "error" ? html`<${LoadError} store=${store} />` : html`<${Loading} store=${store} />`;
-  else body = allowed ? html`<${Body} />` : html`<${NoAccess} />`;
+  else body = allowed ? html`<${ScreenBoundary} key=${screen}><${Body} /><//>` : html`<${NoAccess} />`;
 
   const toast = store.toast;
   const section = SECTION(screen);
@@ -308,7 +326,7 @@ export function mountPage({ screen, Body, access, backbar = true, parentUrl }) {
     root.classList.add("cm-app");
     const cfg = readConfig(configElement());
     setSiteTimeZone(cfg.timeZone);
-    createRoot(root).render(html`<${PageShell} cfg=${cfg} screen=${screen} Body=${Body} access=${access} backbar=${backbar} parentUrl=${parentUrl} />`);
+    createRoot(root).render(html`<${ScreenBoundary}><${PageShell} cfg=${cfg} screen=${screen} Body=${Body} access=${access} backbar=${backbar} parentUrl=${parentUrl} /><//>`);
   });
 }
 

@@ -6,7 +6,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import vm from "node:vm";
 import * as esbuild from "esbuild";
 import { WEBAPI_FIELDS, WEBAPI_FIELDS_WITH_OPTIONAL, GOVERNING_BODY } from "../src/data/adapters/dataverse.js";
@@ -190,4 +190,22 @@ test("governing body: the README gives the column's spec and the fields value to
   assert.ok(sec.includes("`" + WEBAPI_FIELDS_WITH_OPTIONAL.su_compliancefunction + "`"));
   for (const [v, label] of Object.entries(GOVERNING_BODY)) assert.ok(sec.includes(`| ${label} | \`${v}\` |`), label);
   assert.match(sec, /`su_GoverningBody` \(logical name `su_governingbody`\)/);
+});
+
+test("page scripts carry no Liquid markers, so Power Pages cannot swallow part of them", () => {
+  for (const d of readdirSync(join(MS, "pages"))) {
+    const js = read(join(MS, "pages", d, "custom.js"));
+    assert.ok(!/\{\{|\{%|\}\}/.test(js), d + "/custom.js contains {{, {% or }}");
+  }
+});
+
+test("html never hands React a style as a string", async () => {
+  const { html, styleObject } = await import(pathToFileURL(join(WF, "cm-vendor.js")).href);
+  assert.deepEqual(html`<div style="color: red; font-size:12px; --cm-x: 1" />`.props.style, { color: "red", fontSize: "12px", "--cm-x": "1" });
+  assert.deepEqual(html`<div style=${"$"} />`.props.style, {});
+  assert.equal(html`<div style=${42} />`.props.style, undefined);
+  assert.equal(html`<div style=${null} />`.props.style, undefined);
+  const o = { color: "var(--su-blue)" };
+  assert.equal(html`<div style=${o} />`.props.style, o);
+  assert.equal(styleObject(undefined), undefined);
 });

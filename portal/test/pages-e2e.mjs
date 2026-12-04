@@ -248,6 +248,42 @@ await session("Compliance Function · su_governingbody not created yet: asked fo
   assert.deepEqual(withIt.slice(2), [[false, 200]], "not asked for again in this tab");
 });
 
+/* rows exactly as the Power Pages Web API returns them: every selected
+   column present, null when empty, an etag, formatted-value annotations on
+   lookups and choices, su_governingbody's choice values (and null), and
+   risk area colours in each shape a person might type */
+await session("Home · data shaped exactly like the Dataverse responses draws, with no errors", { admin: true, governingBody: true }, async (page, portal) => {
+  const { WEBAPI_FIELDS_WITH_OPTIONAL, DEFAULT_SETS } = await import("../src/data/adapters/dataverse.js");
+  const dv = portal.dv;
+  for (const [table, set] of Object.entries(DEFAULT_SETS)) for (const r of dv[set] || []) {
+    for (const c of WEBAPI_FIELDS_WITH_OPTIONAL[table].split(",")) if (!(c in r)) r[c] = null;
+    r["@odata.etag"] = 'W/"1234567"';
+    for (const c of Object.keys(r)) if (r[c] !== null && (/^_.*_value$/.test(c) || typeof r[c] === "number"))
+      r[c + "@OData.Community.Display.V1.FormattedValue"] = String(r[c]);
+  }
+  dv.su_compliancefunctions.forEach((r, i) => { r.su_governingbody = [100000150, 100000151, 100000152, null][i % 4]; });
+  dv.su_riskareas.forEach((r, i) => { r.su_colorhex = [null, "", "F76900", "#F76900", "orange", "  #000E54  "][i % 6]; });
+  await page.goto(portal.base + "/");
+  await ready(page);
+  assert.ok(await page.locator(".hm-hero").count(), "Home drew");
+  assert.match(await page.locator("#cm-footer-status").innerText(), /Live data from Dataverse/);
+  assert.equal(await page.locator("[role=alert]").count(), 0, "no screen error");
+});
+
+await session("Error boundary · a screen that throws shows a message, not a blank page", { admin: true }, async (page, portal, errors) => {
+  await page.route(u => new URL(u).pathname === "/", async route => {
+    const res = await route.fetch();
+    const body = (await res.text()).replace('screen: "Home", Body: Home', 'screen: "Home", Body: function () { throw new Error("a bad value for the test"); }');
+    await route.fulfill({ response: res, body });
+  });
+  await page.goto(portal.base + "/");
+  await page.waitForSelector("#cm-main [role=alert]", { timeout: 15000 });
+  assert.match(await page.locator("#cm-main [role=alert]").innerText(), /This screen could not be shown[\s\S]*a bad value for the test/);
+  assert.ok(await page.locator(".hdr").isVisible(), "the header is still there");
+  /* React reports the error it caught; that is the expected console line */
+  errors.splice(0, errors.length, ...errors.filter(e => !/a bad value for the test|Compliance Matrix screen error/.test(e)));
+});
+
 await session("Admin list · the View as query is limited to this website", { admin: true }, async (page, portal) => {
   await page.goto(portal.base + "/");
   await ready(page);

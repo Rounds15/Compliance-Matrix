@@ -333,7 +333,11 @@ function pageScript(p, { title, page, mount, exportsByUrl }) {
     return `  const { ${names.join(", ")} } = await import("${u}");`;
   }).join("\n");
   const body = ((pre.length ? pre.join("\n") + "\n\n" : "") + a.body.trimEnd()).split("\n").map(l => (l ? "  " + l : l)).join("\n");
-  return `/* ${title}: the custom JavaScript of the Power Pages page "${page}".
+  /* Liquid-safe: Power Pages may run Liquid over a page's custom JavaScript,
+     which would swallow "{{ ... }}" (htm's style=${{ ... }}) and "{% ... %}".
+     A space between the braces means the same to JavaScript. */
+  const liquidSafe = t => t.replace(/\{(?=[{%])/g, "{ ").replace(/\}(?=\})/g, "} ");
+  return liquidSafe(`/* ${title}: the custom JavaScript of the Power Pages page "${page}".
    Paste into the page's Edit code > JavaScript (or the page's
    custom_javascript file in VS Code for the Web).
 
@@ -355,7 +359,7 @@ ${body}
   if (root) root.textContent = "The Compliance Matrix could not start: " + (e && e.message ? e.message : e);
   if (window.console) console.error(e);
 });
-`;
+`);
 }
 
 /* ---------------- vendor ---------------- */

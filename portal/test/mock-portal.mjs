@@ -572,7 +572,9 @@ export async function startPortal({ backend = "sharepoint", admin = true, user =
       const dir = join(MS, "pages", folder);
       const copy = await liquid.parseAndRender(readFileSync(join(dir, "page-copy.html"), "utf8"), ctx);
       const css = readFileSync(join(dir, "custom.css"), "utf8");
-      const js = readFileSync(join(dir, "custom.js"), "utf8");
+      /* Power Pages may run Liquid over the page's custom JavaScript too, so
+         the mock does: "{{ ... }}" in it would be swallowed (or, here, refused) */
+      const js = await liquid.parseAndRender(readFileSync(join(dir, "custom.js"), "utf8"), ctx);
       main = (css.trim() ? `<style>${css}</style>` : "") + copy + `<script>${js}</script>`;
     }
     const html = "<!DOCTYPE html><html lang=en><head><meta charset=utf-8><meta name=viewport content=\"width=device-width, initial-scale=1\"><title>Preview</title>" +
