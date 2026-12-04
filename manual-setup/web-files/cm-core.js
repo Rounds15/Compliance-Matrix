@@ -297,12 +297,12 @@ function recalcDue({ cadence, lastDone, currentDue, today }) {
    new edits never write a legacy value back. */
 
 const RISK_COLOR = {
-  Critical: "#B91C1C",
-  High: "#DC2626",
-  Moderate: "#D97706",
-  Medium: "#D97706",
-  Low: "#16A34A",
-  Unrated: "#8A929E"
+  Critical: "var(--crit)",
+  High: "var(--high)",
+  Moderate: "var(--cm-risk-moderate)",
+  Medium: "var(--cm-risk-moderate)",
+  Low: "var(--cm-risk-low)",
+  Unrated: "var(--cm-neutral-270)"
 };
 
 /* Display order, most severe first. Filters show only the levels present. */
@@ -481,7 +481,7 @@ function samePerson(a, b) {
 
 /* A deadline's title as the lists stored it, without the record number the
    SharePoint Title led with ("344 | Annual Security Report | 10/1/2026"):
-   a leading segment that is a number (or "#344"), or the function's own
+   a leading segment that is a number (with or without a number sign), or the function's own
    code, is dropped. Invisible characters a copy can carry are ignored, and
    the full-width and box-drawing bars count as the bar. */
 const BAR = "|\uFF5C\u00A6\u2502";

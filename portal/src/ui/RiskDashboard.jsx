@@ -30,13 +30,13 @@ export function RiskDashboard() {
       total: fns.length, max, rows, high,
       count: r => fns.filter(f => f.displayRisk === r).length,
       signals: [
-        ["Functions with an open gap", fns.filter(f => openGapFns.has(String(f.id))).length, "#000E54"],
-        ["High-risk functions with a gap", fns.filter(f => f.displayRisk === "High" && openGapFns.has(String(f.id))).length, "#B91C1C"],
-        ["Overdue deadlines", ds.allDeadlines.filter(d => d.status === "Overdue").length, "#DC2626"],
-        ["Unassigned unit-owner roles", fns.filter(f => !f.chain.unit.length).length, "#707780"],
-        ["Functions with no risk rating", fns.filter(f => f.displayRisk === "Unrated").length, "#707780"],
-        ["Functions with no risk area", orphans.length, "#707780"],
-        ["Functions with no domain", fns.filter(f => f.areaId == null || !domainIds.has(String(f.areaId))).length, "#707780"]
+        ["Functions with an open gap", fns.filter(f => openGapFns.has(String(f.id))).length, "var(--su-blue)"],
+        ["High-risk functions with a gap", fns.filter(f => f.displayRisk === "High" && openGapFns.has(String(f.id))).length, "var(--crit)"],
+        ["Overdue deadlines", ds.allDeadlines.filter(d => d.status === "Overdue").length, "var(--high)"],
+        ["Unassigned unit-owner roles", fns.filter(f => !f.chain.unit.length).length, "var(--su-gray-mid)"],
+        ["Functions with no risk rating", fns.filter(f => f.displayRisk === "Unrated").length, "var(--su-gray-mid)"],
+        ["Functions with no risk area", orphans.length, "var(--su-gray-mid)"],
+        ["Functions with no domain", fns.filter(f => f.areaId == null || !domainIds.has(String(f.areaId))).length, "var(--su-gray-mid)"]
       ]
     };
   }, [ds]);
@@ -44,7 +44,7 @@ export function RiskDashboard() {
   const shade = (l, n) => {
     if (!n) return null;
     const a = .32 + .68 * (n / m.max);
-    return { background: RISK_COLOR[l], boxShadow: "inset 0 0 0 999px rgba(255,255,255," + (1 - a).toFixed(2) + ")", color: a > .55 ? "#fff" : "#3d2b1f" };
+    return { background: RISK_COLOR[l], boxShadow: "inset 0 0 0 999px color-mix(in srgb, var(--su-white) " + Math.round((1 - a) * 100) + "%, transparent)", color: a > .55 ? "var(--su-white)" : "var(--cm-ink-on-heat)" };
   };
   const picked = cell && m.rows.find(r => r.id === cell.id);
   const pickedFns = picked ? picked.fns.filter(f => !cell.risk || f.displayRisk === cell.risk).sort((a, b) => a.name.localeCompare(b.name)) : [];
@@ -57,7 +57,7 @@ export function RiskDashboard() {
       {LEVELS.map(([l, label, tone]) => <Stat key={l} n={m.count(l)} l={label} s={pct(m.count(l))} tone={tone} />)}
     </div>
     <div className="sec-h"><span className="lbl">Heat map, risk area by risk rating</span><span className="rule"></span>
-      <span style={{ fontSize: 12, fontWeight: 400, color: "#707780" }}>Select a cell to list the functions</span></div>
+      <span style={{ fontSize: 12, fontWeight: 400, color: "var(--su-gray-mid)" }}>Select a cell to list the functions</span></div>
     <div className="cm-panel" style={{ padding: 16, overflowX: "auto" }}>
       <table className="heat"><thead><tr><th className="rw"><span className="sr">Risk area</span></th>{LEVELS.map(([l]) => <th key={l}>{l}</th>)}<th>Total</th></tr></thead>
         <tbody>{m.rows.map(r => <tr key={r.id}><th className="rw">{r.name}</th>
@@ -66,7 +66,7 @@ export function RiskDashboard() {
             return <td key={l} className={n ? "" : "z"} style={shade(l, n)}>{n
               ? <button className="heat-b" aria-label={`${r.name}, ${l}: ${n}`} onClick={() => setCell({ id: r.id, risk: l })}>{n}</button> : "·"}</td>;
           })}
-          <td style={{ background: "#F1F3F6", color: "#000E54" }}>{r.fns.length
+          <td style={{ background: "var(--cm-neutral-heat-head)", color: "var(--su-blue)" }}>{r.fns.length
             ? <button className="heat-b" aria-label={`${r.name}, total: ${r.fns.length}`} onClick={() => setCell({ id: r.id, risk: null })}>{r.fns.length}</button> : 0}</td></tr>)}
         </tbody></table>
       <div className="legend">
@@ -79,8 +79,8 @@ export function RiskDashboard() {
         <div className="eyebrow" style={{ marginBottom: 12 }}>High risk by risk area</div>
         {m.high.length ? <div className="bars">{m.high.map(({ t, n }) =>
           <div className="bar" key={t}><span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={t}>{t}</span>
-            <span className="tr"><span className="fl" style={{ width: (n / highMax * 100) + "%", background: "#DC2626" }}></span></span>
-            <span style={{ fontWeight: 700, color: "#000E54", textAlign: "right" }}>{n}</span></div>)}
+            <span className="tr"><span className="fl" style={{ width: (n / highMax * 100) + "%", background: "var(--high)" }}></span></span>
+            <span style={{ fontWeight: 700, color: "var(--su-blue)", textAlign: "right" }}>{n}</span></div>)}
         </div> : <p className="sub">No functions are rated high yet.</p>}</div>
       <div className="cm-panel" style={{ padding: 16 }}>
         <div className="eyebrow" style={{ marginBottom: 12 }}>Risk exposure signals</div>

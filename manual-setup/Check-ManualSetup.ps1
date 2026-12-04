@@ -16,6 +16,14 @@
     - a file the templates or the stylesheet refer to is not in web-files
     - README.md gives a ComplianceMatrix/Flow/* setting a value, has
       registration on, or a table permission with more than Read
+    - a color value (#hex, rgb(), rgba(), hsl()) appears outside the token
+      section (2. tokens) of cm-matrix.css, in a template, in a page's files,
+      or in cm-core.js, cm-ui.js or cm-site.js. The DDS snapshot (3. dds)
+      is copied from the Syracuse University Digital Design System as is,
+      so it is not checked.
+    - the separate-pages CSS (section 8 of cm-matrix.css, each page's
+      custom.css, and style="" in page copy and templates) sets a font-family
+      or a margin, padding or gap without a token
 #>
 param([string]$Path = $PSScriptRoot)
 
@@ -60,9 +68,42 @@ foreach ($m in [regex]::Matches($perms, '(?m)^\| (CM Preview[^|]*)\|([^|]*)\|([^
   if ($m.Groups[4].Value.Trim() -ne "Read") { $problems.Add("table permission $($m.Groups[1].Value.Trim()) on $($m.Groups[2].Value.Trim()) is not Read only") }
 }
 
+# Syracuse University Digital Design System: colors, fonts and spacing from the tokens
+$colorRx = '(?<![&\w])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b|\b(?:rgba?|hsla?)\(\s*\d'
+$css = [System.IO.File]::ReadAllText((Join-Path $webFiles "cm-matrix.css"))
+$heads = [regex]::Matches($css, '/\* =+\n {3}(\d+\. [a-z]+):')
+if ($heads.Count -lt 8) { $problems.Add("cm-matrix.css: expected its 8 numbered sections, found $($heads.Count)") }
+$sections = @{}
+for ($i = 0; $i -lt $heads.Count; $i++) {
+  $end = if ($i + 1 -lt $heads.Count) { $heads[$i + 1].Index } else { $css.Length }
+  $sections[$heads[$i].Groups[1].Value] = $css.Substring($heads[$i].Index, $end - $heads[$i].Index)
+}
+foreach ($name in $sections.Keys) {
+  if ($name -eq "2. tokens" -or $name -eq "3. dds") { continue }
+  foreach ($m in [regex]::Matches($sections[$name], $colorRx)) { $problems.Add("cm-matrix.css section ${name}: color value $($m.Value) outside the token section") }
+}
+$noColor = @(Get-ChildItem -Path (Join-Path $Path "web-templates") -File) + @(Get-ChildItem -Path (Join-Path $Path "pages") -Recurse -File) + @("cm-core.js", "cm-ui.js", "cm-site.js" | ForEach-Object { Get-Item (Join-Path $webFiles $_) })
+foreach ($f in $noColor) {
+  foreach ($m in [regex]::Matches([System.IO.File]::ReadAllText($f.FullName), $colorRx)) { $problems.Add("$($f.Name): color value $($m.Value); use a token") }
+}
+$pageCss = @(@{ Name = "cm-matrix.css section 8. pages"; Css = $sections["8. pages"] })
+foreach ($f in Get-ChildItem -Path (Join-Path $Path "pages") -Recurse -Filter custom.css -File) { $pageCss += @{ Name = $f.FullName; Css = [System.IO.File]::ReadAllText($f.FullName) } }
+foreach ($f in @(Get-ChildItem -Path (Join-Path $Path "pages") -Recurse -Filter *.html -File) + @(Get-ChildItem -Path (Join-Path $Path "web-templates") -File)) {
+  $inline = ([regex]::Matches([System.IO.File]::ReadAllText($f.FullName), 'style="([^"]*)"') | ForEach-Object { $_.Groups[1].Value }) -join ";"
+  $pageCss += @{ Name = $f.FullName; Css = $inline }
+}
+foreach ($p in $pageCss) {
+  foreach ($m in [regex]::Matches($p.Css, 'font-family\s*:\s*([^;}]*)')) {
+    if ($m.Groups[1].Value.Trim() -notmatch '^(var\(--[a-z0-9-]+\)|inherit)$') { $problems.Add("$($p.Name): font-family $($m.Groups[1].Value.Trim()); use a font token") }
+  }
+  foreach ($m in [regex]::Matches($p.Css, '(?:^|[;{\s])((?:margin|padding|gap|row-gap|column-gap)(?:-[a-z]+)?)\s*:\s*([^;}]*)')) {
+    if ($m.Groups[2].Value -match '(?<![\w-])(?:[2-9]|\d{2,})(?:\.\d+)?(?:px|rem|em)\b') { $problems.Add("$($p.Name): $($m.Groups[1].Value): $($m.Groups[2].Value.Trim()); use a spacing token") }
+  }
+}
+
 if ($problems.Count) {
   Write-Host "FAILED: $($problems.Count) problem(s)" -ForegroundColor Red
   $problems | ForEach-Object { Write-Host "  $_" }
   exit 1
 }
-Write-Host "OK: $($js.Count) script files, no <script text, no em dashes, imports and file references resolve, preview settings Read only with no flows." -ForegroundColor Green
+Write-Host "OK: $($js.Count) script files, no <script text, no em dashes, imports and file references resolve, preview settings Read only with no flows, colors, fonts and spacing from the DDS tokens." -ForegroundColor Green

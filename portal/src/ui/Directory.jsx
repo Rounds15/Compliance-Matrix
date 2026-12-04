@@ -46,7 +46,7 @@ function EditPerson({ person, onClose }) {
       <div className="frow">{input("name", "Display name")}{input("email", "Email", "name@syr.edu")}</div>
       {rich && <><div className="frow">{input("title", "Title")}{input("unit", "Unit")}</div>
         <div className="frow">{input("phone", "Phone")}{input("location", "Location")}</div></>}
-      {dup ? <p className="sub" style={{ color: "#B91C1C" }}>Another person already uses that email.</p>
+      {dup ? <p className="sub" style={{ color: "var(--crit)" }}>Another person already uses that email.</p>
         : renamed && n > 0 ? <p className="sub">This person owns {n} function(s). Renaming is safe now, because ownership is by reference.</p>
           : <p className="sub">Ownership assignments point at this record, so they follow the change.</p>}
     </div>
@@ -81,7 +81,7 @@ function Reassign({ person, onClose }) {
         </label>;
       })}</div>
       <div className="fldg" style={{ marginTop: 18 }}><div className="lb">Who is taking over<span className="rule"></span></div>
-        {to ? <div className="opick-row static" style={{ border: "1px solid #E2E5EA", padding: 10 }}>
+        {to ? <div className="opick-row static" style={{ border: "1px solid var(--cm-neutral-230)", padding: 10 }}>
           <Avatar person={to} size={32} /><div style={{ flex: 1, minWidth: 0 }}><div className="operson-n">{to.n}</div><div className="operson-t">{to.e}</div></div>
           <button className="button button-ghost button-sm" onClick={() => setTo(null)}>Change</button></div>
           : <PersonPicker exclude={new Set([String(person.id)])} subPicker={false} actionLabel="Select" onCancel={onClose} onPick={p => setTo(p)} />}
@@ -262,7 +262,7 @@ export function Directory({ personId }) {
     </div>
 
     {narrow && active && !dialog && <Modal onClose={() => setSelId(null)} label={active.n}>
-      <div className="mhd"><div><div className="eyebrow" style={{ color: "#FF8E00" }}>Compliance Directory</div></div>
+      <div className="mhd"><div><div className="eyebrow" style={{ color: "var(--su-orange-light)" }}>Compliance Directory</div></div>
         <button className="cl" onClick={() => setSelId(null)} aria-label="Close">{"✕"}</button></div>
       <div className="mbd dir-rail dir-rail-m"><Profile p={active} onDialog={setDialog} /></div>
     </Modal>}

@@ -56,7 +56,7 @@ export function TaxonomyManager({ onClose }) {
           <div style={{ flex: "0 0 auto" }}><Busy busyKey="tax" className="button button-primary" disabled={!n || !!hint} onClick={add}>
             <Icon n="plus" s={15} />{kind === "Domain" ? "Add domain" : "Add risk area"}</Busy></div>
         </div>
-        {hint && <p className="sub" style={{ marginTop: 8, color: "#B45309" }}>{hint}</p>}
+        {hint && <p className="sub" style={{ marginTop: 8, color: "var(--med)" }}>{hint}</p>}
       </div>
       {areas.map(t => {
         const fnN = fnCount("topicId", t.id), doms = domainsOf(t);

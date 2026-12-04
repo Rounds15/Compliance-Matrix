@@ -35,7 +35,7 @@
 <link rel="modulepreload" href="/cm-vendor.js?v={{ cm_v | url_escape }}">
 <link rel="modulepreload" href="/cm-core.js?v={{ cm_v | url_escape }}">
 <link rel="modulepreload" href="/cm-ui.js?v={{ cm_v | url_escape }}">
-{% unless cm_banner == 'off' %}<style>:root { --cm-banner-h: 32px; }</style>
+{% unless cm_banner == 'off' %}<style>:root { --cm-banner-h: var(--s-6); }</style>
 <div class="cm-preview-banner" role="note">Preview site. Changes are not saved.</div>{% endunless %}
 {% if user %}{% comment %} administrators only: who holds the administrator web role on THIS site, for the View as preview. Both sites have a role with this name in the same environment, so the query is limited to this website. {% endcomment %}{% assign cm_admin_emails = '' %}{% if cm_is_admin %}{% fetchxml cm_admins %}
 <fetch distinct="true" top="500">
@@ -104,7 +104,7 @@
         <button type="button" class="navbtn{% if cm_on %} on{% endif %}" data-cmh-toggle="cmh-p-{{ forloop.index }}" aria-expanded="false" aria-haspopup="menu" aria-controls="cmh-p-{{ forloop.index }}">{% if cm_ic != '' %}{{ cm_svg_a }}{{ cm_ic }}{{ cm_svg_b }}{% endif %}{{ cm_label | escape }}{{ cm_chev }}</button>
         <div class="menu" id="cmh-p-{{ forloop.index }}" role="menu" hidden>
           {% for kid in link.weblinks %}{% assign cm_k = kid.url | downcase %}{% case cm_k %}{% when '/browse/functions/' %}{% assign cm_ic = 'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01' %}{% assign cm_d = 'Every obligation, filter by risk area or domain' %}{% when '/browse/deadlines/' %}{% assign cm_ic = 'M4 6h16v15H4zM4 10h16M9 3v4M15 3v4' %}{% assign cm_d = 'Upcoming and recurring due dates' %}{% when '/browse/directory/' %}{% assign cm_ic = 'M16.5 20v-1.5a3.5 3.5 0 0 0-3.5-3.5H7a3.5 3.5 0 0 0-3.5 3.5V20M10 11.5a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5M17 5.2a3.5 3.5 0 0 1 0 6.6M20.5 20v-1.5a3.4 3.4 0 0 0-2-3' %}{% assign cm_d = 'Owners, titles, units, contacts' %}{% when '/risk/gaps/' %}{% assign cm_ic = 'M12 4 2.5 20.5h19zM12 10v4.5M12 17.5h.01' %}{% assign cm_d = 'Open gaps and closure workflow' %}{% when '/risk/dashboard/' %}{% assign cm_ic = 'M4 20V4M4 20h16M8 17V11M12.5 17V7M17 17v-4' %}{% assign cm_d = 'Heat map and risk rollups' %}{% when '/risk/reporting/' %}{% assign cm_ic = 'M12 3 3 7.5l9 4.5 9-4.5zM3 12.5 12 17l9-4.5M3 17 12 21.5 21 17' %}{% assign cm_d = 'Power BI datasets and exports' %}{% when '/risk/flags/' %}{% assign cm_ic = 'M5 21V4h9l-1 3h6l-1.5 5H21l-2 5H5' %}{% assign cm_d = 'Functions flagged for compliance review' %}{% else %}{% assign cm_ic = '' %}{% assign cm_d = '' %}{% endcase %}{% if kid.description %}{% assign cm_d = kid.description %}{% endif %}
-          <a class="mi{% if kid.is_sitemap_current %} on{% endif %}" role="menuitem" href="{{ kid.url | escape }}"{% if kid.open_in_new_window %} target="_blank" rel="noopener"{% endif %}>{% if cm_ic != '' %}{{ cm_svg_a }}{{ cm_ic }}{{ cm_svg_b }}{% endif %}<span><span class="mi-t">{{ kid.name | escape }}</span>{% if cm_k == '/risk/gaps/' %}<span class="gapbadge" data-cm-badge="gaps" style="margin-left:8px" hidden></span>{% endif %}{% if cm_d != '' %}<span class="mi-sub">{{ cm_d | escape }}</span>{% endif %}</span></a>{% endfor %}
+          <a class="mi{% if kid.is_sitemap_current %} on{% endif %}" role="menuitem" href="{{ kid.url | escape }}"{% if kid.open_in_new_window %} target="_blank" rel="noopener"{% endif %}>{% if cm_ic != '' %}{{ cm_svg_a }}{{ cm_ic }}{{ cm_svg_b }}{% endif %}<span><span class="mi-t">{{ kid.name | escape }}</span>{% if cm_k == '/risk/gaps/' %}<span class="gapbadge" data-cm-badge="gaps" style="margin-left:var(--s-2)" hidden></span>{% endif %}{% if cm_d != '' %}<span class="mi-sub">{{ cm_d | escape }}</span>{% endif %}</span></a>{% endfor %}
         </div>
       </div>{% else %}<a class="navbtn{% if cm_on %} on{% endif %}" href="{{ link.url | escape }}"{% if cm_on %} aria-current="page"{% endif %}{% if link.open_in_new_window %} target="_blank" rel="noopener"{% endif %}>{% if cm_ic != '' %}{{ cm_svg_a }}{{ cm_ic }}{{ cm_svg_b }}{% endif %}{{ cm_label | escape }}</a>{% endif %}{% endunless %}{% endfor %}{% endif %}
     </nav>
@@ -116,7 +116,7 @@
 </header>
 <div class="drawer" id="cmh-drawer" hidden>
   {% if cm_nav %}{% for link in cm_nav.weblinks %}{% assign cm_url = link.url | downcase %}{% unless cm_url == '/' %}{% if cm_url == cm_home %}{% assign cm_label = 'Home' %}{% else %}{% assign cm_label = link.name %}{% endif %}{% if link.weblinks.size > 0 %}<div class="dgrp">{{ cm_label | escape }}</div>
-  {% for kid in link.weblinks %}<a class="di" href="{{ kid.url | escape }}">{{ kid.name | escape }}{% assign cm_k = kid.url | downcase %}{% if cm_k == '/risk/gaps/' %}<span class="gapbadge" data-cm-badge="gaps" style="margin-left:6px" hidden></span>{% endif %}</a>{% endfor %}
+  {% for kid in link.weblinks %}<a class="di" href="{{ kid.url | escape }}">{{ kid.name | escape }}{% assign cm_k = kid.url | downcase %}{% if cm_k == '/risk/gaps/' %}<span class="gapbadge" data-cm-badge="gaps" style="margin-left:var(--s-1)" hidden></span>{% endif %}</a>{% endfor %}
   {% else %}<a class="di" href="{{ link.url | escape }}">{{ cm_label | escape }}</a>{% endif %}{% endunless %}{% endfor %}{% endif %}
   <div class="dgrp">More</div>
   <a class="di" href="/definitions/">Definitions</a>

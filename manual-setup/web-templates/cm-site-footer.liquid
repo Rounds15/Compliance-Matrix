@@ -17,7 +17,7 @@
   <div class="wrap cols">
     <div style="min-width:230px;flex:1 1 260px">
       <img src="/cm-wordmark-knockout.svg" alt="Syracuse University">
-      <div class="fh" style="margin-top:16px">Compliance and Enterprise Risk Management</div>
+      <div class="fh" style="margin-top:var(--s-4)">Compliance and Enterprise Risk Management</div>
       <button type="button" class="ftr-find" data-cmh-find><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M20.5 20.5 16 16"/></svg>Search the matrix<kbd>Ctrl K</kbd></button>
     </div>
     {% if cmf_nav %}{% for link in cmf_nav.weblinks %}{% if link.weblinks.size > 0 %}<div><div class="fh">{{ link.name | escape }}</div>
@@ -34,6 +34,6 @@
       <a href="{{ settings['ComplianceMatrix/ReportConcernUrl'] | default: 'https://finance.syr.edu/office-of-compliance/confidential-hotline/' | escape }}" target="_blank" rel="noopener">Report a Concern</a>
       <a href="{{ settings['ComplianceMatrix/PowerBIUrl'] | default: 'https://app.powerbi.com' | escape }}" target="_blank" rel="noopener">Power BI Reports</a>
     </div>
-    <div id="cm-footer-status" style="margin-left:auto;font-size:12px;color:#7286B4;max-width:30ch"></div>
+    <div id="cm-footer-status" style="margin-left:auto;font-size:var(--text-xs);color:var(--cm-blue-on-navy-muted);max-width:30ch"></div>
   </div>
 </footer>

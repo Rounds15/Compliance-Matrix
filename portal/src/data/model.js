@@ -53,7 +53,7 @@ export function samePerson(a, b) {
 
 /* A deadline's title as the lists stored it, without the record number the
    SharePoint Title led with ("344 | Annual Security Report | 10/1/2026"):
-   a leading segment that is a number (or "#344"), or the function's own
+   a leading segment that is a number (with or without a number sign), or the function's own
    code, is dropped. Invisible characters a copy can carry are ignored, and
    the full-width and box-drawing bars count as the bar. */
 const BAR = "|\uFF5C\u00A6\u2502";

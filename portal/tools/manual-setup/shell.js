@@ -165,7 +165,7 @@ function LoadError({ store }) {
   } else if (e.status === 404) hints.push("The flow trigger URL in ComplianceMatrix/Flow/Read does not exist.");
   return html`<div className="page wrap" style=${{ paddingTop: 48, paddingBottom: 80 }}>
     <div className="cm-panel" style=${{ padding: "36px 28px", maxWidth: 760, margin: "0 auto" }}>
-      <${Icon} n="alert" s=${34} style=${{ color: "#DC2626" }} />
+      <${Icon} n="alert" s=${34} style=${{ color: "var(--high)" }} />
       <h2 style=${{ margin: "12px 0 6px" }}>The matrix could not be loaded</h2>
       <p>${e.message || String(e)}</p>
       ${!!hints.length && html`<ul style=${{ margin: "12px 0 0 18px", fontSize: 14, lineHeight: 1.6 }}>${hints.map(h => html`<li key=${h}>${h}</li>`)}</ul>`}
@@ -187,7 +187,7 @@ const ago = d => {
 function FooterStatus({ store }) {
   const { cfg, adapter, loadedAt, actions } = store;
   if (cfg.backend === "sample") return html`<${Fragment}>Preview with sample records. Nothing you change here is saved.<//>`;
-  return html`<${Fragment}>Live data from ${adapter.label}.<br />Loaded ${ago(loadedAt)}. <a href="#" style=${{ display: "inline", color: "#AFC0E4" }} onClick=${e => { e.preventDefault(); actions.refresh(); }}>Refresh</a><//>`;
+  return html`<${Fragment}>Live data from ${adapter.label}.<br />Loaded ${ago(loadedAt)}. <a href="#" style=${{ display: "inline", color: "var(--cm-blue-50)" }} onClick=${e => { e.preventDefault(); actions.refresh(); }}>Refresh</a><//>`;
 }
 
 /* the header template's slots: View as, and the open gaps count */

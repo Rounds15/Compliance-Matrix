@@ -59,7 +59,7 @@ function Icon({ n, s = 17, sw = 1.8, style }) {
 }
 
 /* a steady colour per person, from the brand's secondary palette */
-const AV_BG = ["#000E54", "#203299", "#2B72D7", "#D74100", "#404040", "#7C3AED", "#0F766E", "#9A3412"];
+const AV_BG = ["var(--su-blue)", "var(--su-blue-medium)", "var(--su-blue-light)", "var(--su-orange-dark)", "var(--su-gray-dark)", "var(--cm-violet-50)", "var(--cm-teal-50)", "var(--cm-rust-50)"];
 const initials = n => {
   const w = String(n || "").split(/\s+/).filter(Boolean);
   if (!w.length) return "?";
@@ -75,7 +75,7 @@ function Avatar({ person, size = 32 }) {
   const none = !person || person.none;
   const n = none ? "" : person.n;
   const id = none ? null : person.id;
-  const hue = none ? "#C4C7CE" : AV_BG[(n.charCodeAt(0) + n.length) % AV_BG.length];
+  const hue = none ? "var(--line-strong)" : AV_BG[(n.charCodeAt(0) + n.length) % AV_BG.length];
   const el = useRef(null);
   const [src, setSrc] = useState(null);
   useEffect(() => {
@@ -88,7 +88,7 @@ function Avatar({ person, size = 32 }) {
     io.observe(el.current);
     return () => { live = false; io.disconnect(); };
   }, [photoOf, id, none]); // eslint-disable-line react-hooks/exhaustive-deps
-  return html`<div ref=${el} className=${"av" + (src ? " photo" : "")} style=${{ width: size, height: size, fontSize: Math.round(size * .38), background: src ? "#E2E5EA" : hue }} title=${none ? "Not assigned" : n}>
+  return html`<div ref=${el} className=${"av" + (src ? " photo" : "")} style=${{ width: size, height: size, fontSize: Math.round(size * .38), background: src ? "var(--cm-neutral-230)" : hue }} title=${none ? "Not assigned" : n}>
     ${src ? html`<img src=${src} alt="" onError=${() => setSrc(null)} />` : none ? "" : initials(n)}
   </div>`;
 }
@@ -161,9 +161,9 @@ function Modal({ children, onClose, size, label }) {
 /* the navy dialog header, with its close button */
 const ModalHead = ({ eyebrow, title, sub, onClose, children }) => html`<div className="mhd">
   ${children}
-  <div>${eyebrow && html`<div className="eyebrow" style=${{ color: "#FF8E00" }}>${eyebrow}</div>`}
+  <div>${eyebrow && html`<div className="eyebrow" style=${{ color: "var(--su-orange-light)" }}>${eyebrow}</div>`}
     <h2 style=${eyebrow ? { marginTop: 5 } : null}>${title}</h2>
-    ${sub && html`<div style=${{ fontSize: 12.5, color: "#C3CCE4", marginTop: 4 }}>${sub}</div>`}</div>
+    ${sub && html`<div style=${{ fontSize: 12.5, color: "var(--cm-blue-on-navy)", marginTop: 4 }}>${sub}</div>`}</div>
   <button className="cl" onClick=${onClose} aria-label="Close">${"✕"}</button>
 </div>`;
 
@@ -178,7 +178,7 @@ const Stat = ({ n, l, s, tone, onClick }) => React.createElement(onClick ? "butt
   { className: "stat" + (tone ? " " + tone : ""), onClick },
   html`<div className="n">${n}</div>`, html`<div className="l">${l}</div>`, s ? html`<div className="s">${s}</div>` : null);
 
-const Empty = ({ title, sub }) => html`<div className="empty"><h3>${title}</h3>${sub && html`<p style=${{ color: "#707780" }}>${sub}</p>`}</div>`;
+const Empty = ({ title, sub }) => html`<div className="empty"><h3>${title}</h3>${sub && html`<p style=${{ color: "var(--su-gray-mid)" }}>${sub}</p>`}</div>`;
 
 /* A link that may be empty in live data; renders nothing rather than a dead href. */
 const ExtLink = ({ href, children, style }) => href
@@ -533,7 +533,7 @@ function DeadlineEditor({ f, dl, onClose }) {
     <${ModalHead} onClose=${onClose} eyebrow=${isNew ? "Add deadline" : "Edit deadline"} title=${isNew ? "New deadline" : dl.title} sub=${f.name} />
     ${confirmDel ? html`<${Fragment}>
       <div className="mbd">
-        <p style=${{ fontSize: 15, color: "#1d2433" }}>Delete ${dl.title}? This removes the deadline and its completion history. This cannot be undone.</p>
+        <p style=${{ fontSize: 15, color: "var(--cm-neutral-300)" }}>Delete ${dl.title}? This removes the deadline and its completion history. This cannot be undone.</p>
       </div>
       <div className="mft">
         <${Busy} busyKey="dl-del" className="button button-danger" onClick=${remove}><${Icon} n="trash" s=${15} />Delete deadline<//>
@@ -755,10 +755,10 @@ function CounselCard({ f, locked }) {
       <div style=${{ display: "flex", gap: 10, alignItems: "flex-start", marginTop: 12 }}>
         <${Avatar} person=${counsel} size=${40} />
         <div style=${{ minWidth: 0 }}>
-          <div style=${{ fontWeight: 700, color: "#000E54", fontSize: 13.5, lineHeight: 1.3 }}>${counsel.n}</div>
-          ${counsel.t && html`<div style=${{ fontSize: 12, color: "#5b6373", marginTop: 3, lineHeight: 1.35 }}>${counsel.t}</div>`}
-          ${counsel.u && html`<div style=${{ fontSize: 12, color: "#5b6373", marginTop: 2, lineHeight: 1.35 }}>${counsel.u}</div>`}
-          ${counsel.l && html`<div style=${{ fontSize: 12, color: "#5b6373", marginTop: 2, lineHeight: 1.35 }}>${counsel.l}</div>`}
+          <div style=${{ fontWeight: 700, color: "var(--su-blue)", fontSize: 13.5, lineHeight: 1.3 }}>${counsel.n}</div>
+          ${counsel.t && html`<div style=${{ fontSize: 12, color: "var(--cm-neutral-280)", marginTop: 3, lineHeight: 1.35 }}>${counsel.t}</div>`}
+          ${counsel.u && html`<div style=${{ fontSize: 12, color: "var(--cm-neutral-280)", marginTop: 2, lineHeight: 1.35 }}>${counsel.u}</div>`}
+          ${counsel.l && html`<div style=${{ fontSize: 12, color: "var(--cm-neutral-280)", marginTop: 2, lineHeight: 1.35 }}>${counsel.l}</div>`}
           ${counsel.e && html`<a href=${"mailto:" + counsel.e} style=${{ fontSize: 12, display: "block", marginTop: 5, wordBreak: "break-all" }}>${counsel.e}</a>`}
           ${counsel.ph && html`<a href=${"tel:" + counsel.ph.replace(/[^\d+]/g, "")} style=${{ fontSize: 12, display: "block", marginTop: 3 }}>${counsel.ph}</a>`}
         </div></div>
@@ -1066,7 +1066,7 @@ function TaxonomyManager({ onClose }) {
           <div style=${{ flex: "0 0 auto" }}><${Busy} busyKey="tax" className="button button-primary" disabled=${!n || !!hint} onClick=${add}>
             <${Icon} n="plus" s=${15} />${kind === "Domain" ? "Add domain" : "Add risk area"}<//></div>
         </div>
-        ${hint && html`<p className="sub" style=${{ marginTop: 8, color: "#B45309" }}>${hint}</p>`}
+        ${hint && html`<p className="sub" style=${{ marginTop: 8, color: "var(--med)" }}>${hint}</p>`}
       </div>
       ${areas.map(t => {
         const fnN = fnCount("topicId", t.id), doms = domainsOf(t);
@@ -1110,9 +1110,9 @@ function TaxonomyManager({ onClose }) {
 function NoAccess() {
   const { go, realAdmin, setViewAs } = useApp();
   return html`<div className="page wrap"><div className="cm-panel" style=${{ padding: "48px 24px", textAlign: "center", maxWidth: 720, margin: "0 auto" }}>
-    <${Icon} n="shield" s=${38} style=${{ color: "#ADB3B8" }} />
+    <${Icon} n="shield" s=${38} style=${{ color: "var(--su-gray-light)" }} />
     <div className="eyebrow" style=${{ marginTop: 12 }}>Restricted</div>
-    <h2 style=${{ fontFamily: "var(--font-display)", color: "#000E54", margin: "6px 0 8px" }}>Administrator access required</h2>
+    <h2 style=${{ fontFamily: "var(--font-display)", color: "var(--su-blue)", margin: "6px 0 8px" }}>Administrator access required</h2>
     <p className="sub" style=${{ maxWidth: "52ch", margin: "0 auto" }}>${realAdmin
       ? "You are previewing the matrix as someone without administrator rights. Switch Viewing as back to Admin view to see this screen."
       : "Risk and Reporting is limited to compliance office staff. If you need access, contact the Office of Compliance and Enterprise Risk Management."}</p>
@@ -1285,7 +1285,7 @@ function LoadError({ store }) {
   } else if (e.status === 404) hints.push("The flow trigger URL in ComplianceMatrix/Flow/Read does not exist.");
   return html`<div className="page wrap" style=${{ paddingTop: 48, paddingBottom: 80 }}>
     <div className="cm-panel" style=${{ padding: "36px 28px", maxWidth: 760, margin: "0 auto" }}>
-      <${Icon} n="alert" s=${34} style=${{ color: "#DC2626" }} />
+      <${Icon} n="alert" s=${34} style=${{ color: "var(--high)" }} />
       <h2 style=${{ margin: "12px 0 6px" }}>The matrix could not be loaded</h2>
       <p>${e.message || String(e)}</p>
       ${!!hints.length && html`<ul style=${{ margin: "12px 0 0 18px", fontSize: 14, lineHeight: 1.6 }}>${hints.map(h => html`<li key=${h}>${h}</li>`)}</ul>`}
@@ -1307,7 +1307,7 @@ const ago = d => {
 function FooterStatus({ store }) {
   const { cfg, adapter, loadedAt, actions } = store;
   if (cfg.backend === "sample") return html`<${Fragment}>Preview with sample records. Nothing you change here is saved.<//>`;
-  return html`<${Fragment}>Live data from ${adapter.label}.<br />Loaded ${ago(loadedAt)}. <a href="#" style=${{ display: "inline", color: "#AFC0E4" }} onClick=${e => { e.preventDefault(); actions.refresh(); }}>Refresh</a><//>`;
+  return html`<${Fragment}>Live data from ${adapter.label}.<br />Loaded ${ago(loadedAt)}. <a href="#" style=${{ display: "inline", color: "var(--cm-blue-50)" }} onClick=${e => { e.preventDefault(); actions.refresh(); }}>Refresh</a><//>`;
 }
 
 /* the header template's slots: View as, and the open gaps count */

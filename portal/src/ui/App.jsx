@@ -69,7 +69,7 @@ function LoadError({ store }) {
   } else if (e.status === 404) hints.push("The flow trigger URL in ComplianceMatrix/Flow/Read does not exist.");
   return <div className="page wrap" style={{ paddingTop: 48, paddingBottom: 80 }}>
     <div className="cm-panel" style={{ padding: "36px 28px", maxWidth: 760, margin: "0 auto" }}>
-      <Icon n="alert" s={34} style={{ color: "#DC2626" }} />
+      <Icon n="alert" s={34} style={{ color: "var(--high)" }} />
       <h2 style={{ margin: "12px 0 6px" }}>The matrix could not be loaded</h2>
       <p>{e.message || String(e)}</p>
       {!!hints.length && <ul style={{ margin: "12px 0 0 18px", fontSize: 14, lineHeight: 1.6 }}>{hints.map(h => <li key={h}>{h}</li>)}</ul>}
@@ -127,10 +127,10 @@ function Footer({ go, store, onSearch }) {
         <a href={L.policies} target="_blank" rel="noopener">University Policies</a>
         <a href={L.reportConcern} target="_blank" rel="noopener">Report a Concern</a>
         <a href={L.powerBi} target="_blank" rel="noopener">Power BI Reports</a></div>
-      <div style={{ marginLeft: "auto", fontSize: 12, color: "#7286B4", maxWidth: "30ch" }}>
+      <div style={{ marginLeft: "auto", fontSize: 12, color: "var(--cm-blue-on-navy-muted)", maxWidth: "30ch" }}>
         {cfg.backend === "sample"
           ? "Preview with sample records. Nothing you change here is saved."
-          : <>Live data from {adapter.label}.<br />Loaded {ago(loadedAt)}. <a href="#" style={{ display: "inline", color: "#AFC0E4" }} onClick={e => { e.preventDefault(); actions.refresh(); }}>Refresh</a></>}
+          : <>Live data from {adapter.label}.<br />Loaded {ago(loadedAt)}. <a href="#" style={{ display: "inline", color: "var(--cm-blue-50)" }} onClick={e => { e.preventDefault(); actions.refresh(); }}>Refresh</a></>}
       </div>
     </div>
   </footer>;

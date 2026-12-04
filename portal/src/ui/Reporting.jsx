@@ -52,16 +52,16 @@ export function Reporting() {
     {tab === "embed" && <>
       {L.powerBiEmbed ? <iframe className="pbi-frame pbi-live" src={L.powerBiEmbed} title="Power BI report" allowFullScreen></iframe>
         : <div className="pbi-frame">
-          <Icon n="chart" s={38} style={{ color: "#ADB3B8" }} />
-          <div style={{ fontFamily: "var(--font-display)", fontWeight: 700, color: "#000E54", fontSize: 17 }}>Power BI report renders here</div>
+          <Icon n="chart" s={38} style={{ color: "var(--su-gray-light)" }} />
+          <div style={{ fontFamily: "var(--font-display)", fontWeight: 700, color: "var(--su-blue)", fontSize: 17 }}>Power BI report renders here</div>
           <p className="sub" style={{ maxWidth: "52ch" }}>Once the workspace and report IDs are set: put the report's <b>Secure embed</b> link in the site setting <code>ComplianceMatrix/PowerBIEmbedUrl</code>, and each viewer sees only what their Power BI access allows.</p>
         </div>}
       <div className="note" style={{ marginTop: 14 }}>Workspace: Compliance and ERM {"·"} Refresh: every 3 hours {"·"} Row-level security: by ownership chain</div>
       <div className="cm-grid pbi" style={{ marginTop: 14 }}>
         {CATALOGUE.map(([t, s]) => <div key={t} className="cm-panel" style={{ padding: 15 }}>
-          <div style={{ display: "flex", gap: 9, alignItems: "center" }}><Icon n="chart" s={17} style={{ color: "#F76900" }} />
-            <div style={{ fontFamily: "var(--font-display)", fontWeight: 700, color: "#000E54", fontSize: 14.5 }}>{t}</div></div>
-          <p style={{ fontSize: 13, color: "#5b6373", marginTop: 8 }}>{s}</p>
+          <div style={{ display: "flex", gap: 9, alignItems: "center" }}><Icon n="chart" s={17} style={{ color: "var(--su-orange)" }} />
+            <div style={{ fontFamily: "var(--font-display)", fontWeight: 700, color: "var(--su-blue)", fontSize: 14.5 }}>{t}</div></div>
+          <p style={{ fontSize: 13, color: "var(--cm-neutral-280)", marginTop: 8 }}>{s}</p>
           <a href={L.powerBi} target="_blank" rel="noopener" style={{ fontSize: 12.5, fontWeight: 600, display: "inline-block", marginTop: 8 }}>Open report <Icon n="ext" s={11} style={{ verticalAlign: -1 }} /></a>
         </div>)}
       </div></>}
@@ -74,7 +74,7 @@ export function Reporting() {
         <th>Dataset</th><th>{dv ? "Table" : "List"}</th><th style={{ textAlign: "right" }}>Rows</th></tr></thead>
         <tbody>{sources.map(([n, src, c]) => <tr key={n} style={{ cursor: "default" }}>
           <td><div className="fname" style={{ fontSize: 13.5 }}>{n}</div></td>
-          <td><code style={{ fontSize: 12.5, color: "#203299" }}>{src}</code></td>
+          <td><code style={{ fontSize: 12.5, color: "var(--su-blue-medium)" }}>{src}</code></td>
           <td className="sub" style={{ textAlign: "right" }}>{c}</td></tr>)}
         </tbody></table></div>
       <div className="sec-h"><span className="lbl">Model notes</span><span className="rule"></span></div>
@@ -92,8 +92,8 @@ export function Reporting() {
 
     {tab === "export" && <div className="cm-grid pbi">
       {EXPORTS.map(([t, s, run]) => <div key={t} className="cm-panel" style={{ padding: 15 }}>
-        <div style={{ fontFamily: "var(--font-display)", fontWeight: 700, color: "#000E54", fontSize: 14.5 }}>{t}</div>
-        <p style={{ fontSize: 13, color: "#5b6373", marginTop: 7 }}>{s}</p>
+        <div style={{ fontFamily: "var(--font-display)", fontWeight: 700, color: "var(--su-blue)", fontSize: 14.5 }}>{t}</div>
+        <p style={{ fontSize: 13, color: "var(--cm-neutral-280)", marginTop: 7 }}>{s}</p>
         <button className="button button-secondary-outline button-sm" style={{ marginTop: 10 }} onClick={run}><Icon n="arrow-right" s={13} style={{ transform: "rotate(90deg)" }} />Download</button></div>)}
     </div>}
   </div>;

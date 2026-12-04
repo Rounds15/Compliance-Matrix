@@ -88,7 +88,7 @@ export function DeadlineEditor({ f, dl, onClose }) {
     <ModalHead onClose={onClose} eyebrow={isNew ? "Add deadline" : "Edit deadline"} title={isNew ? "New deadline" : dl.title} sub={f.name} />
     {confirmDel ? <>
       <div className="mbd">
-        <p style={{ fontSize: 15, color: "#1d2433" }}>Delete {dl.title}? This removes the deadline and its completion history. This cannot be undone.</p>
+        <p style={{ fontSize: 15, color: "var(--cm-neutral-300)" }}>Delete {dl.title}? This removes the deadline and its completion history. This cannot be undone.</p>
       </div>
       <div className="mft">
         <Busy busyKey="dl-del" className="button button-danger" onClick={remove}><Icon n="trash" s={15} />Delete deadline</Busy>

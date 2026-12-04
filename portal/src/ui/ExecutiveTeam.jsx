@@ -54,9 +54,9 @@ export function ExecutiveTeam() {
     </div>
     {cur && <Modal onClose={() => setSel(null)} label={cur.p.n}>
       <div className="mhd"><Avatar person={cur.p} size={52} />
-        <div style={{ flex: 1, minWidth: 0 }}><div className="eyebrow" style={{ color: "#FF8E00" }}>Executive Owner</div>
+        <div style={{ flex: 1, minWidth: 0 }}><div className="eyebrow" style={{ color: "var(--su-orange-light)" }}>Executive Owner</div>
           <h2 style={{ marginTop: 4 }}>{cur.p.n}</h2>
-          <div style={{ fontSize: 13, color: "#C3CCE4", marginTop: 4 }}>{[cur.p.t, cur.p.u].filter(Boolean).join(" · ") || cur.p.e}</div></div>
+          <div style={{ fontSize: 13, color: "var(--cm-blue-on-navy)", marginTop: 4 }}>{[cur.p.t, cur.p.u].filter(Boolean).join(" · ") || cur.p.e}</div></div>
         <button className="cl" onClick={() => setSel(null)} aria-label="Close">{"✕"}</button></div>
       <div className="mbd">
         <div className="cm-grid g-stat" style={{ marginBottom: 20 }}>

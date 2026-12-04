@@ -48,7 +48,7 @@ export function Icon({ n, s = 17, sw = 1.8, style }) {
 }
 
 /* a steady colour per person, from the brand's secondary palette */
-const AV_BG = ["#000E54", "#203299", "#2B72D7", "#D74100", "#404040", "#7C3AED", "#0F766E", "#9A3412"];
+const AV_BG = ["var(--su-blue)", "var(--su-blue-medium)", "var(--su-blue-light)", "var(--su-orange-dark)", "var(--su-gray-dark)", "var(--cm-violet-50)", "var(--cm-teal-50)", "var(--cm-rust-50)"];
 export const initials = n => {
   const w = String(n || "").split(/\s+/).filter(Boolean);
   if (!w.length) return "?";
@@ -64,7 +64,7 @@ export function Avatar({ person, size = 32 }) {
   const none = !person || person.none;
   const n = none ? "" : person.n;
   const id = none ? null : person.id;
-  const hue = none ? "#C4C7CE" : AV_BG[(n.charCodeAt(0) + n.length) % AV_BG.length];
+  const hue = none ? "var(--line-strong)" : AV_BG[(n.charCodeAt(0) + n.length) % AV_BG.length];
   const el = useRef(null);
   const [src, setSrc] = useState(null);
   useEffect(() => {
@@ -77,7 +77,7 @@ export function Avatar({ person, size = 32 }) {
     io.observe(el.current);
     return () => { live = false; io.disconnect(); };
   }, [photoOf, id, none]); // eslint-disable-line react-hooks/exhaustive-deps
-  return <div ref={el} className={"av" + (src ? " photo" : "")} style={{ width: size, height: size, fontSize: Math.round(size * .38), background: src ? "#E2E5EA" : hue }} title={none ? "Not assigned" : n}>
+  return <div ref={el} className={"av" + (src ? " photo" : "")} style={{ width: size, height: size, fontSize: Math.round(size * .38), background: src ? "var(--cm-neutral-230)" : hue }} title={none ? "Not assigned" : n}>
     {src ? <img src={src} alt="" onError={() => setSrc(null)} /> : none ? "" : initials(n)}
   </div>;
 }
@@ -150,9 +150,9 @@ export function Modal({ children, onClose, size, label }) {
 /* the navy dialog header, with its close button */
 export const ModalHead = ({ eyebrow, title, sub, onClose, children }) => <div className="mhd">
   {children}
-  <div>{eyebrow && <div className="eyebrow" style={{ color: "#FF8E00" }}>{eyebrow}</div>}
+  <div>{eyebrow && <div className="eyebrow" style={{ color: "var(--su-orange-light)" }}>{eyebrow}</div>}
     <h2 style={eyebrow ? { marginTop: 5 } : null}>{title}</h2>
-    {sub && <div style={{ fontSize: 12.5, color: "#C3CCE4", marginTop: 4 }}>{sub}</div>}</div>
+    {sub && <div style={{ fontSize: 12.5, color: "var(--cm-blue-on-navy)", marginTop: 4 }}>{sub}</div>}</div>
   <button className="cl" onClick={onClose} aria-label="Close">{"✕"}</button>
 </div>;
 
@@ -167,7 +167,7 @@ export const Stat = ({ n, l, s, tone, onClick }) => React.createElement(onClick 
   { className: "stat" + (tone ? " " + tone : ""), onClick },
   <div className="n">{n}</div>, <div className="l">{l}</div>, s ? <div className="s">{s}</div> : null);
 
-export const Empty = ({ title, sub }) => <div className="empty"><h3>{title}</h3>{sub && <p style={{ color: "#707780" }}>{sub}</p>}</div>;
+export const Empty = ({ title, sub }) => <div className="empty"><h3>{title}</h3>{sub && <p style={{ color: "var(--su-gray-mid)" }}>{sub}</p>}</div>;
 
 /* A link that may be empty in live data; renders nothing rather than a dead href. */
 export const ExtLink = ({ href, children, style }) => href

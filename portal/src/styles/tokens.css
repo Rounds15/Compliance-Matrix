@@ -81,6 +81,103 @@
   --shadow-md: 0 4px 16px rgba(0,14,84,.12);
 }
 
+/* ---- Compliance Matrix tokens ----
+ App tokens (moved here from app.css), then every other color the app's
+ own layers use, so no layer outside this section holds a color value.
+ --cm-* values are not in the SU brand palette; README lists them with the
+ nearest DDS color, for sign-off before they are swapped. */
+:root{
+  --navy:#000E54;--navy-mid:#203299;--navy-light:#2B72D7;
+  --orange:#F76900;--orange-link:#D74100;
+  --page:#F7F7F8;--surface:#FFFFFF;--wash:#EDEEF1;--line:#DDDEE2;--line-strong:#C4C7CE;
+  --ink:#000E54;--ink-soft:#3B4358;--muted:#6B7280;
+  --crit:#B91C1C;--high:#DC2626;--med:#B45309;--low:#15803D;
+  --sans:ShermanSans,Verdana,system-ui,sans-serif;
+  --serif:ShermanSerif,Georgia,serif;
+  --sp-1:4px;--sp-2:8px;--sp-3:16px;--sp-4:24px;--sp-5:32px;--sp-6:48px;
+  --maxw:none;--gutter:clamp(1rem,2.5vw,3rem);--hdr:78px;
+  --cm-amber-10:#FFF3E8;
+  --cm-amber-20:#FCF3DA;
+  --cm-amber-30:#F3D9C2;
+  --cm-amber-40:#E9C46A;
+  --cm-amber-50:#B34A00;
+  --cm-amber-60:#A93D06;
+  --cm-amber-70:#7C4008;
+  --cm-blue-10:#C9D2E8;
+  --cm-blue-20:#C7D2EA;
+  --cm-blue-30:#C9D2E6;
+  --cm-blue-40:#C5CEE4;
+  --cm-blue-50:#AFC0E4;
+  --cm-blue-60:#8FA0C6;
+  --cm-blue-70:#1F5FB8;
+  --cm-blue-80:#173F9E;
+  --cm-green-50:#14572C;
+  --cm-neutral-10:#FAFBFD;
+  --cm-neutral-100:#F4F6FA;
+  --cm-neutral-110:#FFF6EE;
+  --cm-neutral-120:#F2F4F8;
+  --cm-neutral-130:#EEF2FA;
+  --cm-neutral-140:#FDEFE7;
+  --cm-neutral-150:#FBE9E9;
+  --cm-neutral-160:#EEF1F6;
+  --cm-neutral-170:#EEF0F4;
+  --cm-neutral-180:#E6EEFB;
+  --cm-neutral-190:#E7EDF9;
+  --cm-neutral-20:#FFF7F7;
+  --cm-neutral-200:#E4F4E8;
+  --cm-neutral-210:#E3E6EC;
+  --cm-neutral-220:#E3E5EA;
+  --cm-neutral-230:#E2E5EA;
+  --cm-neutral-240:#D5D9E0;
+  --cm-neutral-250:#B7BDC7;
+  --cm-neutral-260:#A7ADB8;
+  --cm-neutral-270:#8A929E;
+  --cm-neutral-280:#5B6373;
+  --cm-neutral-290:#2B3345;
+  --cm-neutral-30:#FAFBFC;
+  --cm-neutral-300:#1D2433;
+  --cm-neutral-40:#FFF5F5;
+  --cm-neutral-50:#F7F9FD;
+  --cm-neutral-60:#FDF4F4;
+  --cm-neutral-70:#F7F8FA;
+  --cm-neutral-80:#F5F7FB;
+  --cm-neutral-90:#F4F6FB;
+  --cm-red-10:#F3CBCB;
+  --cm-red-20:#B01919;
+  --cm-red-30:#991B1B;
+  --cm-red-40:#8E1414;
+  --cm-red-50:#3B0A0A;
+  --cm-teal-50:#0F766E;
+  --cm-violet-50:#7C3AED;
+  --cm-blue-30-a35:rgba(201,210,230,.35);
+  --cm-blue-30-a40:rgba(201,210,230,.4);
+  --su-blue-a09:rgba(0,14,84,.09);
+  --su-blue-a10:rgba(0,14,84,.10);
+  --su-blue-a16:rgba(0,14,84,.16);
+  --su-blue-a25:rgba(0,14,84,.25);
+  --su-blue-a28:rgba(0,14,84,.28);
+  --su-blue-a35:rgba(0,14,84,.35);
+  --su-blue-a45:rgba(0,14,84,.45);
+  --su-blue-a55:rgba(0,14,84,.55);
+  --su-white-a10:rgba(255,255,255,.1);
+  --su-white-a15:rgba(255,255,255,.15);
+  --su-white-a25:rgba(255,255,255,.25);
+  --su-white-a35:rgba(255,255,255,.35);
+  --su-white-a45:rgba(255,255,255,.45);
+  --su-white-a50:rgba(255,255,255,.5);
+  --su-white-a90:rgba(255,255,255,.9);
+  /* layout: height of the deadlines calendar's sticky month header */
+  --cm-cal-head-h: 84px;
+  /* colors set from the app's scripts and templates */
+  --cm-blue-on-navy:#C3CCE4;
+  --cm-blue-on-navy-muted:#7286B4;
+  --cm-rust-50:#9A3412;
+  --cm-risk-moderate:#D97706;
+  --cm-risk-low:#16A34A;
+  --cm-neutral-heat-head:#F1F3F6;
+  --cm-ink-on-heat:#3D2B1F;
+}
+
 /* ---- Semantic element styles ---- */
 body { font-family: var(--font-body); color: var(--fg); background: var(--bg); font-size: var(--text-base); line-height: 1.5; }
 

@@ -74,7 +74,7 @@ export function Deadlines() {
           <table className="table-simple dl-table"><thead><tr>
             <th style={{ width: 150 }}>Due date</th><th>Deadline</th><th style={{ width: 120 }}>Cadence</th><th>Owner</th><th style={{ width: 130 }}>Status</th><th style={{ width: 120 }}></th></tr></thead>
             <tbody>{rows.map(d => <tr key={d.id} className={"dl-row" + (late(d) ? " late" : "")} onClick={() => open(d)}>
-              <td><div style={{ fontWeight: 600, color: "#000E54", fontSize: 13.5 }}>{fmtDate(d.due)}</div><div className="sub">{fiscalQ(d.due)}</div></td>
+              <td><div style={{ fontWeight: 600, color: "var(--su-blue)", fontSize: 13.5 }}>{fmtDate(d.due)}</div><div className="sub">{fiscalQ(d.due)}</div></td>
               <td><div className="fname" style={{ fontSize: 13.5 }}>{d.functionName}</div><div className="sub">{d.title !== d.functionName ? d.title + " · " : ""}{d.topic}</div></td>
               <td><span className="chip">{d.cadence}</span></td>
               <td><div className="owner"><Avatar person={d.owner} size={28} /><div style={{ minWidth: 0 }}>
@@ -82,12 +82,12 @@ export function Deadlines() {
               <td><DuePill dl={d} today={today} /></td>
               <td><CompleteButton dl={d} /></td></tr>)}
             </tbody></table></div>
-          : <div className="mobcards">{rows.map(d => <div key={d.id} className="fcard" role="button" tabIndex={0} onClick={() => open(d)} style={late(d) ? { borderLeft: "3px solid #DC2626" } : null}>
+          : <div className="mobcards">{rows.map(d => <div key={d.id} className="fcard" role="button" tabIndex={0} onClick={() => open(d)} style={late(d) ? { borderLeft: "3px solid var(--high)" } : null}>
             <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
               <div style={{ flex: 1, minWidth: 0 }}><div className="t" style={{ fontSize: 14.5 }}>{d.functionName}</div>
                 <div className="sub" style={{ marginTop: 3 }}>{d.topic}</div></div><DuePill dl={d} today={today} /></div>
             <div className="m"><span className="chip"><Icon n="calendar" s={12} />{fmtDate(d.due)}</span><span className="chip">{d.cadence}</span><span className="chip">{fiscalQ(d.due)}</span></div>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 11, paddingTop: 11, borderTop: "1px solid #EEF0F4" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 11, paddingTop: 11, borderTop: "1px solid var(--cm-neutral-170)" }}>
               <Avatar person={d.owner} size={26} /><div className="nm" style={{ fontSize: 12.5, flex: 1 }}>{d.owner.n}</div><CompleteButton dl={d} /></div></div>)}
           </div>}
       </>}</>}

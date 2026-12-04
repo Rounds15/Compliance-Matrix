@@ -7,12 +7,12 @@
    new edits never write a legacy value back. */
 
 export const RISK_COLOR = {
-  Critical: "#B91C1C",
-  High: "#DC2626",
-  Moderate: "#D97706",
-  Medium: "#D97706",
-  Low: "#16A34A",
-  Unrated: "#8A929E"
+  Critical: "var(--crit)",
+  High: "var(--high)",
+  Moderate: "var(--cm-risk-moderate)",
+  Medium: "var(--cm-risk-moderate)",
+  Low: "var(--cm-risk-low)",
+  Unrated: "var(--cm-neutral-270)"
 };
 
 /* Display order, most severe first. Filters show only the levels present. */

@@ -103,3 +103,49 @@ test("the page addresses in the page shell match the README's page list", () => 
   const urls = [...block.matchAll(/"(\/[^"]*)"/g)].map(m => m[1]);
   for (const u of urls) assert.ok(readme.includes("`" + u), "README lists " + u);
 });
+
+/* ---- Syracuse University Digital Design System: colors, fonts and
+   spacing come from the tokens (section 2 of cm-matrix.css) ---- */
+const HEX = /(?<![&\w])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b|\b(?:rgba?|hsla?)\(\s*\d/g;
+/* cm-matrix.css split at its numbered section heads: { "2. tokens": text, ... } */
+const cssSections = () => {
+  const css = read(join(WF, "cm-matrix.css")), out = {};
+  const heads = [...css.matchAll(/\/\* =+\n {3}(\d+\. [a-z]+):/g)];
+  heads.forEach((h, i) => { out[h[1]] = css.slice(h.index, i + 1 < heads.length ? heads[i + 1].index : css.length); });
+  return out;
+};
+const lineOf = (text, i) => text.slice(0, i).split("\n").length;
+
+test("DDS: no color values in cm-matrix.css outside the token section (the DDS snapshot is copied as is)", () => {
+  const secs = cssSections();
+  assert.ok(secs["2. tokens"] && secs["3. dds"] && secs["8. pages"], "sections found: " + Object.keys(secs));
+  for (const [name, text] of Object.entries(secs)) {
+    if (name === "2. tokens" || name === "3. dds") continue;
+    const hits = [...text.matchAll(HEX)].map(m => m[0] + " at line " + lineOf(text, m.index));
+    assert.deepEqual(hits, [], "colors in section " + name);
+  }
+});
+
+test("DDS: no color values in the templates, the pages or our scripts", () => {
+  const files = [...readdirSync(join(MS, "web-templates")).map(f => join(MS, "web-templates", f)), ...walk(join(MS, "pages")),
+    ...["cm-core.js", "cm-ui.js", "cm-site.js"].map(f => join(WF, f))];
+  for (const f of files) assert.deepEqual([...read(f).matchAll(HEX)].map(m => m[0]), [], f);
+});
+
+/* the separate-pages CSS (section 8, each page's custom.css and inline styles
+   in the page copy and templates): fonts and spacing from tokens too */
+const pageCss = () => [["cm-matrix.css 8. pages", cssSections()["8. pages"]],
+  ...walk(join(MS, "pages")).filter(f => /custom\.css$/.test(f)).map(f => [f, read(f)]),
+  ...[...walk(join(MS, "pages")).filter(f => /\.html$/.test(f)), ...readdirSync(join(MS, "web-templates")).map(f => join(MS, "web-templates", f))]
+    .map(f => [f, [...read(f).matchAll(/style="([^"]*)"/g)].map(m => m[1]).join(";")])];
+
+test("DDS: page CSS takes its fonts from the tokens", () => {
+  for (const [f, css] of pageCss())
+    for (const m of css.matchAll(/font-family\s*:\s*([^;}]*)/g)) assert.match(m[1].trim(), /^(var\(--[a-z0-9-]+\)|inherit)$/, f + ": font-family " + m[1]);
+});
+
+test("DDS: page CSS takes its spacing from the tokens", () => {
+  for (const [f, css] of pageCss())
+    for (const m of css.matchAll(/(?:^|[;{\s])((?:margin|padding|gap|row-gap|column-gap)(?:-[a-z]+)?)\s*:\s*([^;}]*)/g))
+      assert.ok(!/(?<![\w-])(?:[2-9]|\d{2,})(?:\.\d+)?(?:px|rem|em)\b/.test(m[2]), f + ": " + m[1] + ": " + m[2]);
+});

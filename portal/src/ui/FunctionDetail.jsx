@@ -165,7 +165,7 @@ export function FunctionDetail({ f, isNew }) {
 
     <div className="fd-head">
       <div className="wrap">
-        <div className="eyebrow" style={{ color: "#FF8E00" }}>{isNew ? "Administrator · New record" : f.topic + " · " + f.area}</div>
+        <div className="eyebrow" style={{ color: "var(--su-orange-light)" }}>{isNew ? "Administrator · New record" : f.topic + " · " + f.area}</div>
         <h1>{title}</h1>
         <div className="fd-tags">
           {showRisk && <Risk r={shownRisk} />}
@@ -242,10 +242,10 @@ export function FunctionDetail({ f, isNew }) {
               const st = dueState(x, today);
               const open = canEditDl ? { role: "button", tabIndex: 0, "aria-label": "Edit " + x.title, onClick: () => setEditingDl(x),
                 onKeyDown: e => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); setEditingDl(x); } } } : {};
-              return <div key={x.id} className={"dlrow" + (canEditDl ? " editable" : "")} style={{ background: st.cls === "late" ? "#FFF7F7" : "#fff" }} {...open}>
-                <Icon n="clock" s={15} style={{ color: "#707780" }} />
+              return <div key={x.id} className={"dlrow" + (canEditDl ? " editable" : "")} style={{ background: st.cls === "late" ? "var(--cm-neutral-20)" : "var(--su-white)" }} {...open}>
+                <Icon n="clock" s={15} style={{ color: "var(--su-gray-mid)" }} />
                 <div style={{ flex: 1, minWidth: 140 }}>
-                  <div style={{ fontSize: 13.5, fontWeight: 600, color: "#000E54" }}>{x.title}</div>
+                  <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--su-blue)" }}>{x.title}</div>
                   <div className="sub">{fmtDate(x.due)} {"·"} {fiscalQ(x.due)} {"·"} {x.cadence}{x.status === "Completed" && x.lastDone ? " · completed " + fmtDate(x.lastDone) : ""}</div></div>
                 <DuePill dl={x} today={today} />
                 <CompleteButton dl={x} />
@@ -254,12 +254,12 @@ export function FunctionDetail({ f, isNew }) {
           </Field>
           <OwnershipChain f={f} admin={adminUi} />
           <Field label={"Gap history (" + gs.length + ")"}>
-            {gs.length ? <div className="fd-cards">{gs.map(g => <div key={g.id} className="gaprow" style={{ borderLeftColor: g.open ? (RISK_COLOR[g.severity] || "#DC2626") : "#16A34A" }}>
+            {gs.length ? <div className="fd-cards">{gs.map(g => <div key={g.id} className="gaprow" style={{ borderLeftColor: g.open ? (RISK_COLOR[g.severity] || "var(--high)") : "var(--cm-risk-low)" }}>
               <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                 <span className={"pill " + (g.open ? "late" : "ok")}>{g.status}</span>
                 {(g.opened || g.closed) && <span className="sub">{[g.opened && "Opened " + fmtDate(g.opened), g.closed && "closed " + fmtDate(g.closed)].filter(Boolean).join(" · ")}</span>}</div>
-              <div style={{ fontSize: 13.5, fontWeight: 600, color: "#000E54", marginTop: 6 }}>{g.title}</div>
-              {(g.open ? g.note : (g.closeNote || g.note)) && <p style={{ fontSize: 13, color: "#5b6373", marginTop: 4 }}>{g.open ? g.note : (g.closeNote || g.note)}</p>}
+              <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--su-blue)", marginTop: 6 }}>{g.title}</div>
+              {(g.open ? g.note : (g.closeNote || g.note)) && <p style={{ fontSize: 13, color: "var(--cm-neutral-280)", marginTop: 4 }}>{g.open ? g.note : (g.closeNote || g.note)}</p>}
             </div>)}</div> : <Empty title="No gaps recorded" sub={'Nothing has been logged against this function. Use "Log a gap" if you find something out of compliance.'} />}
           </Field>
           <Field label="Syracuse University resource">
@@ -280,7 +280,7 @@ export function FunctionDetail({ f, isNew }) {
           <dl className="rail-kv">
             {showRisk && <><dt>Risk rating</dt><dd><Risk r={f.displayRisk} /></dd></>}
             <dt>Open gaps</dt><dd>{openGaps.length ? <span className="gapbadge">{openGaps.length}</span> : <span className="sub">None</span>}</dd>
-            <dt>Next deadline</dt><dd>{nextDue ? <span style={{ fontWeight: 600, color: "#000E54", fontSize: 13 }}>{fmtDate(nextDue.due)}</span> : <span className="sub">None scheduled</span>}</dd>
+            <dt>Next deadline</dt><dd>{nextDue ? <span style={{ fontWeight: 600, color: "var(--su-blue)", fontSize: 13 }}>{fmtDate(nextDue.due)}</span> : <span className="sub">None scheduled</span>}</dd>
             <dt>Under review</dt><dd>{flag ? <span className="flagb"><Icon n="flag" s={11} sw={2.2} />Yes</span> : <span className="sub">No</span>}</dd>
             <dt>Last reviewed</dt><dd className="sub">{f.lastReviewed ? fmtDate(f.lastReviewed) : "Not recorded"}</dd>
           </dl>

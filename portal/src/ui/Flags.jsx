@@ -60,7 +60,7 @@ export function Flags() {
             <button className="button button-secondary-outline button-sm" onClick={() => openFn(sel.fn)}>Open function <Icon n="arrow-right" s={13} /></button>
           </div>
           {entries.map(x => <div key={x.id} className={"fl-entry" + (x.age > 5 ? " late" : "")}>
-            <Icon n="flag" s={17} style={{ color: x.age > 5 ? "#DC2626" : "#F76900", marginTop: 2, flex: "none" }} />
+            <Icon n="flag" s={17} style={{ color: x.age > 5 ? "var(--high)" : "var(--su-orange)", marginTop: 2, flex: "none" }} />
             <div style={{ flex: 1, minWidth: 0 }}>
               <p className="fl-r">{x.reason}</p>
               <div className="sub">Flagged by {x.by}{x.at ? " on " + fmtDate(x.at) : ""} {"·"} <b className={x.age > 5 ? "fl-late" : ""}>{x.age} {x.age === 1 ? "business day open" : "business days open"}</b></div>

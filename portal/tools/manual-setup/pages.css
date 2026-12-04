@@ -3,18 +3,18 @@
 /* the preview banner: fixed at the top of every page; the page and the
    sticky header start below it (CM Site Header sets --cm-banner-h only
    while the banner shows) */
-.cm-preview-banner { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; height: var(--cm-banner-h, 32px); display: flex; align-items: center; justify-content: center;
-  background: #FCF3DA; color: #7C4008; border-bottom: 2px solid #E9C46A; font-family: var(--sans); font-size: 13px; font-weight: 700; letter-spacing: .02em }
+.cm-preview-banner { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; height: var(--cm-banner-h, var(--s-6)); display: flex; align-items: center; justify-content: center;
+  background: var(--su-orange); color: var(--su-blue); font-family: var(--font-body); font-size: var(--text-sm); font-weight: 700; letter-spacing: .02em }
 body { padding-top: var(--cm-banner-h, 0px) }
 .hdr { top: var(--cm-banner-h, 0px) }
 .drawer { inset: calc(var(--hdr) + var(--cm-banner-h, 0px)) 0 0 0 }
 .fbar { top: calc(var(--hdr) + var(--cm-banner-h, 0px)) }
-.dir-rail, .mx-rail { top: calc(var(--hdr) + var(--cm-banner-h, 0px) + 12px) }
-.mx-rail { max-height: calc(100vh - var(--hdr) - var(--cm-banner-h, 0px) - 32px) }
-.df-nav { top: calc(var(--hdr) + var(--cm-banner-h, 0px) + 16px) }
+.dir-rail, .mx-rail { top: calc(var(--hdr) + var(--cm-banner-h, 0px) + var(--s-3)) }
+.mx-rail { max-height: calc(100vh - var(--hdr) - var(--cm-banner-h, 0px) - var(--s-6)) }
+.df-nav { top: calc(var(--hdr) + var(--cm-banner-h, 0px) + var(--s-4)) }
 @media (min-width: 1081px) {
-  .dir-rail { top: calc(var(--hdr) + var(--cm-banner-h, 0px) + 1rem); max-height: calc(100vh - var(--hdr) - var(--cm-banner-h, 0px) - 2rem) }
-  .cal-side { top: calc(var(--hdr) + var(--cm-banner-h, 0px) + 84px + 1rem); max-height: calc(100vh - var(--hdr) - var(--cm-banner-h, 0px) - 84px - 2rem) }
+  .dir-rail { top: calc(var(--hdr) + var(--cm-banner-h, 0px) + var(--s-4)); max-height: calc(100vh - var(--hdr) - var(--cm-banner-h, 0px) - var(--s-6)) }
+  .cal-side { top: calc(var(--hdr) + var(--cm-banner-h, 0px) + var(--cm-cal-head-h) + var(--s-4)); max-height: calc(100vh - var(--hdr) - var(--cm-banner-h, 0px) - var(--cm-cal-head-h) - var(--s-6)) }
 }
 
 /* the header and footer are links now, not buttons: same look */
@@ -24,7 +24,7 @@ a.navbtn { color: var(--navy) }
 a.navbtn:hover { color: var(--orange-link) }
 a.mi { color: var(--navy) }
 a.mi:hover { color: var(--orange-link) }
-a.mi.on .mi-t { text-decoration: underline; text-decoration-color: var(--orange); text-underline-offset: 4px }
+a.mi.on .mi-t { text-decoration: underline; text-decoration-color: var(--orange); text-underline-offset: var(--s-1) }
 a.di { color: var(--navy) }
 .cmh-dd { position: relative }
 .menu[hidden], .drawer[hidden], .gapbadge[hidden] { display: none !important }
@@ -32,18 +32,18 @@ a.di { color: var(--navy) }
 /* the utility strip's View as slot and your name, with Profile and Sign out */
 .cmh-slot { display: inline-flex }
 .cmh-user { position: relative; display: inline-flex }
-.cmh-me { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 0; cursor: pointer; color: #C9D2E6;
-  font-family: inherit; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; white-space: nowrap }
+.cmh-me { display: inline-flex; align-items: center; gap: var(--s-1); background: none; border: 0; padding: 0; cursor: pointer; color: var(--cm-blue-30);
+  font-family: inherit; font-size: var(--text-xs); letter-spacing: .08em; text-transform: uppercase; font-weight: 700; white-space: nowrap }
 .cmh-me:hover { color: var(--orange) }
-.util .cmh-user-menu { left: auto; right: 0; top: calc(100% + 8px); z-index: 70 }
-.util .cmh-user-menu a.mi { color: var(--navy); font-size: 15px; letter-spacing: 0; text-transform: none; white-space: normal }
+.util .cmh-user-menu { left: auto; right: 0; top: calc(100% + var(--s-2)); z-index: 70 }
+.util .cmh-user-menu a.mi { color: var(--navy); font-size: var(--text-sm); letter-spacing: 0; text-transform: none; white-space: normal }
 .util .cmh-user-menu a.mi:hover { color: var(--orange-link); text-decoration: none }
-.cmh-who { display: block; padding: 12px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); text-transform: none; letter-spacing: 0; font-weight: 400 }
-.cmh-who b { display: block; color: var(--navy); font-size: 15px }
+.cmh-who { display: block; padding: var(--s-3); border-bottom: 1px solid var(--line); font-size: var(--text-xs); color: var(--muted); text-transform: none; letter-spacing: 0; font-weight: 400 }
+.cmh-who b { display: block; color: var(--navy); font-size: var(--text-sm) }
 
 /* skip link: hidden until it has focus */
-.cmh-skip { position: absolute; left: -9999px; top: 0; z-index: 1001; background: var(--navy); color: #fff; padding: 8px 14px; font-weight: 700 }
-.cmh-skip:focus { left: 8px; top: calc(var(--cm-banner-h, 0px) + 8px) }
+.cmh-skip { position: absolute; left: -9999px; top: 0; z-index: 1001; background: var(--navy); color: var(--su-white); padding: var(--s-2) var(--s-3); font-weight: 700 }
+.cmh-skip:focus { left: var(--s-2); top: calc(var(--cm-banner-h, 0px) + var(--s-2)) }
 
 /* the page template around the screen: no padding or width of its own, so
    the hero and the figures band run edge to edge as they did */

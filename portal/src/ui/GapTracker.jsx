@@ -104,9 +104,9 @@ export function GapTracker() {
       <div className="sec-h"><span className="lbl">Open gaps by risk area</span><span className="rule"></span></div>
       <div className="cm-panel" style={{ padding: 16, marginBottom: 8 }}>
         <div className="bars">{byTopic.map(([t, n]) =>
-          <div className="bar" key={t}><span style={{ color: "#2b3345", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={t}>{t}</span>
-            <span className="tr"><span className="fl" style={{ width: (n / byTopic[0][1] * 100) + "%", background: "#F76900" }}></span></span>
-            <span style={{ fontWeight: 700, color: "#000E54", textAlign: "right" }}>{n}</span></div>)}
+          <div className="bar" key={t}><span style={{ color: "var(--cm-neutral-290)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={t}>{t}</span>
+            <span className="tr"><span className="fl" style={{ width: (n / byTopic[0][1] * 100) + "%", background: "var(--su-orange)" }}></span></span>
+            <span style={{ fontWeight: 700, color: "var(--su-blue)", textAlign: "right" }}>{n}</span></div>)}
         </div></div></>}
     <div className="tabs" role="tablist" style={{ marginTop: 22 }}>
       <button role="tab" aria-selected={tab === "open"} className={"tab" + (tab === "open" ? " on" : "")} onClick={() => setTab("open")}>Open ({open.length})</button>

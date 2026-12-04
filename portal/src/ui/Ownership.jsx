@@ -181,10 +181,10 @@ export function CounselCard({ f, locked }) {
       <div style={{ display: "flex", gap: 10, alignItems: "flex-start", marginTop: 12 }}>
         <Avatar person={counsel} size={40} />
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontWeight: 700, color: "#000E54", fontSize: 13.5, lineHeight: 1.3 }}>{counsel.n}</div>
-          {counsel.t && <div style={{ fontSize: 12, color: "#5b6373", marginTop: 3, lineHeight: 1.35 }}>{counsel.t}</div>}
-          {counsel.u && <div style={{ fontSize: 12, color: "#5b6373", marginTop: 2, lineHeight: 1.35 }}>{counsel.u}</div>}
-          {counsel.l && <div style={{ fontSize: 12, color: "#5b6373", marginTop: 2, lineHeight: 1.35 }}>{counsel.l}</div>}
+          <div style={{ fontWeight: 700, color: "var(--su-blue)", fontSize: 13.5, lineHeight: 1.3 }}>{counsel.n}</div>
+          {counsel.t && <div style={{ fontSize: 12, color: "var(--cm-neutral-280)", marginTop: 3, lineHeight: 1.35 }}>{counsel.t}</div>}
+          {counsel.u && <div style={{ fontSize: 12, color: "var(--cm-neutral-280)", marginTop: 2, lineHeight: 1.35 }}>{counsel.u}</div>}
+          {counsel.l && <div style={{ fontSize: 12, color: "var(--cm-neutral-280)", marginTop: 2, lineHeight: 1.35 }}>{counsel.l}</div>}
           {counsel.e && <a href={"mailto:" + counsel.e} style={{ fontSize: 12, display: "block", marginTop: 5, wordBreak: "break-all" }}>{counsel.e}</a>}
           {counsel.ph && <a href={"tel:" + counsel.ph.replace(/[^\d+]/g, "")} style={{ fontSize: 12, display: "block", marginTop: 3 }}>{counsel.ph}</a>}
         </div></div>

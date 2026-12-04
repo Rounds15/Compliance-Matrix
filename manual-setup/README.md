@@ -54,6 +54,118 @@ four Risk and Reporting items to everyone (parity spec, open question 1).
 
 ---
 
+## Design rules (Syracuse University Digital Design System)
+
+These apply to the pages and files on the preview site.
+
+- **Build with the DDS.** Use the Syracuse University Digital Design
+  System's classes (`.button`, `.card`, `.table-simple`, `.eyebrow` and
+  the like) and the tokens in section 2 of `cm-matrix.css`. Do not write
+  colors, fonts or spacing as plain values: use `var(--su-blue)`,
+  `var(--font-body)`, `var(--s-4)` and so on.
+- **A DDS class that is not in the snapshot.** Section 3 of `cm-matrix.css`
+  holds only the DDS rules the pages use today. If a page needs another
+  one, copy its rule from the full DDS (`portal/src/styles/dds.css`,
+  dds.min.css v1.10.0) into section 3 as is, and note it in the list
+  below and in the change reply.
+  Copied in from the full DDS so far: none.
+- **Do not build pages with Design Studio's visual components.** Do not
+  add sections, text, images, buttons, forms or lists from the Design
+  Studio canvas. They bring the Power Pages theme's own markup and styles,
+  not the DDS, and they land in the page copy next to `#cm-root`. Create
+  each page with **+ Page**, then paste its three files in **Edit code**.
+  The Design Studio theme settings (Styling) do not reach these pages
+  either.
+- **Checked before every upload.** `Check-ManualSetup.ps1` fails on a color
+  value (`#hex`, `rgb()`, `rgba()`, `hsl()`) outside the token section of
+  `cm-matrix.css`, or anywhere in the templates, the page files,
+  `cm-core.js`, `cm-ui.js` or `cm-site.js`. It also fails when the
+  separate-pages CSS sets a font or a margin, padding or gap without a
+  token. The DDS snapshot (section 3) is copied as is, so it is not
+  checked.
+
+### Colors waiting for sign-off
+
+The Matrix's own styles used these colors, which are not in the SU brand
+palette. They are tokens now, with their old values, so nothing looks
+different. Each has the closest brand or DDS color by value beside it, as a starting
+point, not a recommendation for each row. Once you
+approve, each `--cm-*` token can point at its brand color.
+
+| Token | Value today | Nearest brand or DDS color |
+|---|---|---|
+| `--cm-amber-10` | `#FFF3E8` | DDS `#FFF4E6` |
+| `--cm-amber-20` | `#FCF3DA` | DDS `#FFF4E6` |
+| `--cm-amber-30` | `#F3D9C2` | DDS `#F8D7DA` |
+| `--cm-amber-40` | `#E9C46A` | DDS `#B8BBC0` |
+| `--cm-amber-50` | `#B34A00` | `--su-orange-dark` (`#D74100`) |
+| `--cm-amber-60` | `#A93D06` | `--su-orange-dark` (`#D74100`) |
+| `--cm-amber-70` | `#7C4008` | DDS `#721C24` |
+| `--cm-blue-10` | `#C9D2E8` | DDS `#DFE1E3` |
+| `--cm-blue-20` | `#C7D2EA` | DDS `#DFE1E3` |
+| `--cm-blue-30` | `#C9D2E6` | DDS `#C6CACD` |
+| `--cm-blue-40` | `#C5CEE4` | DDS `#C6CACD` |
+| `--cm-blue-50` | `#AFC0E4` | DDS `#C6CACD` |
+| `--cm-blue-60` | `#8FA0C6` | DDS `#A9ADB3` |
+| `--cm-blue-70` | `#1F5FB8` | `--su-blue-light` (`#2B72D7`) |
+| `--cm-blue-80` | `#173F9E` | `--su-blue-medium` (`#203299`) |
+| `--cm-green-50` | `#14572C` | `--su-gray-dark` (`#404040`) |
+| `--cm-neutral-10` | `#FAFBFD` | `--su-white` (`#FFFFFF`) |
+| `--cm-neutral-100` | `#F4F6FA` | DDS `#F7F7F8` |
+| `--cm-neutral-110` | `#FFF6EE` | DDS `#FFF4E6` |
+| `--cm-neutral-120` | `#F2F4F8` | DDS `#F7F7F8` |
+| `--cm-neutral-130` | `#EEF2FA` | DDS `#F7F7F8` |
+| `--cm-neutral-140` | `#FDEFE7` | DDS `#FBECE6` |
+| `--cm-neutral-150` | `#FBE9E9` | DDS `#FBECE6` |
+| `--cm-neutral-160` | `#EEF1F6` | DDS `#F7F7F8` |
+| `--cm-neutral-170` | `#EEF0F4` | DDS `#F7F7F8` |
+| `--cm-neutral-180` | `#E6EEFB` | DDS `#E6E8EA` |
+| `--cm-neutral-190` | `#E7EDF9` | DDS `#E6E8EA` |
+| `--cm-neutral-20` | `#FFF7F7` | DDS `#F7F7F8` |
+| `--cm-neutral-200` | `#E4F4E8` | DDS `#E6E8EA` |
+| `--cm-neutral-210` | `#E3E6EC` | DDS `#E6E8EA` |
+| `--cm-neutral-220` | `#E3E5EA` | DDS `#E2E4E6` |
+| `--cm-neutral-230` | `#E2E5EA` | DDS `#E2E4E6` |
+| `--cm-neutral-240` | `#D5D9E0` | DDS `#DFE1E3` |
+| `--cm-neutral-250` | `#B7BDC7` | DDS `#B8BBC0` |
+| `--cm-neutral-260` | `#A7ADB8` | DDS `#A9ADB3` |
+| `--cm-neutral-270` | `#8A929E` | DDS `#7E858D` |
+| `--cm-neutral-280` | `#5B6373` | `--su-gray-mid` (`#707780`) |
+| `--cm-neutral-290` | `#2B3345` | `--su-gray-dark` (`#404040`) |
+| `--cm-neutral-30` | `#FAFBFC` | DDS `#F7F7F8` |
+| `--cm-neutral-300` | `#1D2433` | `--su-gray-dark` (`#404040`) |
+| `--cm-neutral-40` | `#FFF5F5` | DDS `#F7F7F8` |
+| `--cm-neutral-50` | `#F7F9FD` | DDS `#F7F7F8` |
+| `--cm-neutral-60` | `#FDF4F4` | DDS `#F7F7F8` |
+| `--cm-neutral-70` | `#F7F8FA` | DDS `#F7F7F8` |
+| `--cm-neutral-80` | `#F5F7FB` | DDS `#F7F7F8` |
+| `--cm-neutral-90` | `#F4F6FB` | DDS `#F7F7F8` |
+| `--cm-red-10` | `#F3CBCB` | DDS `#F8D7DA` |
+| `--cm-red-20` | `#B01919` | `--su-orange-dark` (`#D74100`) |
+| `--cm-red-30` | `#991B1B` | DDS `#721C24` |
+| `--cm-red-40` | `#8E1414` | DDS `#721C24` |
+| `--cm-red-50` | `#3B0A0A` | `--su-black` (`#000000`) |
+| `--cm-teal-50` | `#0F766E` | `--su-blue-medium` (`#203299`) |
+| `--cm-violet-50` | `#7C3AED` | `--su-blue-light` (`#2B72D7`) |
+| `--cm-blue-on-navy` | `#C3CCE4` | DDS `#C6CACD` |
+| `--cm-blue-on-navy-muted` | `#7286B4` | DDS `#7E858D` |
+| `--cm-rust-50` | `#9A3412` | DDS `#721C24` |
+| `--cm-risk-moderate` | `#D97706` | `--su-orange` (`#F76900`) |
+| `--cm-risk-low` | `#16A34A` | `--su-gray-dark` (`#404040`) |
+| `--cm-neutral-heat-head` | `#F1F3F6` | DDS `#F7F7F8` |
+| `--cm-ink-on-heat` | `#3D2B1F` | `--su-gray-dark` (`#404040`) |
+
+### Spacing waiting for sign-off
+
+The older style layers (sections 4 to 7 of `cm-matrix.css`) and the
+screens' inline styles still use about 360 spacing values off the 8-point
+scale (for example 10px, 14px, 9px). Moving them onto the `--s-*` tokens
+shifts layouts by a few pixels, so it waits for your sign-off. The check
+covers spacing in the separate-pages CSS (section 8, each page's
+`custom.css`, and inline styles in page copy and templates) from now on.
+
+---
+
 ## Step 1. Web roles, table permissions, site settings (preview safety)
 
 Do this first: without the Read permissions the pages have nothing to show,
@@ -188,6 +300,11 @@ That is five code files plus ten font and image files.
 
 ## Step 3. Header and footer
 
+Make new templates. Do not paste into the site's standard **Header** or
+**Footer** templates: Design Studio builds the site with those, and
+replacing them stops Design Studio from opening ("Sorry, there's been a
+disconnect").
+
 1. Power Pages Management > Web Templates > New: Name `CM Site Header`,
    Website Compliance Matrix Preview, Source = the whole of
    `web-templates/cm-site-header.liquid`. Save.
@@ -202,7 +319,7 @@ Matrix's menu does today.
 
 **How to check step 3:** open the preview site's home page (`/`):
 
-- the cream bar at the top reads "Preview site. Changes are not saved." and
+- the orange bar at the top reads "Preview site. Changes are not saved." and
   stays put when you scroll
 - the navy strip (Portal Home, Compliance Home Page, Policies, Definitions,
   Report a Concern, your name), the white masthead with the Block S, and

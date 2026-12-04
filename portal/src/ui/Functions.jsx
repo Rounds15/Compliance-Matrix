@@ -35,7 +35,7 @@ export const FnCard = ({ f, g, fl, onClick }) => {
     <div className="m">{f.statute && <span className="chip"><Icon n="scale" s={12} />{f.statute}</span>}
       {g > 0 && <span className="gapbadge">{g} {g === 1 ? "gap" : "gaps"}</span>}
       {fl && <span className="flagb"><Icon n="flag" s={10} sw={2.4} />Flagged</span>}</div>
-    <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 11, paddingTop: 11, borderTop: "1px solid #EEF0F4" }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 11, paddingTop: 11, borderTop: "1px solid var(--cm-neutral-170)" }}>
       <Avatar person={o.p} size={28} /><div style={{ minWidth: 0 }}>
         <div className="nm" style={{ fontSize: 12.5 }}>{o.p ? o.p.n + (o.more ? " +" + o.more : "") : "Not assigned"}</div>
         <div className="ti">{o.p ? o.p.u : ""}</div></div></div>
@@ -198,7 +198,7 @@ export function Functions({ filter, setFilter }) {
       {(!narrow || railOpen) && Rail}
       <div className="mx-results">
         {!rows.length && <div className="empty"><h3>No matching functions</h3>
-          <p style={{ color: "#707780" }}>Clear a filter or broaden the search to see more of the matrix.</p>
+          <p style={{ color: "var(--su-gray-mid)" }}>Clear a filter or broaden the search to see more of the matrix.</p>
           {!!activeChips.length && <button className="button button-secondary-outline button-sm" style={{ marginTop: 12 }} onClick={clearAll}>Clear the filters</button>}</div>}
 
         {!!rows.length && lens === "flat" && (mobile ? Cards(pageRows) : Table(pageRows))}
@@ -224,7 +224,7 @@ export function Functions({ filter, setFilter }) {
                 </span>
                 <span className="mx-mix">{RATINGS.map(([r, l]) => { const n = g.fns.filter(f => f.displayRisk === r).length; return n ? <span key={r} title={n + " " + l} style={{ background: RISK_COLOR[r] }}>{n}</span> : null; })}</span>
                 <span className="mx-group-n">{g.fns.length}</span>
-                <Icon n="chev" s={16} style={{ color: "#6B7280", transform: isOpen ? "rotate(180deg)" : "", flex: "none" }} />
+                <Icon n="chev" s={16} style={{ color: "var(--muted)", transform: isOpen ? "rotate(180deg)" : "", flex: "none" }} />
               </button>
               {isOpen && <div className="mx-group-bd">
                 {lens === "statute" && g.fns[0].statuteUrl && <a className="mx-statlink" href={g.fns[0].statuteUrl} target="_blank" rel="noopener">Open the statute <Icon n="ext" s={11} /></a>}
