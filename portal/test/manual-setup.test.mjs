@@ -25,7 +25,7 @@ test("no <script text in any .js file (Power Pages would add a nonce to it)", ()
 });
 
 test("no em dashes anywhere in manual-setup", () => {
-  for (const f of textFiles) assert.ok(!read(f).includes("—"), f);
+  for (const f of textFiles) assert.ok(!read(f).includes("\u2014"), f);
 });
 
 test("the shared modules parse as modules, the page scripts and cm-site.js as classic scripts", async () => {
