@@ -1,0 +1,39 @@
+{% comment %}
+  CM Site Footer (Compliance Matrix Preview site).
+
+  Create: Power Pages Management > Web Templates > New. Name: CM Site Footer.
+  Website: Compliance Matrix Preview. Source: this whole file. Then
+  Websites > Compliance Matrix Preview > Footer Template = CM Site Footer.
+  Its styles are in cm-matrix.css, which CM Site Header links.
+
+  The Compliance Matrix's navy footer. Its columns come from the site's
+  Main navigation (web link set "Default"): each page with subpages
+  (Browse, Risk and Reporting) is a column of its subpages; the other
+  top-level pages are listed under "This site". Power Pages leaves out
+  pages the viewer cannot open. On a Matrix page, the script fills the
+  "Live data from ..." line (#cm-footer-status).
+{% endcomment %}{% assign cmf_set = settings['ComplianceMatrix/SiteNavigation'] | default: 'Default' %}{% assign cmf_nav = weblinks[cmf_set] %}{% assign cmf_home = '/compliance-matrix/' %}
+<footer class="ftr" role="contentinfo">
+  <div class="wrap cols">
+    <div style="min-width:230px;flex:1 1 260px">
+      <img src="/cm-wordmark-knockout.svg" alt="Syracuse University">
+      <div class="fh" style="margin-top:16px">Compliance and Enterprise Risk Management</div>
+      <button type="button" class="ftr-find" data-cmh-find><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M20.5 20.5 16 16"/></svg>Search the matrix<kbd>Ctrl K</kbd></button>
+    </div>
+    {% if cmf_nav %}{% for link in cmf_nav.weblinks %}{% if link.weblinks.size > 0 %}<div><div class="fh">{{ link.name | escape }}</div>
+      {% for kid in link.weblinks %}<a href="{{ kid.url | escape }}"{% if kid.open_in_new_window %} target="_blank" rel="noopener"{% endif %}>{{ kid.name | escape }}</a>{% endfor %}</div>
+    {% endif %}{% endfor %}{% endif %}
+    <div><div class="fh">This site</div>
+      <a href="/">Portal Home</a>
+      {% if cmf_nav %}{% for link in cmf_nav.weblinks %}{% assign cmf_url = link.url | downcase %}{% if link.weblinks.size == 0 and cmf_url != '/' %}<a href="{{ link.url | escape }}"{% if link.open_in_new_window %} target="_blank" rel="noopener"{% endif %}>{% if cmf_url == cmf_home %}Compliance Matrix home{% else %}{{ link.name | escape }}{% endif %}</a>{% endif %}{% endfor %}{% endif %}
+      <a href="/definitions/">Definitions</a>
+    </div>
+    <div><div class="fh">Resources</div>
+      <a href="{{ settings['ComplianceMatrix/ComplianceHomeUrl'] | default: 'https://finance.syr.edu/office-of-compliance/' | escape }}" target="_blank" rel="noopener">Compliance Home Page</a>
+      <a href="{{ settings['ComplianceMatrix/PoliciesUrl'] | default: 'https://policies.syr.edu/policies/' | escape }}" target="_blank" rel="noopener">University Policies</a>
+      <a href="{{ settings['ComplianceMatrix/ReportConcernUrl'] | default: 'https://finance.syr.edu/office-of-compliance/confidential-hotline/' | escape }}" target="_blank" rel="noopener">Report a Concern</a>
+      <a href="{{ settings['ComplianceMatrix/PowerBIUrl'] | default: 'https://app.powerbi.com' | escape }}" target="_blank" rel="noopener">Power BI Reports</a>
+    </div>
+    <div id="cm-footer-status" style="margin-left:auto;font-size:12px;color:#7286B4;max-width:30ch"></div>
+  </div>
+</footer>

@@ -1,0 +1,204 @@
+/* End-to-end checks for the separate-pages build (manual-setup/), against
+   the mock site in its pages mode: the CM Site Header and CM Site Footer
+   templates rendered with Liquid around each page's copy and custom
+   JavaScript, the shared web files served at their partial URLs, and the
+   Dataverse Web API. Settings are the preview site's: every
+   ComplianceMatrix/Flow/* empty.
+
+   Run: node test/pages-e2e.mjs   (needs Chromium) */
+
+import { chromium } from "playwright-core";
+import assert from "node:assert/strict";
+import { startPortal } from "./mock-portal.mjs";
+
+const PREVIEW = {
+  "ComplianceMatrix/Backend": "dataverse",
+  "ComplianceMatrix/Flow/Read": "", "ComplianceMatrix/Flow/Write": "", "ComplianceMatrix/Flow/AdminWrite": "",
+  "ComplianceMatrix/Flow/FindPerson": "", "ComplianceMatrix/Flow/Action": "", "ComplianceMatrix/Flow/Calendar": "",
+  "ComplianceMatrix/CacheMinutes": "5", "ComplianceMatrix/AssetVersion": "test1"
+};
+
+const browser = await chromium.launch();
+let passed = 0, failed = 0;
+
+async function session(name, opts, fn, { width = 1280 } = {}) {
+  const portal = await startPortal({ backend: "dataverse", pages: true, ...opts, settings: { ...PREVIEW, ...(opts.settings || {}) } });
+  const ctx = await browser.newContext({ viewport: { width, height: 900 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", e => errors.push("pageerror: " + e.message));
+  page.on("console", m => { if (m.type() === "error") errors.push("console: " + m.text()); });
+  /* a page not written yet answers 404; going there is what some checks look for */
+  page.on("response", r => { if (r.status() >= 400 && !/favicon/.test(r.url()) && !r.request().isNavigationRequest()) errors.push(r.status() + " " + r.url()); });
+  try {
+    await fn(page, portal, errors);
+    assert.deepEqual(errors, [], "no errors in the browser");
+    console.log("PASS  " + name); passed++;
+  } catch (e) {
+    console.log("FAIL  " + name + "\n      " + String(e.stack || e).split("\n").slice(0, 6).join("\n      ")); failed++;
+  } finally {
+    await ctx.close(); await portal.close();
+  }
+}
+const ready = page => page.waitForSelector("#cm-main .hm-hero, #cm-main .ph, #cm-main .empty", { timeout: 15000 });
+
+await session("Home · draws, preview banner, web files at their partial URLs with ?v=", { admin: true }, async (page, portal) => {
+  const asked = [];
+  page.on("request", r => asked.push(new URL(r.url()).pathname + new URL(r.url()).search));
+  await page.goto(portal.base + "/compliance-matrix/");
+  await ready(page);
+  assert.equal(await page.locator(".cm-preview-banner").innerText(), "Preview site. Changes are not saved.");
+  const pos = await page.locator(".cm-preview-banner").evaluate(e => getComputedStyle(e).position);
+  assert.equal(pos, "fixed");
+  for (const f of ["/cm-vendor.js?v=test1", "/cm-core.js?v=test1", "/cm-ui.js?v=test1", "/cm-matrix.css?v=test1", "/cm-site.js?v=test1"])
+    assert.ok(asked.includes(f), "requested " + f + " (got " + asked.filter(a => a.startsWith("/cm-")).join(", ") + ")");
+  assert.ok(asked.includes("/cm-block-s.png"), "Block S from its web file");
+  assert.ok(asked.some(a => /^\/sherman-sans-\d+i?\.woff2$/.test(a)), "a font from its web file");
+  /* each shared module loaded once, so there is one React */
+  for (const f of ["/cm-vendor.js", "/cm-core.js", "/cm-ui.js"]) assert.equal(asked.filter(a => a.split("?")[0] === f).length, 1, f + " once");
+  assert.match(await page.locator(".hm-h1").innerText(), /foundation of the University/);
+  assert.match(await page.locator("#cm-footer-status").innerText(), /Live data from Dataverse/);
+});
+
+await session("Header · menus from Main navigation, current page, dropdowns open and close", { admin: true }, async (page, portal) => {
+  await page.goto(portal.base + "/compliance-matrix/");
+  await ready(page);
+  const tops = await page.locator(".cm-nav > a.navbtn, .cm-nav > .cmh-dd > button.navbtn").allInnerTexts();
+  assert.deepEqual(tops.map(t => t.trim()), ["Home", "Browse", "Risk and Reporting", "Executive Team"]);
+  assert.match(await page.locator(".cm-nav a.navbtn.on").innerText(), /Home/);
+  const browse = page.locator("button.navbtn", { hasText: "Browse" });
+  await browse.click();
+  const items = await page.locator("#" + await browse.getAttribute("aria-controls") + " .mi-t").allInnerTexts();
+  assert.deepEqual(items, ["Compliance Functions", "Deadlines", "Directory"]);
+  assert.match(await page.locator(".menu:not([hidden]) .mi-sub").first().innerText(), /Every obligation/);
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator(".menu:not([hidden])").count(), 0);
+  await page.locator("button.navbtn", { hasText: "Risk and Reporting" }).click();
+  assert.deepEqual(await page.locator(".menu:not([hidden]) .mi-t").allInnerTexts(), ["Gap Tracker", "Risk Dashboard", "Reporting", "Flagged Items"]);
+  await page.mouse.click(5, 600);
+  assert.equal(await page.locator(".menu:not([hidden])").count(), 0);
+});
+
+await session("Header · a non-administrator's menu leaves out the administrator pages; no View as", { admin: false, user: { email: "jsmith@syr.edu", name: "Jordan Smith" } }, async (page, portal) => {
+  await page.goto(portal.base + "/compliance-matrix/");
+  await ready(page);
+  await page.locator("button.navbtn", { hasText: "Risk and Reporting" }).click();
+  assert.deepEqual(await page.locator(".menu:not([hidden]) .mi-t").allInnerTexts(), ["Gap Tracker"]);
+  assert.equal(await page.locator("#cm-viewas").count(), 0);
+  assert.equal(await page.locator(".util-role").count(), 0);
+});
+
+await session("Phone · the menu button opens the drawer from the same links", { admin: true }, async (page, portal) => {
+  await page.goto(portal.base + "/compliance-matrix/");
+  await ready(page);
+  assert.equal(await page.locator(".cm-nav").isVisible(), false);
+  await page.locator("#cmh-hamb").click();
+  assert.ok(await page.locator("#cmh-drawer").isVisible());
+  const t = await page.locator("#cmh-drawer").innerText();
+  for (const s of ["Home", "Browse", "Compliance Functions", "Risk and Reporting", "Gap Tracker", "Executive Team", "Definitions"]) assert.ok(t.toLowerCase().includes(s.toLowerCase()), s);
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator("#cmh-drawer").isVisible(), false);
+}, { width: 390 });
+
+await session("View as · kept from page to page in the tab, banner and Home follow it", { admin: true }, async (page, portal) => {
+  await page.goto(portal.base + "/compliance-matrix/");
+  await ready(page);
+  const sel = page.locator(".util-role select");
+  const other = await sel.locator("optgroup option").evaluateAll(os => os.map(o => ({ v: o.value, t: o.textContent })).find(o => o.t !== "Camila Ruiz"));
+  await sel.selectOption(other.v);
+  await page.waitForSelector(".sim-banner");
+  assert.match(await page.locator(".sim-banner").innerText(), new RegExp("Viewing as " + other.t));
+  await page.reload();
+  await ready(page);
+  assert.equal(await page.locator(".util-role select").inputValue(), other.v);
+  assert.match(await page.locator(".sim-banner").innerText(), new RegExp("Viewing as " + other.t));
+  await page.locator(".util-role select").selectOption("Admin");
+  await page.reload();
+  await ready(page);
+  assert.equal(await page.locator(".util-role select").inputValue(), "Admin");
+  assert.equal(await page.locator(".sim-banner").count(), 0);
+});
+
+await session("Search · Ctrl K, \"/\" and the buttons open the quick search; a function opens /function/?id=", { admin: true }, async (page, portal) => {
+  await page.goto(portal.base + "/compliance-matrix/");
+  await ready(page);
+  await page.keyboard.press("Control+k");
+  await page.waitForSelector(".pal");
+  await page.keyboard.press("Escape");
+  await page.waitForSelector(".pal", { state: "detached" });
+  await page.keyboard.press("/");
+  await page.waitForSelector(".pal");
+  await page.keyboard.press("Escape");
+  await page.locator(".hdr-find").click();
+  await page.waitForSelector(".pal");
+  await page.keyboard.press("Escape");
+  await page.locator(".ftr-find").click();
+  await page.waitForSelector(".pal");
+  await page.locator(".pal input").fill("clery");
+  const hit = page.locator(".pal-i", { hasText: "Clery" }).first();
+  await hit.waitFor();
+  const [req] = await Promise.all([page.waitForRequest(r => new URL(r.url()).pathname === "/function/"), hit.dispatchEvent("mousedown")]);
+  assert.match(new URL(req.url()).search, /^\?id=[0-9a-f-]{36}$/);
+});
+
+await session("Search · on a page that is not a Matrix page, the same search loads on its own", { admin: true }, async (page, portal) => {
+  await page.goto(portal.base + "/");
+  await page.waitForSelector(".hdr");
+  await page.keyboard.press("Control+k");
+  await page.waitForSelector(".pal", { timeout: 15000 });
+  await page.locator(".pal input").fill("Deadlines");
+  assert.ok(await page.locator(".pal-i", { hasText: "Deadlines" }).count() > 0);
+});
+
+await session("Home · figures and buttons go to the other pages' addresses", { admin: true }, async (page, portal) => {
+  await page.goto(portal.base + "/compliance-matrix/");
+  await ready(page);
+  const target = async click => {
+    const [req] = await Promise.all([page.waitForRequest(r => r.isNavigationRequest()), click()]);
+    const u = new URL(req.url());
+    await page.goto(portal.base + "/compliance-matrix/"); await ready(page);
+    return u.pathname + u.search;
+  };
+  assert.equal(await target(() => page.locator(".hm-fig").nth(0).click()), "/browse/functions/?mine=1");
+  assert.equal(await target(() => page.locator(".hm-fig").nth(1).click()), "/browse/functions/?mine=1&lens=topic");
+  assert.equal(await target(() => page.locator(".hm-fig").nth(2).click()), "/browse/deadlines/");
+  await page.locator(".hm-search input").fill("title ix");
+  assert.equal(await target(() => page.locator(".hm-search button").click()), "/browse/functions/?q=title+ix");
+  assert.equal(await target(() => page.locator(".hm-link", { hasText: "Open gaps" }).click()), "/risk/gaps/");
+  assert.equal(await target(() => page.locator(".hm-card", { hasText: "Risk Dashboard" }).click()), "/risk/dashboard/");
+  assert.equal(await target(() => page.locator(".hm-help button", { hasText: "Open the directory" }).click()), "/browse/directory/");
+  const row = page.locator(".hm-assigned .srow").first();
+  assert.match(await target(() => row.click()), /^\/function\/\?id=[0-9a-f-]{36}$/);
+});
+
+await session("Old addresses · /compliance-matrix/#/... goes to the new page", { admin: true }, async (page, portal) => {
+  for (const [from, to] of [["#/deadlines", "/browse/deadlines/"], ["#/functions?q=clery", "/browse/functions/?q=clery"], ["#/gaps", "/risk/gaps/"],
+    ["#/functions/00000000-0000-4000-8000-000000000101", "/function/?id=00000000-0000-4000-8000-000000000101"], ["#/executives", "/executive-team/"],
+    ["#/directory?person=42", "/browse/directory/?person=42"], ["#/definitions", "/definitions/"]]) {
+    await page.goto("about:blank");
+    await page.goto(portal.base + "/compliance-matrix/" + from).catch(e => { if (!/interrupted/.test(e.message)) throw e; });
+    await page.waitForURL(u => u.pathname !== "/compliance-matrix/", { timeout: 15000 });
+    const u = new URL(page.url());
+    assert.equal(u.pathname + u.search, to, from);
+  }
+});
+
+await session("Preview safety · the page is given no flow, and nothing is written while browsing", { admin: true }, async (page, portal) => {
+  await page.goto(portal.base + "/compliance-matrix/");
+  await ready(page);
+  const flows = await page.locator("#cm-config").evaluate(e => Object.entries(e.dataset).filter(([k]) => k.startsWith("flow")).map(([, v]) => v));
+  assert.equal(flows.length, 6);
+  assert.ok(flows.every(v => v === ""), "every flow setting empty");
+  const writes = portal.log.filter(l => l.flow || l.form || (l.api && !/^GET /.test(l.api)));
+  assert.deepEqual(writes, []);
+});
+
+await session("Admin list · the View as query is limited to this website", { admin: true }, async (page, portal) => {
+  await page.goto(portal.base + "/compliance-matrix/");
+  await ready(page);
+  assert.ok(portal.fetchxml.some(x => /powerpagesiteid" operator="eq" value="11111111-2222-4333-8444-555555555555"/.test(x)));
+});
+
+await browser.close();
+console.log(`\n${passed} of ${passed + failed} page sessions passed.`);
+if (failed) process.exit(1);

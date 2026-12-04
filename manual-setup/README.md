@@ -1,0 +1,278 @@
+# Compliance Matrix Preview: manual setup
+
+The Compliance Matrix rebuilt as separate Power Pages pages on the
+**Compliance Matrix Preview** site, created by hand in Design Studio and
+Power Pages Management. Plain browser JavaScript (htm instead of JSX), no
+build step.
+
+Everything here is for the preview site only. The live site
+(syracuse-compliance-matrix.powerappsportals.com) is not touched. Both
+sites share the same Dataverse tables, so on the preview every table
+permission is Read only, every `ComplianceMatrix/Flow/*` setting is
+empty, and registration is off.
+
+Before you create anything, check that the website picker in Power Pages
+Management (and the site name at the top of Design Studio) says
+**Compliance Matrix Preview**.
+
+```
+manual-setup/
+  web-files/        the shared web files (step 2)
+  web-templates/    CM Site Header, CM Site Footer (step 3)
+  pages/<page>/     each page's page-copy.html, custom.js, custom.css
+  Check-ManualSetup.ps1   run before you paste or upload anything
+```
+
+---
+
+## Page list
+
+| # | Page name | URL (partial URL) | Navigation | Parent page | Who can see it | Status |
+|---|---|---|---|---|---|---|
+| 1 | Compliance Matrix | `/compliance-matrix/` (`compliance-matrix`) | Main navigation | Home | CM Preview Testers, Administrators | **ready** |
+| 2 | Browse | `/browse/` (`browse`) | Main navigation | Home | CM Preview Testers, Administrators | to come |
+| 3 | Compliance Functions | `/browse/functions/` (`functions`) | Main navigation, under Browse | Browse | from Browse | to come |
+| 4 | Deadlines | `/browse/deadlines/` (`deadlines`) | Main navigation, under Browse | Browse | from Browse | to come |
+| 5 | Directory | `/browse/directory/` (`directory`), `?person=` | Main navigation, under Browse | Browse | from Browse | to come |
+| 6 | Risk and Reporting | `/risk/` (`risk`) | Main navigation | Home | CM Preview Testers, Administrators | to come |
+| 7 | Gap Tracker | `/risk/gaps/` (`gaps`) | Main navigation, under Risk and Reporting | Risk and Reporting | from Risk and Reporting | to come |
+| 8 | Compliance Risk Dashboard | `/risk/dashboard/` (`dashboard`) | Main navigation, under Risk and Reporting | Risk and Reporting | Administrators | to come |
+| 9 | Reporting | `/risk/reporting/` (`reporting`) | Main navigation, under Risk and Reporting | Risk and Reporting | Administrators | to come |
+| 10 | Flagged for Review | `/risk/flags/` (`flags`) | Main navigation, under Risk and Reporting | Risk and Reporting | Administrators | to come |
+| 11 | Executive Team | `/executive-team/` (`executive-team`) | Main navigation | Home | CM Preview Testers, Administrators | to come |
+| 12 | Function Detail | `/function/?id=<function ID>` (`function`) | Other pages | Home | CM Preview Testers, Administrators | to come |
+| 13 | Definitions | `/definitions/` (`definitions`) | Other pages | Home | CM Preview Testers, Administrators | to come |
+| 14 | No Access | `/no-access/` (`no-access`) | Other pages | Home | Authenticated Users | to come |
+
+The addresses are also in `PAGES` at the top of the page shell in
+`web-files/cm-ui.js`. Change both together.
+
+**Needs sign-off before live:** Risk Dashboard, Reporting and Flagged for
+Review are restricted pages here, so Power Pages leaves them out of the
+menu for anyone who is not an administrator. Today's live menu shows all
+four Risk and Reporting items to everyone (parity spec, open question 1).
+
+---
+
+## Step 1. Web roles, table permissions, site settings (preview safety)
+
+Do this first: without the Read permissions the pages have nothing to show,
+and without the settings below the preview could try to write.
+
+### Web roles
+
+Power Pages Management > Web Roles, website **Compliance Matrix Preview**:
+
+| Web role | Notes |
+|---|---|
+| Administrators | the site's own role; it exists on a new site. `ComplianceMatrix/AdminWebRole` names it |
+| CM Preview Testers | **New**: Name `CM Preview Testers`, Website Compliance Matrix Preview |
+
+To add a person: Contacts > open the person > form **Portal Contact
+(Enhanced Form)** > Web Roles > Add Existing Web Role. A contact exists
+once the person has signed in to a Power Pages site with their Syracuse
+account.
+
+### Table permissions (Read only)
+
+Design Studio (preview site) > Set up > Table permissions > + New
+permission. Tick **Read** and nothing else on every row: no Create, Write,
+Delete, Append or Append to.
+
+| Name | Table | Access type | Privileges | Roles |
+|---|---|---|---|---|
+| CM Preview Read | Risk Area (su_riskarea) | Global | Read | CM Preview Testers, Administrators |
+| CM Preview Read | Domain (su_domain) | Global | Read | CM Preview Testers, Administrators |
+| CM Preview Read | Compliance Function (su_compliancefunction) | Global | Read | CM Preview Testers, Administrators |
+| CM Preview Read | Compliance Directory (su_compliancedirectory) | Global | Read | CM Preview Testers, Administrators |
+| CM Preview Read | Function Ownership (su_functionownership) | Global | Read | CM Preview Testers, Administrators |
+| CM Preview Read | Counsel Assignment (su_counselassignment) | Global | Read | CM Preview Testers, Administrators |
+| CM Preview Read | Compliance Deadline (su_compliancedeadline) | Global | Read | CM Preview Testers, Administrators |
+| CM Preview Read | Function Flag (su_functionflag) | Global | Read | CM Preview Testers, Administrators |
+| CM Preview Read links | Function Link (su_functionlink) | Global | Read | CM Preview Testers, Administrators |
+| CM Preview Read gaps | Compliance Gap (su_compliancegap) | Parent: the CM Preview Read permission on Compliance Function, relationship su_compliancefunction_su_compliancegap | Read | CM Preview Testers, Administrators |
+| CM Preview Admin read gaps | Compliance Gap (su_compliancegap) | Global | Read | Administrators |
+| CM Preview Self | Contact | Self | Read | CM Preview Testers, Administrators |
+
+Design Studio makes one permission per table, so "CM Preview Read" is
+eight permissions with the same name (add a table suffix if you prefer).
+Create CM Preview Read gaps as a child: open the Compliance Function one >
+Add child permission. Nothing for su_portalaction, su_archive,
+su_calendarinvite or the assessment tables.
+
+### Site settings
+
+Power Pages Management > Site Settings > New, website **Compliance Matrix
+Preview**, one row each. Leave the `ComplianceMatrix/Flow/*` settings out
+altogether; if one exists already, clear its value.
+
+| Name | Value |
+|---|---|
+| `ComplianceMatrix/Backend` | `dataverse` |
+| `ComplianceMatrix/Flow/Read` | (empty) |
+| `ComplianceMatrix/Flow/Write` | (empty) |
+| `ComplianceMatrix/Flow/AdminWrite` | (empty) |
+| `ComplianceMatrix/Flow/FindPerson` | (empty) |
+| `ComplianceMatrix/Flow/Action` | (empty) |
+| `ComplianceMatrix/Flow/Calendar` | (empty) |
+| `ComplianceMatrix/AdminWebRole` | `Administrators` |
+| `ComplianceMatrix/AssetVersion` | `1` (raise it by one after each web file change) |
+| `ComplianceMatrix/CacheMinutes` | `5` |
+| `ComplianceMatrix/PreviewBanner` | `on` |
+| `Authentication/Registration/Enabled` | `false` |
+| `Authentication/Registration/LoginButtonAuthenticationType` | the Entra ID provider's Authority: copy the value of the preview's existing `Authentication/OpenIdConnect/<provider>/Authority` setting |
+| `Webapi/su_riskarea/enabled` | `true` |
+| `Webapi/su_riskarea/fields` | `su_riskareaid,su_name,su_colorhex,su_sortorder` |
+| `Webapi/su_domain/enabled` | `true` |
+| `Webapi/su_domain/fields` | `su_domainid,su_name,_su_riskarea_value` |
+| `Webapi/su_compliancedirectory/enabled` | `true` |
+| `Webapi/su_compliancedirectory/fields` | `su_compliancedirectoryid,su_name,su_email,su_jobtitle,su_unit,su_phone,su_location,su_netid,su_active,_su_contact_value,su_photo` |
+| `Webapi/su_compliancefunction/enabled` | `true` |
+| `Webapi/su_compliancefunction/fields` | `su_compliancefunctionid,su_name,su_functioncode,_su_riskarea_value,_su_domain_value,su_statute,su_citation,su_statuteurl,su_governingbody,su_description,su_reporting,su_deadlinenarrative,su_resourcelabel,su_resourceurl,su_risk,su_assessedrisk,su_lastreviewed,_su_executiveowner_value,_su_unitowner_value,_su_complianceowner_value` |
+| `Webapi/su_functionownership/enabled` | `true` |
+| `Webapi/su_functionownership/fields` | `su_functionownershipid,_su_function_value,_su_person_value,su_role,su_subrole,su_name` |
+| `Webapi/su_compliancedeadline/enabled` | `true` |
+| `Webapi/su_compliancedeadline/fields` | `su_compliancedeadlineid,su_name,_su_function_value,su_duedate,su_cadence,su_cadencetext,su_complete,su_completeddate,su_completedreason,su_notes,su_deadlinetype,su_narrative,su_reportingrequirement,_su_owner_value,_su_changedby_value,su_changedon` |
+| `Webapi/su_compliancegap/enabled` | `true` |
+| `Webapi/su_compliancegap/fields` | `su_compliancegapid,su_name,su_gapcode,_su_function_value,su_severity,su_status,su_openeddate,su_closeddate,su_targetquarter,su_targetfy,su_note,su_closenote,_su_owner_value,su_responsibleunit,su_gapsource` |
+| `Webapi/su_functionflag/enabled` | `true` |
+| `Webapi/su_functionflag/fields` | `su_functionflagid,_su_function_value,su_reason,su_status,_su_flaggedby_value,su_flaggedon,su_respondentemail` |
+| `Webapi/su_counselassignment/enabled` | `true` |
+| `Webapi/su_counselassignment/fields` | `su_counselassignmentid,_su_riskarea_value,_su_attorney_value,su_isdefault` |
+| `Webapi/su_functionlink/enabled` | `true` |
+| `Webapi/su_functionlink/fields` | `su_functionlinkid,su_name,_su_function_value,su_url,su_linktype,su_sortorder,su_source` |
+
+No Web API setting for su_portalaction, contact or su_archive. No CM
+Portal Action basic form on this site.
+
+The Access Denied site marker (pointing at the No Access page) comes with
+page 14.
+
+**How to check step 1:** Site Settings, filtered to `ComplianceMatrix/Flow`:
+no row has a value. Table permissions: open each one; only Read is ticked.
+
+---
+
+## Step 2. The shared web files
+
+Power Pages Management > Web Files > New, once per file. For each:
+Website **Compliance Matrix Preview**, Parent Page **Home**, Partial URL
+exactly as below, Publishing State **Published**; save, then attach the
+file (the form's file upload, or Notes > attach). A file is then served at
+`/<partial URL>`.
+
+| Name and partial URL | File | What it is |
+|---|---|---|
+| `cm-vendor.js` | `web-files/cm-vendor.js` | React 18.3.1, ReactDOM, htm. Not edited by hand. |
+| `cm-core.js` | `web-files/cm-core.js` | data access (Dataverse, SharePoint, sample), dates, risk, deadlines, the data model, exports. No React components. |
+| `cm-ui.js` | `web-files/cm-ui.js` | shared UI: icons, dialogs, the people picker, quick search, complete and reverse, editors, No Access, and the page shell (`mountPage`, page addresses, Back, View as) |
+| `cm-site.js` | `web-files/cm-site.js` | the header's menus, phone menu and Search keys, on every page |
+| `cm-matrix.css` | `web-files/cm-matrix.css` | the stylesheet, every page |
+| `cm-block-s.png` | `web-files/cm-block-s.png` | Block S |
+| `cm-wordmark-knockout.svg` | `web-files/cm-wordmark-knockout.svg` | footer wordmark |
+| `sherman-sans-400.woff2`, `sherman-sans-400i.woff2`, `sherman-sans-700.woff2`, `sherman-sans-700i.woff2`, `sherman-serif-400.woff2`, `sherman-serif-400i.woff2`, `sherman-serif-700.woff2`, `sherman-serif-700i.woff2` | `web-files/` (same names) | the brand fonts, eight web files |
+
+That is five code files plus ten font and image files.
+
+**How to check step 2**, in a browser signed in to the preview site:
+
+1. Open `https://<preview site>/cm-core.js`. You see JavaScript text, not
+   a sign-in page or "not found".
+2. DevTools (F12) > Network > reload that address > the row's
+   **Content-Type** is `text/javascript` or `application/javascript`.
+   Browsers refuse to run a module served as anything else. Check
+   `cm-vendor.js`, `cm-ui.js` and `cm-matrix.css` (`text/css`) too.
+3. `/sherman-sans-400.woff2` and `/cm-block-s.png` download (not 404).
+
+---
+
+## Step 3. Header and footer
+
+1. Power Pages Management > Web Templates > New: Name `CM Site Header`,
+   Website Compliance Matrix Preview, Source = the whole of
+   `web-templates/cm-site-header.liquid`. Save.
+2. Again: Name `CM Site Footer`, Source = `web-templates/cm-site-footer.liquid`.
+3. Websites > Compliance Matrix Preview > **Header Template** =
+   CM Site Header, **Footer Template** = CM Site Footer. Save.
+4. Design Studio > **Sync**, or `/_services/about` > Clear cache.
+
+The menu comes from Main navigation. Until pages 2 to 11 exist it shows
+only what is there; on the Matrix home link it reads "Home", as the
+Matrix's menu does today.
+
+**How to check step 3:** open the preview site's home page (`/`):
+
+- the cream bar at the top reads "Preview site. Changes are not saved." and
+  stays put when you scroll
+- the navy strip (Portal Home, Compliance Home Page, Policies, Definitions,
+  Report a Concern, your name), the white masthead with the Block S, and
+  the navy footer
+- your name opens Profile and Sign out
+- Ctrl K opens the search (once the home page below exists; before that it
+  can show nothing)
+
+To go back: set the website's Header and Footer Template to the original
+ones.
+
+---
+
+## Step 4. Page 1: Compliance Matrix (the Home screen)
+
+1. Design Studio (preview site) > Pages > Main navigation > **+ Page**:
+   name `Compliance Matrix`, partial URL `compliance-matrix`, start from
+   blank. Make sure it sits directly under Home (not as a subpage).
+2. The page > ... > **Page settings** > Permissions: **Specific roles**,
+   CM Preview Testers and Administrators. Save.
+3. The page > **Edit code** (opens VS Code for the Web). It shows the
+   page's three files:
+   - the page copy (`...webpage.copy.html`): replace everything with
+     `pages/compliance-matrix/page-copy.html`
+   - the custom JavaScript (`...customjs.js`): replace with
+     `pages/compliance-matrix/custom.js`
+   - the custom CSS (`...customcss.css`): replace with
+     `pages/compliance-matrix/custom.css`
+   Save each file (Ctrl S); VS Code for the Web saves to the site.
+4. Design Studio > **Sync**, then **Preview**.
+
+From here on, edit this page only with Edit code. The visual editor can
+rewrite the page copy.
+
+**How to check page 1:** open `/compliance-matrix/` on the preview site,
+signed in as someone in CM Preview Testers or Administrators.
+
+- The navy hero, the orange figures band, Assigned to you, Your next
+  deadlines, Start here, and the help panels, looking as the live Matrix's
+  Home does. The footer's last column says "Live data from Dataverse
+  tables. Loaded just now."
+- F12 > Console: no red errors. (If the page shows "The Compliance Matrix
+  could not start: ...", that message names what failed: usually a web
+  file's partial URL, its Content-Type, or the import map.)
+- As an administrator: the **Viewing as** select is in the navy strip.
+  Pick a person: the "Viewing as <name>" banner appears and the figures
+  change. Reload: the choice is still there. Close the tab and open it
+  again: back to User view.
+- Ctrl K, "/" and the Search button open the quick search. Type a
+  function's name; Enter goes to `/function/?id=...` (that page comes
+  later, so it shows "Page not found" for now).
+- The figures go to `/browse/functions/?mine=1`, `/browse/deadlines/` and
+  so on (also later pages).
+- `/compliance-matrix/#/deadlines` goes to `/browse/deadlines/`.
+- **Preview safety**, F12 > Console, paste and press Enter:
+  `Object.entries(document.getElementById("cm-config").dataset).filter(([k]) => k.startsWith("flow"))`
+  Every value shown is `""`.
+- Signed in as someone with neither role: Power Pages refuses the page.
+
+---
+
+## Changing a file later
+
+1. Edit it: a web file in Power Pages Management (or VS Code for the Web),
+   a page's code with Edit code.
+2. If a web file changed, raise `ComplianceMatrix/AssetVersion` by one, so
+   browsers fetch the new file.
+3. Run `Check-ManualSetup.ps1` on the repo copy before pasting, and copy
+   the edited file back into this folder so the repo stays the record.
+
+Two rules for any `.js` file here, both checked by `Check-ManualSetup.ps1`:
+no `<script` text anywhere in it (Power Pages would add a nonce to it), and
+no em dashes.

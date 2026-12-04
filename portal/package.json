@@ -7,9 +7,10 @@
   "scripts": {
     "build": "node build.mjs",
     "check": "node build.mjs --check",
-    "test": "node --test test/*.test.mjs && node test/e2e.mjs",
+    "test": "node --test test/*.test.mjs && node test/e2e.mjs && node test/pages-e2e.mjs",
     "test:unit": "node --test test/*.test.mjs",
-    "shots": "node test/shots.mjs shots"
+    "shots": "node test/shots.mjs shots",
+    "test:pages": "node --test test/manual-setup.test.mjs && node test/pages-e2e.mjs"
   },
   "dependencies": {
     "react": "18.3.1",
@@ -20,6 +21,9 @@
     "esbuild": "0.23.1",
     "liquidjs": "^10.16.1",
     "playwright-core": "1.63.0",
-    "purgecss": "^6.0.0"
+    "purgecss": "^6.0.0",
+    "htm": "3.1.1",
+    "@babel/parser": "7.26.3",
+    "@babel/traverse": "7.26.4"
   }
 }

@@ -35,7 +35,7 @@
    would reject fails here too. */
 
 import http from "node:http";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { randomUUID } from "node:crypto";
@@ -46,6 +46,17 @@ import { WEBAPI_FIELDS } from "../src/data/adapters/dataverse.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DIST = join(HERE, "..", "dist");
+/* the separate-pages build (manual-setup/), served when startPortal({ pages: true }) */
+const MS = join(HERE, "..", "..", "manual-setup");
+const MS_TYPES = { js: "text/javascript", css: "text/css", png: "image/png", svg: "image/svg+xml", woff2: "font/woff2" };
+/* the preview site's pages: address, folder in manual-setup/pages, administrators only */
+const MS_PAGES = {
+  "/compliance-matrix/": "compliance-matrix", "/browse/": "browse", "/browse/functions/": "functions", "/browse/deadlines/": "deadlines",
+  "/browse/directory/": "directory", "/risk/": "risk-and-reporting", "/risk/gaps/": "gap-tracker", "/risk/dashboard/": "risk-dashboard",
+  "/risk/reporting/": "reporting", "/risk/flags/": "flagged-for-review", "/executive-team/": "executive-team", "/function/": "function-detail",
+  "/definitions/": "definitions", "/no-access/": "no-access"
+};
+const MS_ADMIN_ONLY = ["/risk/dashboard/", "/risk/reporting/", "/risk/flags/"];
 const SP_SCHEMA = JSON.parse(readFileSync(join(HERE, "sp-schema.json"), "utf8"));
 const DV_SCHEMA = JSON.parse(readFileSync(join(HERE, "dv-schema.json"), "utf8"));
 const TOKEN = "mock-antiforgery-token";
@@ -79,7 +90,7 @@ liquid.registerTag("fetchxml", {
   }
 });
 
-export async function startPortal({ backend = "sharepoint", admin = true, user = { email: "cruiz@syr.edu", name: "Camila Ruiz" }, settings: extra = {}, formWithout = null, formDone = null, webApiOff = [], refuse = [], assessments = false, tokenFail = false, webRoleMembers = null } = {}) {
+export async function startPortal({ backend = "sharepoint", admin = true, user = { email: "cruiz@syr.edu", name: "Camila Ruiz" }, settings: extra = {}, formWithout = null, formDone = null, webApiOff = [], refuse = [], assessments = false, tokenFail = false, webRoleMembers = null, pages = false } = {}) {
   const sp = sharepointLists();
   const dv = dataverseTables();
   /* assessments: the 9 assessments with their current figures, and the open
@@ -482,9 +493,65 @@ export async function startPortal({ backend = "sharepoint", admin = true, user =
       return members.map(e => ({ emailaddress1: e }));
     }
   };
+  /* manual-setup: Main navigation as Design Studio keeps it (pages with
+     subpages), with the pages the viewer cannot open left out, as Power
+     Pages leaves them out */
+  const pagesNav = () => {
+    const can = u => admin || !MS_ADMIN_ONLY.includes(u);
+    const kids = list => list.filter(([, u]) => can(u)).map(([name, url]) => ({ name, url, weblinks: [] }));
+    return { Default: { weblinks: [
+      { name: "Home", url: "/", weblinks: [] },
+      { name: "Compliance Matrix", url: "/compliance-matrix/", weblinks: [] },
+      { name: "Browse", url: "/browse/", weblinks: kids([["Compliance Functions", "/browse/functions/"], ["Deadlines", "/browse/deadlines/"], ["Directory", "/browse/directory/"]]) },
+      { name: "Risk and Reporting", url: "/risk/", weblinks: kids([["Gap Tracker", "/risk/gaps/"], ["Risk Dashboard", "/risk/dashboard/"], ["Reporting", "/risk/reporting/"], ["Flagged Items", "/risk/flags/"]]) },
+      { name: "Executive Team", url: "/executive-team/", weblinks: [] }] } };
+  };
+  const pagesRoute = async (url, res) => {
+    const path = url.pathname;
+    const wf = /^\/((?:cm-|sherman-)[a-z0-9-]+\.(js|css|png|svg|woff2))$/.exec(path);
+    if (wf) {
+      const f = join(MS, "web-files", wf[1]);
+      if (!existsSync(f)) { fail(res, 404, "No web file " + wf[1]); return true; }
+      res.writeHead(200, { "Content-Type": MS_TYPES[wf[2]] });
+      return res.end(readFileSync(f));
+    }
+    const folder = MS_PAGES[path];
+    if (folder === undefined && path !== "/") return undefined;
+    /* a page of the list not written yet: a placeholder, as an empty page would be */
+    if (folder && !existsSync(join(MS, "pages", folder))) {
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      return res.end("<!DOCTYPE html><html><head><meta charset=utf-8><title>Not yet</title></head><body><p>Page not created yet: " + path + "</p></body></html>");
+    }
+    const links = pagesNav();
+    links.Default.weblinks.forEach(l => {
+      l.is_sitemap_current = l.url === path;
+      l.is_sitemap_ancestor = path !== l.url && l.url !== "/" && path.startsWith(l.url);
+      l.weblinks.forEach(k => { k.is_sitemap_current = k.url === path; });
+    });
+    const ctx = { user: userCtx(), settings, weblinks: links, website: { id: "11111111-2222-4333-8444-555555555555", name: "Compliance Matrix Preview" },
+      request: { path, path_and_query: path + url.search, params: Object.fromEntries(url.searchParams) }, __fetchxml: fetchxml };
+    let main;
+    if (!user) main = "<p>Sign in to continue.</p>";
+    else if (MS_ADMIN_ONLY.includes(path) && !admin) main = "<p>Access denied.</p>";
+    else if (!folder) main = "<h1>Portal home</h1>";
+    else {
+      const dir = join(MS, "pages", folder);
+      const copy = await liquid.parseAndRender(readFileSync(join(dir, "page-copy.html"), "utf8"), ctx);
+      const css = readFileSync(join(dir, "custom.css"), "utf8");
+      const js = readFileSync(join(dir, "custom.js"), "utf8");
+      main = (css.trim() ? `<style>${css}</style>` : "") + copy + `<script>${js}</script>`;
+    }
+    const html = "<!DOCTYPE html><html lang=en><head><meta charset=utf-8><meta name=viewport content=\"width=device-width, initial-scale=1\"><title>Preview</title></head><body>" +
+      await liquid.parseAndRender(readFileSync(join(MS, "web-templates", "cm-site-header.liquid"), "utf8"), ctx) +
+      `<div id="mainContent" class="wrapper-body" role="main">${main}</div>` +
+      await liquid.parseAndRender(readFileSync(join(MS, "web-templates", "cm-site-footer.liquid"), "utf8"), ctx) + "</body></html>";
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+    return res.end(html);
+  };
   const handler = async (req, res) => {
     const url = new URL(req.url, "http://localhost");
     try {
+      if (pages) { const r = await pagesRoute(url, res); if (r !== undefined) return r; }
       if (url.pathname === "/matrix" || url.pathname === "/matrix/") {
         const html = await liquid.parseAndRender(template, {
           user: userCtx(), settings, weblinks, request: { path: url.pathname, path_and_query: url.pathname + url.search },
@@ -545,6 +612,7 @@ export async function startPortal({ backend = "sharepoint", admin = true, user =
       if (url.pathname.startsWith("/_api/")) return webApi(req, res, url);
       fail(res, 404, "Not found: " + url.pathname);
     } catch (e) {
+      if (res.headersSent) { console.error("mock portal: " + (e.stack || e)); return res.end(); }
       fail(res, 500, e.stack || String(e));
     }
   };
@@ -561,6 +629,6 @@ export async function startPortal({ backend = "sharepoint", admin = true, user =
   for (const [name, key] of [["action", "ComplianceMatrix/Flow/Action"], ["calendar", "ComplianceMatrix/Flow/Calendar"]])
     if (httpFlow(name) && !(key in extra)) settings[key] = `http://127.0.0.1:${flowHost.address().port}/flow-http/${name}?api-version=2016-06-01&sig=test-signature`;
   const { port } = server.address();
-  return { url: `http://127.0.0.1:${port}/matrix/`, base: `http://127.0.0.1:${port}`, sp, dv, log, fetchxml: fetchxml.queries, emails: outlook.sent, events: outlook.events,
+  return { url: pages ? `http://127.0.0.1:${port}/compliance-matrix/` : `http://127.0.0.1:${port}/matrix/`, base: `http://127.0.0.1:${port}`, sp, dv, log, fetchxml: fetchxml.queries, emails: outlook.sent, events: outlook.events,
     close: () => Promise.all([new Promise(r => server.close(r)), new Promise(r => flowHost.close(r))]) };
 }

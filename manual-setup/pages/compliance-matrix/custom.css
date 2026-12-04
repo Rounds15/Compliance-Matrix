@@ -1,0 +1,8 @@
+/* Compliance Matrix home: the custom CSS of the Power Pages page
+   "Compliance Matrix". Paste into Edit code > CSS.
+
+   The Home screen's styles (hero, figures band, Start here cards) are in
+   the shared web file cm-matrix.css, section 4 (app) and 7 (extras, the
+   .hm- rules), because the quick search and the footer use some of the
+   same classes on every page. This file is for changes to this page only.
+   It is empty on purpose. */
