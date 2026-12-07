@@ -1,0 +1,52 @@
+<!-- Liquid test: a throwaway page to see what Power Pages renders on the
+     server, and whether Design Studio's canvas shows it. No JavaScript.
+     Paste into a NEW page's Edit code > page copy (...webpage.copy.html).
+     Delete the page when the test is done. -->
+<h1>Liquid test</h1>
+
+<h2>1. Rendered on the server</h2>
+<p>Server time: {{ now | date: 'yyyy-MM-dd HH:mm:ss' }} (UTC). It changes on each reload when the page is not served from a cache.</p>
+<p>Website: {{ website.name | escape }}. Path: {{ request.path | escape }}.</p>
+
+<h2>2. The current user</h2>
+{% if user %}
+<p>user is set: yes.</p>
+<p>Name: {{ user.fullname | escape }}</p>
+<p>Web roles: {{ user.roles | join: ', ' | escape }}</p>
+{% else %}
+<p>user is set: no (signed out, or the canvas renders without a signed-in user).</p>
+{% endif %}
+
+<h2>3. The first 10 compliance functions (fetchxml)</h2>
+{% fetchxml cm_fns %}
+<fetch mapping="logical" top="10" returntotalrecordcount="true">
+  <entity name="su_compliancefunction">
+    <attribute name="su_compliancefunctionid" />
+    <attribute name="su_name" />
+    <attribute name="su_riskarea" />
+    <attribute name="su_risk" />
+    <filter type="and">
+      <condition attribute="statecode" operator="eq" value="0" />
+    </filter>
+    <order attribute="su_name" />
+  </entity>
+</fetch>
+{% endfetchxml %}
+<p>Rows returned: {{ cm_fns.results.entities.size }}. Total the query matches: {{ cm_fns.results.total_record_count }}. More records: {{ cm_fns.results.more_records }}.</p>
+{% if cm_fns.results.entities.size > 0 %}
+<table>
+  <thead><tr><th>Name</th><th>Risk area</th><th>Risk (label)</th><th>Risk (value)</th></tr></thead>
+  <tbody>
+  {% for fn in cm_fns.results.entities %}
+    <tr>
+      <td>{{ fn.su_name | escape }}</td>
+      <td>{% if fn.su_riskarea %}{{ fn.su_riskarea.name | escape }}{% else %}(none){% endif %}</td>
+      <td>{% if fn.su_risk %}{{ fn.su_risk.label | escape }}{% else %}(none){% endif %}</td>
+      <td>{{ fn.su_risk.value }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No rows. Either there are no active functions, or this viewer's web roles have no Read table permission on Compliance Function (fetchxml returns nothing rather than an error).</p>
+{% endif %}
