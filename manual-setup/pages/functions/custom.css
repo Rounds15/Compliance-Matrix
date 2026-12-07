@@ -1,0 +1,54 @@
+/* Compliance Functions: the custom CSS of the page "Compliance Functions"
+   (/browse/functions/). Paste into the page's Edit code > CSS.
+
+   The screen's styles are in the shared web file cm-matrix.css (the .mx-
+   rules). This file adds what a page drawn by Liquid needs: the rail
+   behind its toggle on narrow screens, and the table rows restyled as
+   cards on a phone, as live shows them. Tokens only: no colours, fonts or
+   spacing of its own. */
+
+/* the statute, plain in the table; a chip on a phone card */
+@media (min-width: 701px) {
+  #cm-fn-rows .mx-statchip { display: inline; padding: 0; border: 0; background: none; font-size: inherit; color: inherit }
+  #cm-fn-rows .mx-staticon, #cm-fn-rows .mx-gapword { display: none }
+}
+
+/* the rail: always shown on a wide screen; behind its toggle on a narrow one */
+@media (min-width: 1001px) { #cm-fn-railtog { display: none } }
+@media (max-width: 1000px) { #cm-fn-rail:not(.open) { display: none } }
+
+/* a filtered address: the results wait for the script to apply the filter */
+#cm-fn-results.cm-pending { visibility: hidden }
+
+/* a phone: each row as a card, one or more to a row, as live's cards */
+@media (max-width: 700px) {
+  #cm-fn-table { display: block; background: none; border: 0; overflow: visible }
+  #cm-fn-table table, #cm-fn-table tbody { display: block }
+  #cm-fn-table thead { display: none }
+  #cm-fn-rows { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr)) }
+  #cm-fn-rows > tr {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--sp-2);
+    grid-template-areas: "name name risk" "where where risk" "stat meta meta" "owner owner owner";
+    background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--navy); padding: var(--sp-3); cursor: pointer
+  }
+  #cm-fn-rows > tr:hover { border-top-color: var(--orange); box-shadow: 0 4px 14px var(--su-blue-a09) }
+  #cm-fn-rows > tr:hover td { background: none }
+  #cm-fn-rows > tr > td { display: block; padding: 0; min-width: 0 }
+  #cm-fn-rows > tr > td:first-child, #cm-fn-rows .mx-td-stat { display: contents }
+  #cm-fn-rows .fname { grid-area: name; font-size: var(--text-md); line-height: 1.25 }
+  #cm-fn-rows > tr:hover .fname { color: var(--orange-link) }
+  #cm-fn-rows .mx-td-risk { grid-area: risk; justify-self: end; align-self: start }
+  #cm-fn-rows .mx-td-area { grid-area: where; margin-top: var(--s-1); font-size: var(--text-sm); color: var(--muted) }
+  #cm-fn-rows .mx-td-area .mx-cell, #cm-fn-rows .mx-td-area .sub { display: inline; color: inherit; font-size: inherit }
+  #cm-fn-rows .mx-td-area .mx-cell::after { content: " · " }
+  #cm-fn-rows .mx-td-stat .mx-cell { grid-area: stat; margin-top: var(--sp-2) }
+  #cm-fn-rows .mx-td-stat .sub { display: none }
+  #cm-fn-rows .mx-rowmeta { grid-area: meta; margin-top: var(--sp-2) }
+  #cm-fn-rows tr:has(.mx-td-stat .mx-cell:empty) .mx-rowmeta { grid-column: 1 / -1 }
+  #cm-fn-rows .mx-td-owner { grid-area: owner; margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--cm-neutral-170) }
+  #cm-fn-rows .mx-td-owner .owner { gap: var(--sp-2) }
+  #cm-fn-rows .mx-td-owner .av { width: 28px !important; height: 28px !important }
+  /* live's card leaves the name and unit unstyled: regular weight, the unit at body size */
+  #cm-fn-rows .mx-td-owner .nm { font-size: 12.5px; font-weight: 400; color: var(--su-black); white-space: normal }
+  #cm-fn-rows .mx-td-owner .ti { font-size: var(--text-base); color: var(--su-black); white-space: normal }
+}

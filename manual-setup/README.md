@@ -30,8 +30,8 @@ manual-setup/
 | # | Page name | URL (partial URL) | Navigation | Parent page | Who can see it | Status |
 |---|---|---|---|---|---|---|
 | 1 | Home (the Matrix home) | `/` (the site's own Home page) | the site's root | none | unrestricted; signed-out visitors go to sign in | **ready** |
-| 2 | Browse | `/browse/` (`browse`) | Main navigation | Home | Authenticated Users, Administrators | to come |
-| 3 | Compliance Functions | `/browse/functions/` (`functions`) | Main navigation, under Browse | Browse | from Browse | to come |
+| 2 | Browse | `/browse/` (`browse`), sent on to `/browse/functions/` by a Redirect | Main navigation | Home | Authenticated Users, Administrators | **ready** (no code) |
+| 3 | Compliance Functions | `/browse/functions/` (`functions`), `?q=&area=&domain=&risk=&status=&mine=1&lens=&page=` | Main navigation, under Browse | Browse | from Browse | **ready** (Liquid) |
 | 4 | Deadlines | `/browse/deadlines/` (`deadlines`) | Main navigation, under Browse | Browse | from Browse | to come |
 | 5 | Directory | `/browse/directory/` (`directory`), `?person=` | Main navigation, under Browse | Browse | from Browse | to come |
 | 6 | Risk and Reporting | `/risk/` (`risk`) | Main navigation | Home | Authenticated Users, Administrators | to come |
@@ -486,6 +486,173 @@ someone on the site's access list.
   `Object.entries(document.getElementById("cm-config").dataset).filter(([k]) => k.startsWith("flow"))`
   Every value shown is `""`.
 - Someone not on the site's access list: Power Pages refuses to sign them in.
+
+---
+
+## Step 5. Pages 2 and 3: Browse and Compliance Functions
+
+Compliance Functions is the first page drawn by Liquid on the server, so
+Design Studio's canvas shows its content. Its custom JavaScript adds the
+behavior on top (search, filters, paging, lenses, "Assigned to", View as,
+the administrators' buttons).
+
+### 5a. Browse (`/browse/`)
+
+Live has no Browse screen; Browse is only the menu heading. The page
+exists so the other pages sit under `/browse/`, and a Redirect sends
+anyone who opens `/browse/` to Compliance Functions.
+
+1. Design Studio (preview site) > Pages > + Page: name **Browse**, partial
+   URL `browse`, under Home, in Main navigation. Page settings >
+   Permissions: restricted to **Authenticated Users** and
+   **Administrators**. Leave its content empty.
+2. Power Pages Management (website picker: **Compliance Matrix Preview**)
+   > Redirects > **+ New**:
+
+   | Field | Value |
+   |---|---|
+   | Name | `CM Preview Browse to Compliance Functions` |
+   | Website | Compliance Matrix Preview |
+   | Inbound URL | `/browse/` |
+   | Status Code | 302 (Temporary Redirect), so browsers do not keep it |
+   | URL | leave empty |
+   | Web Page | Compliance Functions (create it first, 5b) |
+   | Site Marker | leave empty |
+
+   Save, then clear the cache (`/_services/about` > Clear cache).
+3. Open `/browse/` and `/browse` (without the slash). Microsoft notes that
+   a redirect may match only one of the two. If one still shows the empty
+   Browse page, add a second Redirect with that form as its Inbound URL.
+   If neither redirects while the Browse page exists, tell me: the
+   fallback is one line of JavaScript in the Browse page.
+
+### 5b. Compliance Functions (`/browse/functions/`)
+
+1. Design Studio > Pages > + Page: name **Compliance Functions**, partial
+   URL `functions`, parent **Browse**, in Main navigation under Browse.
+   Page settings > Permissions: leave it inheriting from Browse
+   (Authenticated Users, Administrators).
+2. Compliance Functions > **Edit code**. Replace each file's content:
+   - the page's `.webpage.copy.html`: `pages/functions/page-copy.html`
+   - the page's `customjs.js`: `pages/functions/custom.js`
+   - the page's `customcss.css`: `pages/functions/custom.css`
+   Save each file (Ctrl S).
+3. Design Studio > **Sync**, then look at the page in the canvas, then
+   **Preview**.
+
+From here on, edit this page only with Edit code. You can change the
+wording in the page copy (title, intro, column headings, rail headings).
+Keep the ids, class names and `data-` attributes: the script reads them.
+Four lines are also written by the script after each filter change, so an
+edit to them in the page copy shows only until the page loads: the count
+line ("368 functions"), the pager's "Page 1 of ...", "End of list ...",
+and the rail toggle's label.
+
+The page reads seven tables with fetchxml: Compliance Function, Risk Area,
+Domain, Function Ownership (with Compliance Directory), Compliance Gap,
+Function Flag and Function Link. The table permissions in step 1 cover
+them; no new permission or site setting is needed.
+
+**How to check pages 2 and 3, in the canvas:**
+
+- The title, intro, search box and lens tabs, the count line with the
+  number of functions, the rail with each risk area's count and the four
+  ratings' counts, and the first 15 rows of the table, in name order.
+- Each row: name, the red open gaps count, Flagged, risk area / domain,
+  statute / citation, the first Compliance Owner with "+n", their unit,
+  initials in a coloured circle, and the rating badge.
+- Not in the canvas (expected): photos, the administrators' buttons,
+  "Assigned to", and anything that needs a click.
+
+**In Preview**, signed in as an administrator:
+
+- `/browse/` lands on `/browse/functions/`.
+- Type in the search box: the rows, the count ("12 of 368 functions"),
+  the rail counts and a "Search:" chip follow at once.
+- Click a risk area: its domains open under it; click a domain, a rating,
+  "Has an open gap", "Flagged for review". Each adds a chip; "Clear all"
+  appears with two or more. The address shows the filter (for example
+  `?area=...&risk=High`); reload and the same filter is back.
+- Next and Previous page 15 at a time.
+- Risk Areas, Domains, Statutes: grouped lists with counts and the rating
+  mix; Expand all and Collapse all.
+- A row opens `/function/?id=...` (that page comes later).
+- "Risk areas and domains", "Add new function" and the rail's + button are
+  there. Viewing as a person who is not an administrator: they go.
+- Home's first figure opens `/browse/functions/?mine=1` with an
+  "Assigned to <you>" chip. With Viewing as set to someone else, the list
+  and chip follow that person.
+- Narrow the window below 1000px: the rail hides behind "Risk areas,
+  domains and filters". Below 700px (or a phone): each row becomes a card.
+- F12 > Console: no red errors.
+- Signed in as someone who is not an administrator: no administrators'
+  buttons; the rest works the same.
+
+---
+
+## Differences from live
+
+What the preview pages do differently from the live single-page Matrix,
+page by page. Each was decided or is a limit of the approach; changes
+that need sign-off before live are marked.
+
+### Site-wide
+
+- The Matrix home is the site's Home page (`/`), not `/compliance-matrix/`.
+  Live needs a redirect when this goes there (Page list, above).
+- Risk Dashboard, Reporting and Flagged for Review are restricted pages,
+  so the menu leaves them out for people who are not administrators.
+  **Needs sign-off before live.**
+
+### Home
+
+- Drawn by JavaScript, as live. No differences recorded beyond the
+  site-wide ones.
+
+### Compliance Functions
+
+- **First Compliance Owner:** when a function has more than one, the row
+  shows the first Primary by name, else the first by name, then "+n".
+  Live shows whichever the Web API returns first, which has no set order.
+  **Needs sign-off before live.**
+- **In the canvas:** the list unfiltered (page 1), initials instead of
+  photos, no administrators' buttons and no "Assigned to", because the
+  canvas renders as a stand-in user. An initial's colour can differ
+  until the script runs for a name that starts with an accented letter.
+- **Lens groups** (Risk Areas, Domains, Statutes) are drawn by the script,
+  so an edit to their markup in the page copy has no effect.
+- **A filtered address** (from a Home figure, Back, or a shared link)
+  keeps the results hidden for a moment, until the script applies the
+  filter; `?mine=1` waits for the data, about as long as live's loading
+  screen.
+- **If the data cannot load**, the list, search and filters still work
+  from what Liquid drew; only "Assigned to", View as and the
+  administrators' buttons are missing. Live shows its error screen instead.
+- **Risk areas and domains changed after the page was drawn** (the
+  manager dialog, or a cached page): the script draws the rail again from
+  the data.
+- **Search across two owners' names:** the search text lists Compliance
+  Owners by name, live in Web API order. Only a search phrase that runs
+  from one owner's name into the next could match on one and not the
+  other.
+- **Two functions with exactly the same name** may swap places.
+- **"No domains yet"** is indented 12px, not 10px (the nearest token).
+- **Phone cards (700px and narrower):** one set of rows, restyled as cards
+  with CSS. Measured against live at 390px and 700px wide: same parts in
+  the same places (name, risk area · domain, rating, statute chip, gap
+  count, Flagged, owner, unit, avatar), same width and left edge, same
+  colours and type. What cannot match exactly:
+  - Cards are 3px taller: the spacing under the title and around the owner
+    line uses tokens (4px and 12px) where live has 3px and 11px. The gap
+    between the title and the rating badge is 8px, live 10px.
+  - A card whose statute chip and badges wrap onto two lines can differ by
+    up to 4px more.
+  - On a phone narrower than about 392px, live's cards (360px at least)
+    run past the screen's edge; these stay inside it.
+- **Same as live, on purpose:** between 701px and 900px wide the list
+  shows no rows on either site (cm-matrix.css hides the table up to 900px,
+  and the cards start at 700px). This looks like a live bug; fixing it
+  would mean changing live's stylesheet, so it is left for a decision.
 
 ---
 

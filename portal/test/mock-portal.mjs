@@ -43,6 +43,7 @@ import { Liquid } from "liquidjs";
 import { sharepointLists, dataverseTables, CONTACTS, ASSESSMENTS, internalRisk, universityRisk } from "./fixtures.mjs";
 import { loadFlows, runFlow, dataverseConnector, usersConnector, outlookConnector } from "./flow-runner.mjs";
 import { WEBAPI_FIELDS, WEBAPI_FIELDS_WITH_OPTIONAL } from "../src/data/adapters/dataverse.js";
+import { makeFetchXml } from "./mock-fetchxml.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DIST = join(HERE, "..", "dist");
@@ -497,13 +498,17 @@ export async function startPortal({ backend = "sharepoint", admin = true, user =
      the site's CM Self permission on contact, Power Pages returns only the
      signed-in contact; webRoleMembers stands for a site where
      administrators can read contacts */
+  const runFetchXml = makeFetchXml({ dv, schema: DV_SCHEMA });
   const fetchxml = {
     queries: [],
     rows: xml => {
       const roleQuery = /link-entity name="powerpagecomponent_mspp_webrole_contact"[\s\S]*value="Administrators"/.test(xml);
-      if (!roleQuery) return [];
-      const members = webRoleMembers || (user && admin ? [user.email] : []);
-      return members.map(e => ({ emailaddress1: e }));
+      if (roleQuery) {
+        const members = webRoleMembers || (user && admin ? [user.email] : []);
+        return members.map(e => ({ emailaddress1: e }));
+      }
+      /* the Matrix tables: the small fetchxml engine over the mock's rows */
+      return runFetchXml(xml);
     }
   };
   /* manual-setup: Main navigation as Design Studio keeps it (pages with
@@ -621,6 +626,13 @@ export async function startPortal({ backend = "sharepoint", admin = true, user =
       if (url.pathname === "/cm-matrix.js" || url.pathname === "/cm-matrix.css") {
         res.writeHead(200, { "Content-Type": url.pathname.endsWith(".js") ? "text/javascript" : "text/css" });
         return res.end(readFileSync(join(DIST, url.pathname.slice(1))));
+      }
+      /* in pages mode /cm-matrix.css is the preview's web file address, so the
+         single-page build's stylesheet is here too, for comparing the two
+         (set ComplianceMatrix/CssUrl to it) */
+      if (url.pathname === "/single-page/matrix.css") {
+        res.writeHead(200, { "Content-Type": "text/css" });
+        return res.end(readFileSync(join(DIST, "cm-matrix.css")));
       }
       if (url.pathname === "/cm-action/") return actionForm(req, res);
       if (url.pathname === "/cm-action-done/") {

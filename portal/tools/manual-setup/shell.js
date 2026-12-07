@@ -330,6 +330,68 @@ export function mountPage({ screen, Body, access, backbar = true, parentUrl }) {
   });
 }
 
+/* mountLiquidPage({ screen, Live, parentUrl })
+   For a page whose content Liquid draws on the server (Compliance
+   Functions and the pages after it). The page's markup stays as Liquid
+   drew it; this adds what the shell adds on every page: the header's View
+   as and Gap Tracker count, the footer's data line, the Viewing as banner
+   (into #cm-sim), Back (any [data-cm-back] button), the quick search, Back
+   to top and the toast.
+     screen     the screen's name, as in PAGES
+     Live       the page's own component: it reads the data with useApp()
+                and adds the page's behavior to the markup, and the
+                personal and administrator parts, through portals. Before
+                the data has loaded, useApp().ds is null.
+     parentUrl  where Back goes when there is no earlier Matrix page */
+function LiquidShell({ cfg, screen, Live, parentUrl }) {
+  const store = useStore(cfg);
+  const nav = useShell(store, parentUrl);
+  const [palette, setPalette] = useState(false);
+  const [topBtn, setTopBtn] = useState(false);
+  useSearchHook(setPalette);
+  useEffect(() => {
+    const sc = () => setTopBtn(window.scrollY > 900);
+    window.addEventListener("scroll", sc, { passive: true });
+    return () => window.removeEventListener("scroll", sc);
+  }, []);
+  const { flash } = store;
+  useEffect(() => { const f = takeFlash(); if (f) flash(f.msg, f.tone); }, [flash]);
+  const { back } = nav;
+  useEffect(() => {
+    const buttons = [...document.querySelectorAll("[data-cm-back]")];
+    const onBack = e => { e.preventDefault(); back(); };
+    buttons.forEach(b => b.addEventListener("click", onBack));
+    return () => buttons.forEach(b => b.removeEventListener("click", onBack));
+  }, [back]);
+  const ctx = useMemo(() => ({ ...store, ...nav, screen }), [store, nav, screen]);
+  const sim = document.getElementById("cm-sim");
+  const toast = store.toast;
+  return html`<${AppCtx.Provider} value=${ctx}>
+    <${HeaderSlots} store=${store} />
+    ${store.simulating && sim && createPortal(html`<div className="sim-banner" role="status"><div className="wrap">
+      <${Icon} n="users" s=${16} />Viewing as ${store.simulating.person.n} (${store.simulating.role})</div></div>`, sim)}
+    ${Live && html`<${ScreenBoundary} key=${screen}><${Live} /><//>`}
+    ${palette && store.ds && html`<${Palette} onClose=${() => setPalette(false)} />`}
+    ${topBtn && html`<button className="totop" onClick=${() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Back to top"><${Icon} n="up" s=${18} sw=${2.2} /></button>`}
+    ${toast && createPortal(html`<div className=${"cm-toast" + (toast.tone === "error" ? " err" : "")} role="status" aria-live="polite">${toast.msg}</div>`, layerHost())}
+  <//>`;
+}
+
+export function mountLiquidPage({ screen, Live, parentUrl }) {
+  whenReady(() => {
+    const root = document.getElementById("cm-root");
+    if (!root) return;
+    if (!document.getElementById("cm-config")) { window.location.replace(signInUrl()); return; }
+    root.classList.add("cm-app");
+    const cfg = readConfig(configElement());
+    setSiteTimeZone(cfg.timeZone);
+    const host = document.createElement("div");
+    host.id = "cm-live";
+    root.appendChild(host);
+    createRoot(host).render(html`<${ScreenBoundary}><${LiquidShell} cfg=${cfg} screen=${screen} Live=${Live} parentUrl=${parentUrl} /><//>`);
+  });
+}
+
 /* The quick search on a page that is not a Matrix page (the site's own
    Home, Profile): cm-site.js loads this file and calls openSearch(). */
 function SearchOnly({ cfg, onClose }) {
