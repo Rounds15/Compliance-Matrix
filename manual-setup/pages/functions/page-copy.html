@@ -2,30 +2,17 @@
      (/browse/functions/). Paste into Edit code > the page's
      .webpage.copy.html, replacing the starter content.
 
-     Liquid draws the page on the server, so Design Studio's canvas shows
-     it: the title and intro, the search bar and lens tabs, the rail with
-     its counts, and one table row per function (page 1 showing, the rest
-     hidden). The page's custom JavaScript adds the behavior on top:
+     Liquid draws the page on the server: the title and intro, the search
+     bar and lens tabs, the rail with its counts, and one table row per
+     function (page 1 showing, the rest hidden). The page's custom
+     JavaScript adds the behavior on top:
      search, filters, paging, the lens groups, "Assigned to you", View as
      and the administrators' buttons.
 
      Edit the wording here. Keep the ids, the class names and the data-
-     attributes: the script reads them. Edit this page only with Edit code:
-     Design Studio's visual editor can rewrite this markup.
-
-     Design Studio's canvas draws this page copy too, with three rules (see
-     the README's handoff guide; Check-ManualSetup.ps1 checks them):
-     - every HTML tag is written out in full, with no Liquid inside it (no
-       output tag in an attribute, no if tag in a start tag). To vary a
-       class or hidden, an if or case tag picks one of several complete
-       tags.
-     - Liquid never builds a tag: no markup in a capture, no angle bracket
-       in a Liquid string, and no angle bracket followed by a letter or a
-       slash inside a Liquid tag. The canvas shows Liquid output as text.
-     - the values the script needs (a row's id, risk, owner, search text
-       and so on, a facet's id) are the text of hidden spans with a data-k
-       name. The script copies each one onto the row or button as the
-       data- attribute of that name and removes the span. -->
+     attributes: the script reads them. Edit this page only with Edit code
+     (VS Code for the Web), and check it on the preview site: Design
+     Studio's canvas shows only the header and footer for this page. -->
 {% comment %} ---- the rows behind the page. Table permissions apply to each query, as they do to the Web API. ---- {% endcomment %}
 {% fetchxml cm_fns %}
 <fetch>
@@ -142,8 +129,45 @@
 {% assign cm_total = cm_fns.results.entities | size %}
 {% assign cm_chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz" %}
 {% assign cm_areaids = "^" %}{% assign cm_domainids = "^" %}{% assign cm_risks = "^" %}
-{% comment %} ---- the rail's counts, from one pass over the functions before the markup (the rows are drawn later, in the table) ---- {% endcomment %}
-{% for f in cm_fns.results.entities %}{% assign cm_risk = "Unrated" %}{% if f.su_assessedrisk %}{% assign cm_risk = f.su_assessedrisk.label %}{% elsif f.su_risk %}{% assign cm_risk = f.su_risk.label %}{% endif %}{% assign cm_areaids = cm_areaids | append: f.su_riskarea.id | append: "," %}{% assign cm_domainids = cm_domainids | append: f.su_domain.id | append: "," %}{% assign cm_risks = cm_risks | append: "[" | append: cm_risk | append: "]" %}{% endfor %}
+{% comment %} ---- one table row per function, drawn first so the rail can count them ---- {% endcomment %}
+{% capture cm_rows %}{% for f in cm_fns.results.entities %}
+{% assign cm_id = f.su_compliancefunctionid %}
+{% assign cm_name = f.su_name | default: "Untitled function" %}
+{% assign cm_code = f.su_functioncode | default: cm_id %}
+{% assign cm_topic = f.su_riskarea.name | default: "No risk area" %}
+{% assign cm_area = f.su_domain.name | default: "No domain" %}
+{% assign cm_risk = "Unrated" %}{% if f.su_assessedrisk %}{% assign cm_risk = f.su_assessedrisk.label %}{% elsif f.su_risk %}{% assign cm_risk = f.su_risk.label %}{% endif %}
+{% assign cm_areaids = cm_areaids | append: f.su_riskarea.id | append: "," %}{% assign cm_domainids = cm_domainids | append: f.su_domain.id | append: "," %}{% assign cm_risks = cm_risks | append: "[" | append: cm_risk | append: "]" %}
+{% assign cm_g = cm_gapids | split: cm_id | size | minus: 1 %}
+{% assign cm_fl = cm_flagids | split: cm_id | size | minus: 1 %}
+{% comment %} the first Compliance Owner: the first Primary by name, else the first by name; +n for the others {% endcomment %}
+{% assign cm_parts = cm_own | split: cm_id %}
+{% assign cm_n = cm_parts | size | minus: 1 %}
+{% assign cm_pick = "" %}{% assign cm_first = "" %}{% assign cm_names = "" %}
+{% for cm_piece in cm_parts offset: 1 %}{% assign cm_rec = cm_piece | split: "|" | first | remove_first: "~" %}{% assign cm_bits = cm_rec | split: "~" %}{% assign cm_nm = cm_bits[0] | remove_first: "_" %}{% assign cm_names = cm_names | append: " " | append: cm_nm %}{% if cm_first == "" %}{% assign cm_first = cm_rec %}{% endif %}{% if cm_pick == "" and cm_bits[2] == "P" %}{% assign cm_pick = cm_rec %}{% endif %}{% endfor %}
+{% if cm_pick == "" %}{% assign cm_pick = cm_first %}{% endif %}
+{% assign cm_oname = "" %}{% assign cm_ounit = "" %}{% assign cm_oid = "" %}
+{% if cm_n > 0 %}{% assign cm_bits = cm_pick | split: "~" %}{% assign cm_oname = cm_bits[0] | remove_first: "_" %}{% assign cm_ounit = cm_bits[1] | remove_first: "_" %}{% assign cm_oid = cm_bits[3] %}
+{% elsif f['co.su_name'] and f['co.su_active'] != false %}{% assign cm_n = 1 %}{% assign cm_oname = f['co.su_name'] %}{% assign cm_ounit = f['co.su_unit'] | default: "" %}{% assign cm_oid = f.su_complianceowner.id %}{% assign cm_names = " " | append: cm_oname %}{% endif %}
+{% assign cm_more = cm_n | minus: 1 %}
+{% comment %} the avatar: initials, and a colour class from the name as the script picks it (av-h0 to av-h7 in custom.css; av-none with no owner) {% endcomment %}
+{% assign cm_ini = "" %}{% assign cm_av = "av-none" %}
+{% if cm_oname != "" %}
+{% assign cm_w = cm_oname | split: " " %}{% assign cm_ini = cm_w.first | truncate: 1, "" %}{% if cm_w.size > 1 %}{% assign cm_l = cm_w.last | truncate: 1, "" %}{% assign cm_ini = cm_ini | append: cm_l %}{% endif %}{% assign cm_ini = cm_ini | upcase %}
+{% assign cm_c = cm_oname | truncate: 1, "" %}{% assign cm_pos = cm_chars | split: cm_c | first | size %}
+{% if cm_pos < 10 %}{% assign cm_code1 = cm_pos | plus: 48 %}{% elsif cm_pos < 36 %}{% assign cm_code1 = cm_pos | plus: 55 %}{% else %}{% assign cm_code1 = cm_pos | plus: 61 %}{% endif %}
+{% assign cm_len = cm_oname | size %}{% assign cm_hix = cm_code1 | plus: cm_len | modulo: 8 %}{% assign cm_av = "av-h" | append: cm_hix %}
+{% endif %}
+{% comment %} the search text: name, code, statute, citation, risk area, domain, Compliance Owners, link labels {% endcomment %}
+{% capture cm_search %}{{ cm_name }} {{ cm_code }} {{ f.su_statute }} {{ f.su_citation }} {{ cm_topic }} {{ cm_area }}{{ cm_names }}{% assign cm_lp = cm_lnk | split: cm_id %}{% for cm_piece in cm_lp offset: 1 %} {{ cm_piece | split: "|" | first | remove_first: "~_" }}{% endfor %}{% endcapture %}
+<tr data-id="{{ cm_id }}" data-area="{{ f.su_riskarea.id }}" data-domain="{{ f.su_domain.id }}" data-risk="{{ cm_risk | escape }}" data-gaps="{{ cm_g }}" data-flagged="{% if cm_fl > 0 %}1{% endif %}" data-owner="{{ cm_oname | escape }}" data-statute-url="{{ f.su_statuteurl | escape }}" data-search="{{ cm_search | downcase | escape }}" tabindex="0"{% if forloop.index > 15 %} hidden{% endif %}>
+  <td><div class="fname">{{ cm_name | escape }}</div>
+    <div class="mx-rowmeta">{% if cm_g > 0 %}<span class="gapbadge" title="{{ cm_g }} {% if cm_g == 1 %}open gap{% else %}open gaps{% endif %}">{{ cm_g }}<span class="mx-gapword">&nbsp;{% if cm_g == 1 %}gap{% else %}gaps{% endif %}</span></span>{% endif %}{% if cm_fl > 0 %}<span class="flagb"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h9l-1 3h6l-1.5 5H21l-2 5H5"></path></svg>Flagged</span>{% endif %}</div></td>
+  <td class="mx-td-area"><div class="mx-cell">{{ cm_topic | escape }}</div><div class="sub">{{ cm_area | escape }}</div></td>
+  <td class="mx-td-stat"><div class="mx-cell">{% if f.su_statute %}<span class="chip mx-statchip"><svg class="mx-staticon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M7 20h10M12 6 5 9l3 4.5L11 9zM12 6l7 3-3 4.5L13 9z"></path></svg>{{ f.su_statute | escape }}</span>{% endif %}</div><div class="sub">{{ f.su_citation | escape }}</div></td>
+  <td class="mx-td-owner"><div class="owner"><div class="av {{ cm_av }}" data-cm-av data-person="{{ cm_oid }}" style="width:30px;height:30px;font-size:var(--text-xs)" title="{% if cm_oname != "" %}{{ cm_oname | escape }}{% else %}Not assigned{% endif %}">{{ cm_ini | escape }}</div><div style="min-width:0">
+    <div class="nm">{% if cm_oname != "" %}{{ cm_oname | escape }}{% if cm_more > 0 %} +{{ cm_more }}{% endif %}{% else %}Not assigned{% endif %}</div><div class="ti">{{ cm_ounit | escape }}</div></div></div></td>
+  <td class="mx-td-risk"><span class="risk {{ cm_risk | escape }}">{% if cm_risk == "Unrated" %}Not rated{% else %}{{ cm_risk | escape }}{% endif %}</span></td></tr>{% endfor %}{% endcapture %}
 {% assign cm_areaids = cm_areaids | append: "$" %}{% assign cm_domainids = cm_domainids | append: "$" %}{% assign cm_risks = cm_risks | append: "$" %}
 {% assign cm_pages = cm_total | plus: 14 | divided_by: 15 | floor %}
 {% assign cm_filtered = false %}{% if request.params.q or request.params.area or request.params.domain or request.params.risk or request.params.status or request.params.mine or request.params.lens or request.params.page %}{% assign cm_filtered = true %}{% endif %}
@@ -184,13 +208,13 @@
           <div class="mx-rail-h">Risk Areas / Domains<span id="cm-fn-railadd"></span></div>
           <button type="button" class="mx-facet on" data-facet="area" data-value=""><span>All risk areas</span><span class="n">{{ cm_total }}</span></button>
           {% for a in cm_areas.results.entities %}{% assign cm_an = cm_areaids | split: a.su_riskareaid | size | minus: 1 %}
-          <div><span data-k="area-block" hidden>{{ a.su_riskareaid }}</span>
-            <button type="button" class="mx-facet" data-facet="area" aria-expanded="false"><span data-k="value" hidden>{{ a.su_riskareaid }}</span><span>{{ a.su_name | escape }}</span><span class="n">{{ cm_an }}</span></button>
+          <div data-area-block="{{ a.su_riskareaid }}">
+            <button type="button" class="mx-facet" data-facet="area" data-value="{{ a.su_riskareaid }}" aria-expanded="false"><span>{{ a.su_name | escape }}</span><span class="n">{{ cm_an }}</span></button>
             <div class="mx-sub" hidden>
               <div class="mx-sub-h">Domains</div>
               {% assign cm_has = false %}{% for d in cm_domains.results.entities %}{% if d.su_riskarea.id == a.su_riskareaid %}{% assign cm_has = true %}{% endif %}{% endfor %}
               {% if cm_has %}<button type="button" class="mx-subf on" data-facet="domain" data-value=""><span>All domains</span><span class="n">{{ cm_an }}</span></button>
-              {% for d in cm_domains.results.entities %}{% if d.su_riskarea.id == a.su_riskareaid %}{% assign cm_dn = cm_domainids | split: d.su_domainid | size | minus: 1 %}<button type="button" class="mx-subf" data-facet="domain"><span data-k="value" hidden>{{ d.su_domainid }}</span><span>{{ d.su_name | escape }}</span><span class="n">{{ cm_dn }}</span></button>
+              {% for d in cm_domains.results.entities %}{% if d.su_riskarea.id == a.su_riskareaid %}{% assign cm_dn = cm_domainids | split: d.su_domainid | size | minus: 1 %}<button type="button" class="mx-subf" data-facet="domain" data-value="{{ d.su_domainid }}"><span>{{ d.su_name | escape }}</span><span class="n">{{ cm_dn }}</span></button>
               {% endif %}{% endfor %}{% else %}<div class="sub" style="padding:var(--sp-1) var(--s-3)">No domains yet</div>{% endif %}
             </div>
           </div>{% endfor %}
@@ -215,62 +239,24 @@
         </div>
       </div>
 
-      {% if cm_filtered %}<div class="mx-results cm-pending" id="cm-fn-results">{% else %}<div class="mx-results" id="cm-fn-results">{% endif %}
-        {% if cm_total != 0 %}<div class="empty" id="cm-fn-empty" hidden>{% else %}<div class="empty" id="cm-fn-empty">{% endif %}<h3>No matching functions</h3>
+      <div class="mx-results{% if cm_filtered %} cm-pending{% endif %}" id="cm-fn-results">
+        <div class="empty" id="cm-fn-empty"{% if cm_total != 0 %} hidden{% endif %}><h3>No matching functions</h3>
           <p style="color:var(--su-gray-mid)">Clear a filter or broaden the search to see more of the matrix.</p>
           <button type="button" class="button button-secondary-outline button-sm" id="cm-fn-clear2" style="margin-top:var(--sp-3)" hidden>Clear the filters</button></div>
 
-        {% if cm_total == 0 %}<div class="tblwrap" id="cm-fn-table" hidden>{% else %}<div class="tblwrap" id="cm-fn-table">{% endif %}<table class="table-simple mx-table"><thead><tr>
+        <div class="tblwrap" id="cm-fn-table"{% if cm_total == 0 %} hidden{% endif %}><table class="table-simple mx-table"><thead><tr>
           <th>Compliance function</th><th>Risk area / domain</th><th>Statute / citation</th><th>Compliance owner / unit</th><th>Risk rating</th>
-        </tr></thead><tbody id="cm-fn-rows">
-{% comment %} ---- one table row per function ---- {% endcomment %}{% for f in cm_fns.results.entities %}
-{% assign cm_id = f.su_compliancefunctionid %}
-{% assign cm_name = f.su_name | default: "Untitled function" %}
-{% assign cm_code = f.su_functioncode | default: cm_id %}
-{% assign cm_topic = f.su_riskarea.name | default: "No risk area" %}
-{% assign cm_area = f.su_domain.name | default: "No domain" %}
-{% assign cm_risk = "Unrated" %}{% if f.su_assessedrisk %}{% assign cm_risk = f.su_assessedrisk.label %}{% elsif f.su_risk %}{% assign cm_risk = f.su_risk.label %}{% endif %}
-{% assign cm_g = cm_gapids | split: cm_id | size | minus: 1 %}
-{% assign cm_fl = cm_flagids | split: cm_id | size | minus: 1 %}
-{% comment %} the first Compliance Owner: the first Primary by name, else the first by name; +n for the others {% endcomment %}
-{% assign cm_parts = cm_own | split: cm_id %}
-{% assign cm_n = cm_parts | size | minus: 1 %}
-{% assign cm_pick = "" %}{% assign cm_first = "" %}{% assign cm_names = "" %}
-{% for cm_piece in cm_parts offset: 1 %}{% assign cm_rec = cm_piece | split: "|" | first | remove_first: "~" %}{% assign cm_bits = cm_rec | split: "~" %}{% assign cm_nm = cm_bits[0] | remove_first: "_" %}{% assign cm_names = cm_names | append: " " | append: cm_nm %}{% if cm_first == "" %}{% assign cm_first = cm_rec %}{% endif %}{% if cm_pick == "" and cm_bits[2] == "P" %}{% assign cm_pick = cm_rec %}{% endif %}{% endfor %}
-{% if cm_pick == "" %}{% assign cm_pick = cm_first %}{% endif %}
-{% assign cm_oname = "" %}{% assign cm_ounit = "" %}{% assign cm_oid = "" %}
-{% if cm_n > 0 %}{% assign cm_bits = cm_pick | split: "~" %}{% assign cm_oname = cm_bits[0] | remove_first: "_" %}{% assign cm_ounit = cm_bits[1] | remove_first: "_" %}{% assign cm_oid = cm_bits[3] %}
-{% elsif f['co.su_name'] and f['co.su_active'] != false %}{% assign cm_n = 1 %}{% assign cm_oname = f['co.su_name'] %}{% assign cm_ounit = f['co.su_unit'] | default: "" %}{% assign cm_oid = f.su_complianceowner.id %}{% assign cm_names = " " | append: cm_oname %}{% endif %}
-{% assign cm_more = cm_n | minus: 1 %}
-{% comment %} the avatar: initials, and a colour class from the name as the script picks it (av-h0 to av-h7, av-none with no owner) {% endcomment %}
-{% assign cm_ini = "" %}{% assign cm_hix = -1 %}
-{% if cm_oname != "" %}
-{% assign cm_w = cm_oname | split: " " %}{% assign cm_ini = cm_w.first | truncate: 1, "" %}{% if cm_w.size > 1 %}{% assign cm_l = cm_w.last | truncate: 1, "" %}{% assign cm_ini = cm_ini | append: cm_l %}{% endif %}{% assign cm_ini = cm_ini | upcase %}
-{% assign cm_c = cm_oname | truncate: 1, "" %}{% assign cm_pos = cm_chars | split: cm_c | first | size %}
-{% if cm_pos < 10 %}{% assign cm_code1 = cm_pos | plus: 48 %}{% elsif cm_pos < 36 %}{% assign cm_code1 = cm_pos | plus: 55 %}{% else %}{% assign cm_code1 = cm_pos | plus: 61 %}{% endif %}
-{% assign cm_len = cm_oname | size %}{% assign cm_hix = cm_code1 | plus: cm_len | modulo: 8 %}
-{% endif %}
-{% comment %} the search text: name, code, statute, citation, risk area, domain, Compliance Owners, link labels {% endcomment %}
-{% capture cm_search %}{{ cm_name }} {{ cm_code }} {{ f.su_statute }} {{ f.su_citation }} {{ cm_topic }} {{ cm_area }}{{ cm_names }}{% assign cm_lp = cm_lnk | split: cm_id %}{% for cm_piece in cm_lp offset: 1 %} {{ cm_piece | split: "|" | first | remove_first: "~_" }}{% endfor %}{% endcapture %}
-{% if forloop.index > 15 %}<tr tabindex="0" hidden>{% else %}<tr tabindex="0">{% endif %}
-  <td><span class="cm-data" hidden><span data-k="id">{{ cm_id }}</span><span data-k="area">{{ f.su_riskarea.id }}</span><span data-k="domain">{{ f.su_domain.id }}</span><span data-k="risk">{{ cm_risk | escape }}</span><span data-k="gaps">{{ cm_g }}</span><span data-k="flagged">{% if cm_fl > 0 %}1{% endif %}</span><span data-k="owner">{{ cm_oname | escape }}</span><span data-k="statute-url">{{ f.su_statuteurl | escape }}</span><span data-k="search">{{ cm_search | downcase | escape }}</span><span data-k="person">{{ cm_oid }}</span></span><div class="fname">{{ cm_name | escape }}</div>
-    <div class="mx-rowmeta">{% if cm_g > 0 %}<span class="gapbadge">{{ cm_g }}<span class="mx-gapword">&nbsp;{% if cm_g == 1 %}gap{% else %}gaps{% endif %}</span></span>{% endif %}{% if cm_fl > 0 %}<span class="flagb"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h9l-1 3h6l-1.5 5H21l-2 5H5"></path></svg>Flagged</span>{% endif %}</div></td>
-  <td class="mx-td-area"><div class="mx-cell">{{ cm_topic | escape }}</div><div class="sub">{{ cm_area | escape }}</div></td>
-  <td class="mx-td-stat"><div class="mx-cell">{% if f.su_statute %}<span class="chip mx-statchip"><svg class="mx-staticon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M7 20h10M12 6 5 9l3 4.5L11 9zM12 6l7 3-3 4.5L13 9z"></path></svg>{{ f.su_statute | escape }}</span>{% endif %}</div><div class="sub">{{ f.su_citation | escape }}</div></td>
-  <td class="mx-td-owner"><div class="owner">{% if cm_hix == -1 %}<div class="av av-none" data-cm-av style="width:30px;height:30px;font-size:var(--text-xs)">{% else %}{% case cm_hix %}{% when 0 %}<div class="av av-h0" data-cm-av style="width:30px;height:30px;font-size:var(--text-xs)">{% when 1 %}<div class="av av-h1" data-cm-av style="width:30px;height:30px;font-size:var(--text-xs)">{% when 2 %}<div class="av av-h2" data-cm-av style="width:30px;height:30px;font-size:var(--text-xs)">{% when 3 %}<div class="av av-h3" data-cm-av style="width:30px;height:30px;font-size:var(--text-xs)">{% when 4 %}<div class="av av-h4" data-cm-av style="width:30px;height:30px;font-size:var(--text-xs)">{% when 5 %}<div class="av av-h5" data-cm-av style="width:30px;height:30px;font-size:var(--text-xs)">{% when 6 %}<div class="av av-h6" data-cm-av style="width:30px;height:30px;font-size:var(--text-xs)">{% else %}<div class="av av-h7" data-cm-av style="width:30px;height:30px;font-size:var(--text-xs)">{% endcase %}{% endif %}{{ cm_ini | escape }}</div><div style="min-width:0">
-    <div class="nm">{% if cm_oname != "" %}{{ cm_oname | escape }}{% if cm_more > 0 %} +{{ cm_more }}{% endif %}{% else %}Not assigned{% endif %}</div><div class="ti">{{ cm_ounit | escape }}</div></div></div></td>
-  <td class="mx-td-risk">{% case cm_risk %}{% when "High" %}<span class="risk High">High</span>{% when "Moderate" %}<span class="risk Moderate">Moderate</span>{% when "Low" %}<span class="risk Low">Low</span>{% when "Unrated" %}<span class="risk Unrated">Not rated</span>{% else %}<span class="risk">{{ cm_risk | escape }}</span>{% endcase %}</td></tr>
-{% endfor %}
+        </tr></thead><tbody id="cm-fn-rows">{{ cm_rows }}
         </tbody></table></div>
 
-        {% if cm_total <= 15 %}<div class="pager" id="cm-fn-pager" hidden>{% else %}<div class="pager" id="cm-fn-pager">{% endif %}
+        <div class="pager" id="cm-fn-pager"{% if cm_total <= 15 %} hidden{% endif %}>
           <button type="button" class="button button-secondary-outline button-sm" data-page="prev" disabled>Previous</button>
           <span class="count" id="cm-fn-pagecount">Page 1 of {{ cm_pages }} · {{ cm_total }} functions</span>
-          {% if cm_pages <= 1 %}<button type="button" class="button button-secondary-outline button-sm" data-page="next" disabled>Next</button>{% else %}<button type="button" class="button button-secondary-outline button-sm" data-page="next">Next</button>{% endif %}
+          <button type="button" class="button button-secondary-outline button-sm" data-page="next"{% if cm_pages <= 1 %} disabled{% endif %}>Next</button>
         </div>
 
         <div class="mx-groups" id="cm-fn-groups" hidden></div>
-        {% if cm_total == 0 %}<div class="endlist" id="cm-fn-end" hidden>{% else %}<div class="endlist" id="cm-fn-end">{% endif %}End of list · {{ cm_total }} function{% if cm_total != 1 %}s{% endif %}</div>
+        <div class="endlist" id="cm-fn-end"{% if cm_total == 0 %} hidden{% endif %}>End of list · {{ cm_total }} function{% if cm_total != 1 %}s{% endif %}</div>
       </div>
     </div>
   </div>

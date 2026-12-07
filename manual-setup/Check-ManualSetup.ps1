@@ -35,10 +35,6 @@
       (--text-xs and up). Allowed besides: inherit, a clamp() whose ends
       are tokens, and the DDS reset's relative sizes for h1, small,
       sub, sup, code and kbd.
-    - a page copy has Liquid inside a tag, markup inside a capture, an
-      angle bracket in a Liquid string, or "<" followed by a letter or "/"
-      inside Liquid (Design Studio's canvas would show an empty page or
-      print the tags as text)
 #>
 param([string]$Path = $PSScriptRoot)
 
@@ -178,38 +174,9 @@ foreach ($p in $pageCss) {
   }
 }
 
-# page copy: written so Design Studio's canvas can draw it. The canvas reads
-# a page copy as HTML before Liquid runs and shows Liquid output as escaped
-# text, so: (1) no Liquid inside a tag; (2) Liquid never builds a tag: no
-# markup inside a capture; (3) no "<" followed by a letter or "/" anywhere
-# inside Liquid, and no angle bracket in a Liquid string. Write complete
-# literal tags in if or case branches, and put values in hidden data-k spans.
-foreach ($f in Get-ChildItem -Path (Join-Path $Path "pages") -Recurse -Filter page-copy.html -File) {
-  $text = [System.IO.File]::ReadAllText($f.FullName)
-  $text = [regex]::Replace($text, '\{%-?\s*comment\s*-?%\}[\s\S]*?\{%-?\s*endcomment\s*-?%\}', '')
-  $noHtmlComments = [regex]::Replace($text, '<!--[\s\S]*?-->', '')
-  foreach ($m in [regex]::Matches($noHtmlComments, '</?[a-zA-Z][^>]*?(?:\{\{|\{%)')) {
-    $snip = $m.Value; if ($snip.Length -gt 80) { $snip = $snip.Substring(0, 80) }
-    $problems.Add("$($f.FullName): Liquid inside a tag ($snip); write the complete tag in an if or case branch, or put the value in a hidden data-k span")
-  }
-  $open = New-Object System.Collections.Generic.Stack[System.Text.RegularExpressions.Match]
-  foreach ($m in [regex]::Matches($text, '\{%-?\s*(capture|endcapture)\b[^%]*%\}')) {
-    if ($m.Groups[1].Value -eq 'capture') { $open.Push($m) }
-    elseif ($open.Count) {
-      $o = $open.Pop(); $start = $o.Index + $o.Length
-      if ($text.Substring($start, $m.Index - $start) -match '</?[a-zA-Z]') { $problems.Add("$($f.FullName): markup in a capture ($($o.Value)); write the tags directly in the page") }
-    }
-  }
-  foreach ($m in [regex]::Matches($text, '\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\}')) {
-    $snip = $m.Value; if ($snip.Length -gt 80) { $snip = $snip.Substring(0, 80) }
-    if ($m.Value -match '"[^"]*[<>][^"]*"|''[^'']*[<>][^'']*''') { $problems.Add("$($f.FullName): an angle bracket in a Liquid string ($snip); use another marker, such as [High]") }
-    if ($m.Value -match '<[a-zA-Z/]') { $problems.Add("$($f.FullName): a tag inside Liquid ($snip); Liquid must not write or build a tag") }
-  }
-}
-
 if ($problems.Count) {
   Write-Host "FAILED: $($problems.Count) problem(s)" -ForegroundColor Red
   $problems | ForEach-Object { Write-Host "  $_" }
   exit 1
 }
-Write-Host "OK: $($js.Count) script files, no <script text, no em dashes, imports and file references resolve, preview settings Read only with no flows, colors, fonts, font sizes and spacing from the DDS tokens, page copy the Design Studio canvas can draw." -ForegroundColor Green
+Write-Host "OK: $($js.Count) script files, no <script text, no em dashes, imports and file references resolve, preview settings Read only with no flows, colors, fonts, font sizes and spacing from the DDS tokens." -ForegroundColor Green

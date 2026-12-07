@@ -54,8 +54,8 @@
 }
 
 /* the avatar colours, as the script picks them: Liquid writes the class
-   (the canvas cannot take a colour in a style attribute from Liquid), and
-   the script then sets the same colour on the avatar itself */
+   from the owner's name, and the script then sets the same colour on the
+   avatar itself */
 #cm-fn-rows .av.av-none { background: var(--line-strong) }
 #cm-fn-rows .av.av-h0 { background: var(--su-blue) }
 #cm-fn-rows .av.av-h1 { background: var(--su-blue-medium) }

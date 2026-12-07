@@ -244,48 +244,6 @@ test("governing body: the README gives the column's spec and the fields value to
   assert.match(sec, /`su_GoverningBody` \(logical name `su_governingbody`\)/);
 });
 
-/* Design Studio's canvas draws a page copy itself, with three rules found
-   on Compliance Functions (the queries and row logic rendered; markup did
-   not): (1) a tag with Liquid inside it (an output in an attribute, an if
-   in a start tag) empties the canvas; (2) Liquid output shows as text, so
-   Liquid must never build a tag (no markup in a capture, no "<" or ">" in a
-   Liquid string); (3) a "<" followed by a letter or "/" inside a Liquid tag
-   or output breaks it too. The values the script needs are the text of
-   hidden spans instead. */
-const stripLiquidComments = t => t.replace(/\{%-?\s*comment\s*-?%\}[\s\S]*?\{%-?\s*endcomment\s*-?%\}/g, "");
-const stripHtmlComments = t => t.replace(/<!--[\s\S]*?-->/g, "");
-const liquidSpans = t => [...stripLiquidComments(t).matchAll(/\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\}/g)].map(m => m[0]);
-const canvasProblems = text => {
-  const out = [];
-  const t = stripHtmlComments(stripLiquidComments(text));
-  for (const m of t.matchAll(/<\/?[a-zA-Z][^>]*?(?:\{\{|\{%)/g)) out.push("Liquid inside a tag: " + m[0].slice(0, 70));
-  /* each capture's body, to its own endcapture (captures can nest) */
-  const lt = stripLiquidComments(text), marks = [...lt.matchAll(/\{%-?\s*(capture|endcapture)\b[^%]*%\}/g)], open = [];
-  for (const m of marks) {
-    if (m[1] === "capture") open.push(m);
-    else { const o = open.pop(); if (o && /<\/?[a-zA-Z]/.test(lt.slice(o.index + o[0].length, m.index))) out.push("markup in a capture: " + o[0].slice(0, 70)); }
-  }
-  for (const l of liquidSpans(text)) {
-    if (/"[^"]*[<>][^"]*"|'[^']*[<>][^']*'/.test(l)) out.push("an angle bracket in a Liquid string: " + l.slice(0, 70));
-    if (/<[a-zA-Z/]/.test(l)) out.push("a tag inside Liquid: " + l.slice(0, 70));
-  }
-  return out;
-};
-test("page copy: written so Design Studio's canvas can draw it (no Liquid inside a tag, Liquid never builds a tag)", () => {
-  for (const f of walk(join(MS, "pages")).filter(f => /page-copy\.html$/.test(f))) assert.deepEqual(canvasProblems(read(f)), [], f);
-});
-test("page copy check: catches each of the three", () => {
-  const n = t => canvasProblems(t).length;
-  assert.equal(n('<tr data-id="{{ cm_id }}">'), 1);
-  assert.equal(n('<div class="x"{% if a > b %} hidden{% endif %}>'), 1);
-  assert.equal(n('{% capture r %}<tr><td>{{ x }}</td></tr>{% endcapture %}{{ r }}'), 1);
-  assert.equal(n('{% capture r %}{% capture s %}{{ a }}{% endcapture %}<tr>x</tr>{% endcapture %}'), 1);
-  assert.equal(n('{% assign lt = "<" %}{{ lt }}tr>'), 1);
-  assert.equal(n('{% assign n = s | split: "<High>" | size %}'), 2);
-  assert.equal(n('{% if a %}<tr hidden>{% else %}<tr>{% endif %}<td><span data-k="id" hidden>{{ id }}</span></td></tr>{% if n < 10 %}x{% endif %}'), 0);
-  assert.equal(n('{% capture s %}{{ a }} {{ b }}{% endcapture %}<!-- <a href="{{ x }}"> -->{% comment %} <b>{{ x }}</b> {% endcomment %}'), 0);
-});
-
 test("page scripts carry no Liquid markers, so Power Pages cannot swallow part of them", () => {
   for (const d of readdirSync(join(MS, "pages"))) {
     const js = read(join(MS, "pages", d, "custom.js"));

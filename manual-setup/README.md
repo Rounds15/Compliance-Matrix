@@ -492,9 +492,8 @@ someone on the site's access list.
 
 ## Step 5. Pages 2 and 3: Browse and Compliance Functions
 
-Compliance Functions is the first page drawn by Liquid on the server, so
-Design Studio's canvas shows its content. Its custom JavaScript adds the
-behavior on top (search, filters, paging, lenses, "Assigned to", View as,
+Compliance Functions is the first page drawn by Liquid on the server. Its
+custom JavaScript adds the behavior on top (search, filters, paging, lenses, "Assigned to", View as,
 the administrators' buttons).
 
 ### 5a. Browse (`/browse/`)
@@ -538,8 +537,9 @@ anyone who opens `/browse/` to Compliance Functions.
    - the page's `customjs.js`: `pages/functions/custom.js`
    - the page's `customcss.css`: `pages/functions/custom.css`
    Save each file (Ctrl S).
-3. Design Studio > **Sync**, then look at the page in the canvas, then
-   **Preview**.
+3. Open `/browse/functions/` on the preview site in a second window and
+   refresh it. Design Studio's canvas shows only the header and footer for
+   this page; that is expected.
 
 From here on, edit this page only with Edit code. You can change the
 wording in the page copy (title, intro, column headings, rail headings).
@@ -554,19 +554,15 @@ Domain, Function Ownership (with Compliance Directory), Compliance Gap,
 Function Flag and Function Link. The table permissions in step 1 cover
 them; no new permission or site setting is needed.
 
-**How to check pages 2 and 3, in the canvas:**
+**How to check pages 2 and 3, on the preview site**, signed in as an
+administrator:
 
 - The title, intro, search box and lens tabs, the count line with the
   number of functions, the rail with each risk area's count and the four
   ratings' counts, and the first 15 rows of the table, in name order.
 - Each row: name, the red open gaps count, Flagged, risk area / domain,
   statute / citation, the first Compliance Owner with "+n", their unit,
-  initials in a coloured circle, and the rating badge.
-- Not in the canvas (expected): photos, the administrators' buttons,
-  "Assigned to", and anything that needs a click.
-
-**In Preview**, signed in as an administrator:
-
+  their photo or initials in a coloured circle, and the rating badge.
 - `/browse/` lands on `/browse/functions/`.
 - Type in the search box: the rows, the count ("12 of 368 functions"),
   the rail counts and a "Search:" chip follow at once.
@@ -637,10 +633,6 @@ that need sign-off before live are marked.
   shows the first Primary by name, else the first by name, then "+n".
   Live shows whichever the Web API returns first, which has no set order.
   **Needs sign-off before live.**
-- **In the canvas:** the list unfiltered (page 1), initials instead of
-  photos, no administrators' buttons and no "Assigned to", because the
-  canvas renders as a stand-in user. An initial's colour can differ
-  until the script runs for a name that starts with an accented letter.
 - **Lens groups** (Risk Areas, Domains, Statutes) are drawn by the script,
   so an edit to their markup in the page copy has no effect.
 - **A filtered address** (from a Home figure, Back, or a shared link)
@@ -695,31 +687,21 @@ that need sign-off before live are marked.
 
 ## Handoff guide: rules for this site
 
-- Never use Design Studio's **Edit site header** or **Edit site footer** on
-  this site. They rewrite the Header and Footer web templates, which hold
-  the Matrix's header and footer. Edit those templates in Power Pages
-  Management.
-- In a page copy, write each HTML tag as literal markup. Design Studio's
-  canvas reads the page copy as HTML before Liquid runs, and it shows
-  Liquid output as escaped text. The live page is not affected, which is
-  why problems here are easy to miss. Three rules:
-  1. No Liquid inside a tag, such as `data-id="{{ cm_id }}"` or
-     `<div{% if x %} hidden{% endif %}>`. The canvas shows an empty page
-     (header and footer only).
-  2. Liquid never builds a tag: no markup inside a `capture`, and no
-     Liquid that outputs `<`. The canvas prints those tags as text.
-  3. No `<` followed by a letter or `/` anywhere inside Liquid, and no
-     angle bracket in a Liquid string (use a marker such as `[High]`).
-
-  To vary a class or `hidden`, let Liquid choose between complete literal
-  tags: `{% if forloop.index > 15 %}<tr tabindex="0" hidden>{% else %}<tr
-  tabindex="0">{% endif %}`. For a value the script needs (an id, a search
-  string, a URL), write it as text in a hidden child element, such as
-  `<span data-k="id" hidden>{{ cm_id }}</span>`; the page's `custom.js`
-  reads these spans, copies each value to a `data-` attribute on the row
-  or facet, and removes them. Liquid in text between tags is fine. Liquid
-  inside an HTML comment still runs, so keep `{{` and `{%` out of
-  comments. `Check-ManualSetup.ps1` fails on each rule.
+- **How to edit:** open the page's **Edit code** (VS Code for the Web), open
+  the page on the preview site in a second window, save, refresh. The
+  Design Studio canvas shows only the header and footer for Matrix pages;
+  that is expected. Do not use the canvas to edit, and do not use **Edit
+  site header** or **Edit site footer**: they rewrite the Header and Footer
+  web templates, which hold the Matrix's header and footer. Edit those
+  templates in Power Pages Management.
+- **Write page copies to read easily by hand.** Put Liquid where it reads
+  naturally, including inside tags: `data-id="{{ cm_id }}"`,
+  `class="risk {{ cm_risk | escape }}"`, `<tr ...{% if forloop.index > 15 %}
+  hidden{% endif %}>`. Give the script its values in `data-` attributes.
+  Escape names and other text with `| escape`. In a Liquid string used as
+  a marker, use square brackets (`"[High]"`), and use `remove: "|"` rather
+  than `replace: "|", ""` (Power Pages reads `replace` as a pattern). Keep
+  `{{`, `{%` and `}}` out of `custom.js`.
 - Never use the font settings in Design Studio's **Styling** workspace on
   this site. They write `portalbasictheme.css`, whose font rules (for
   example `a, .a { font-family: Arial }`) override the brand fonts.

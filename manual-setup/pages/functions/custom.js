@@ -22,35 +22,6 @@
 
 (async function () {
   "use strict";
-  /* ---- the values Liquid wrote as text, put back as data- attributes ----
-     Design Studio's canvas draws the page copy only if no tag has Liquid
-     inside it, so Liquid writes each value the script reads as the text of
-     a hidden span, <span data-k="name" hidden>value</span>: in each row's
-     span.cm-data (for the row, and data-person for its avatar), and in the
-     rail (data-area-block, data-value). This copies each one onto its row
-     or button as data-name, as the page had them before, and removes the
-     span, so the rest of this script reads the same markup as before. */
-  (function hydrate() {
-    document.querySelectorAll("#cm-fn-rows > tr").forEach(tr => {
-      const box = tr.querySelector(":scope > td > .cm-data");
-      if (!box) return;
-      const v = {};
-      box.querySelectorAll("[data-k]").forEach(x => { v[x.dataset.k] = x.textContent; });
-      box.remove();
-      ["id", "area", "domain", "risk", "gaps", "flagged", "owner", "statute-url", "search"].forEach(k => tr.setAttribute("data-" + k, v[k] || ""));
-      const av = tr.querySelector("[data-cm-av]");
-      if (av) { av.setAttribute("data-person", v.person || ""); av.title = v.owner || "Not assigned"; }
-      const g = Number(v.gaps) || 0, badge = tr.querySelector(".mx-rowmeta .gapbadge");
-      if (badge) badge.title = g + (g === 1 ? " open gap" : " open gaps");
-      const risk = tr.querySelector(".mx-td-risk .risk");
-      if (risk) risk.className = "risk " + (v.risk || "");
-    });
-    document.querySelectorAll("#cm-fn-rail span[data-k][hidden]").forEach(x => {
-      x.parentElement.setAttribute("data-" + x.dataset.k, x.textContent);
-      x.remove();
-    });
-  })();
-
   const { React, html, createPortal, useState, useEffect, useMemo, useRef, useCallback } = await import("/cm-vendor.js");
   const { functionsFor } = await import("/cm-core.js");
   const { Icon, Risk, TaxonomyManager, filterFromUrl, filterQuery, initials, mountLiquidPage, useApp } = await import("/cm-ui.js");
