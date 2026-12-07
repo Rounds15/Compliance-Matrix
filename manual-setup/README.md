@@ -699,15 +699,27 @@ that need sign-off before live are marked.
   this site. They rewrite the Header and Footer web templates, which hold
   the Matrix's header and footer. Edit those templates in Power Pages
   Management.
-- In a page copy, keep Liquid out of HTML tags. Design Studio's canvas
-  reads the page copy as HTML before Liquid runs, and shows an empty page
-  (header and footer only) if any tag has `{{ }}` or `{% %}` inside it,
-  such as `data-id="{{ cm_id }}"` or `<div{% if x %} hidden{% endif %}>`.
-  The live page is not affected, which is why this is easy to miss. A tag
-  that needs Liquid starts with `{{ cm_lt }}` (Liquid that outputs `<`)
-  instead of `<`, and so does its closing tag; the canvas reads it as
-  text and the page gets the same HTML. Liquid in text between tags is
-  fine. `Check-ManualSetup.ps1` fails on Liquid inside a tag.
+- In a page copy, write each HTML tag as literal markup. Design Studio's
+  canvas reads the page copy as HTML before Liquid runs, and it shows
+  Liquid output as escaped text. The live page is not affected, which is
+  why problems here are easy to miss. Three rules:
+  1. No Liquid inside a tag, such as `data-id="{{ cm_id }}"` or
+     `<div{% if x %} hidden{% endif %}>`. The canvas shows an empty page
+     (header and footer only).
+  2. Liquid never builds a tag: no markup inside a `capture`, and no
+     Liquid that outputs `<`. The canvas prints those tags as text.
+  3. No `<` followed by a letter or `/` anywhere inside Liquid, and no
+     angle bracket in a Liquid string (use a marker such as `[High]`).
+
+  To vary a class or `hidden`, let Liquid choose between complete literal
+  tags: `{% if forloop.index > 15 %}<tr tabindex="0" hidden>{% else %}<tr
+  tabindex="0">{% endif %}`. For a value the script needs (an id, a search
+  string, a URL), write it as text in a hidden child element, such as
+  `<span data-k="id" hidden>{{ cm_id }}</span>`; the page's `custom.js`
+  reads these spans, copies each value to a `data-` attribute on the row
+  or facet, and removes them. Liquid in text between tags is fine. Liquid
+  inside an HTML comment still runs, so keep `{{` and `{%` out of
+  comments. `Check-ManualSetup.ps1` fails on each rule.
 - Never use the font settings in Design Studio's **Styling** workspace on
   this site. They write `portalbasictheme.css`, whose font rules (for
   example `a, .a { font-family: Arial }`) override the brand fonts.

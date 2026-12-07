@@ -52,3 +52,16 @@
   #cm-fn-rows .mx-td-owner .nm { font-size: var(--text-sm); font-weight: 400; color: var(--su-black); white-space: normal }
   #cm-fn-rows .mx-td-owner .ti { font-size: var(--text-base); color: var(--su-black); white-space: normal }
 }
+
+/* the avatar colours, as the script picks them: Liquid writes the class
+   (the canvas cannot take a colour in a style attribute from Liquid), and
+   the script then sets the same colour on the avatar itself */
+#cm-fn-rows .av.av-none { background: var(--line-strong) }
+#cm-fn-rows .av.av-h0 { background: var(--su-blue) }
+#cm-fn-rows .av.av-h1 { background: var(--su-blue-medium) }
+#cm-fn-rows .av.av-h2 { background: var(--su-blue-light) }
+#cm-fn-rows .av.av-h3 { background: var(--su-orange-dark) }
+#cm-fn-rows .av.av-h4 { background: var(--su-gray-dark) }
+#cm-fn-rows .av.av-h5 { background: var(--cm-violet-50) }
+#cm-fn-rows .av.av-h6 { background: var(--cm-teal-50) }
+#cm-fn-rows .av.av-h7 { background: var(--cm-rust-50) }
