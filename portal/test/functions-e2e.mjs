@@ -289,6 +289,11 @@ await session("Liquid · the first Compliance Owner: the first Primary by name, 
   const row = name => page.locator(".mx-table tbody tr", { hasText: name }).locator(".nm").innerText();
   await type("Owner order")(page);
   assert.equal(await row("Owner order: Primary listed second"), "Zoe Abernathy +1");
+  /* names and units keep their spaces (Power Pages' replace is a regular expression) */
+  const tr = page.locator(".mx-table tbody tr", { hasText: "Owner order: Primary listed second" });
+  assert.equal(await tr.locator(".ti").innerText(), "Office of Research");
+  assert.match(await tr.getAttribute("data-owner"), /^Zoe Abernathy\b/);
+  assert.equal(await tr.locator(".av").first().innerText(), "ZA");
   assert.equal(await row("Owner order: no Primary"), "Ben Okafor +1");
   assert.equal(await row("Owner order: fixed lookup only"), "Grace Whitfield");
 }, { data: dv => {

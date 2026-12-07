@@ -417,8 +417,9 @@ Edit these two templates only here, in Power Pages Management. Design
 Studio's **Edit site header** and **Edit site footer** rewrite them.
 
 The menu comes from Main navigation. Until pages 2 to 11 exist it shows
-only what is there; on the Matrix home link it reads "Home", as the
-Matrix's menu does today.
+only what is there. Home comes first from the header itself, so it shows
+whether or not Main navigation has a link to `/` (a Home link there is
+skipped, not shown twice).
 
 **How to check step 3:** open the preview site's home page (`/`):
 
@@ -603,6 +604,12 @@ that need sign-off before live are marked.
 - Risk Dashboard, Reporting and Flagged for Review are restricted pages,
   so the menu leaves them out for people who are not administrators.
   **Needs sign-off before live.**
+- **Home in the menu** comes from the header, not from Main navigation,
+  so deleting or hiding the Home page's link there does not remove it.
+- **The navy strip at 1000px and narrower** wraps onto a second line when
+  View as and your name do not fit, and your name's menu opens from the
+  strip's right edge. Live's strip scrolls sideways inside itself at
+  about 820px and narrower instead.
 
 ### Home
 

@@ -81,6 +81,11 @@ const MEMBER_GAP_FIELDS = ["field_13", "field_14", "ClosedById"];
 /* web templates the matrix template includes, by name, as Power Pages finds them */
 const liquid = new Liquid({ templates: { "CM Sign In": readFileSync(join(DIST, "cm-sign-in.webtemplate.liquid"), "utf8") } });
 liquid.registerFilter("url_escape", v => encodeURIComponent(String(v ?? "")));
+/* Power Pages' replace and replace_first read their first argument as a
+   regular expression (replace: "|", " " puts a space between every letter),
+   so the mock does too; remove and remove_first stay plain text. */
+liquid.registerFilter("replace", (v, a, b) => String(v ?? "").replace(new RegExp(String(a ?? ""), "g"), String(b ?? "")));
+liquid.registerFilter("replace_first", (v, a, b) => String(v ?? "").replace(new RegExp(String(a ?? "")), String(b ?? "")));
 /* {% fetchxml name %}...{% endfetchxml %}: the query is rendered and kept,
    and the result is what the page's context offers as __fetchxml, the way
    Power Pages answers within the viewer's table permissions */
@@ -101,7 +106,7 @@ liquid.registerTag("fetchxml", {
   }
 });
 
-export async function startPortal({ backend = "sharepoint", admin = true, user = { email: "cruiz@syr.edu", name: "Camila Ruiz" }, settings: extra = {}, formWithout = null, formDone = null, webApiOff = [], refuse = [], assessments = false, tokenFail = false, webRoleMembers = null, pages = false, governingBody = !pages } = {}) {
+export async function startPortal({ backend = "sharepoint", admin = true, user = { email: "cruiz@syr.edu", name: "Camila Ruiz" }, settings: extra = {}, formWithout = null, formDone = null, webApiOff = [], refuse = [], assessments = false, tokenFail = false, webRoleMembers = null, pages = false, navWithoutHome = false, governingBody = !pages } = {}) {
   /* Webapi/<table>/fields: governingBody false is a site without su_governingbody
      in it (the preview today), so the page has to ask again without it */
   const FIELDS = governingBody ? WEBAPI_FIELDS_WITH_OPTIONAL : WEBAPI_FIELDS;
@@ -518,7 +523,7 @@ export async function startPortal({ backend = "sharepoint", admin = true, user =
     const can = u => admin || !MS_ADMIN_ONLY.includes(u);
     const kids = list => list.filter(([, u]) => can(u)).map(([name, url]) => ({ name, url, weblinks: [] }));
     return { Default: { weblinks: [
-      { name: "Home", url: "/", weblinks: [] },
+      ...(navWithoutHome ? [] : [{ name: "Home", url: "/", weblinks: [] }]),
       { name: "Browse", url: "/browse/", weblinks: kids([["Compliance Functions", "/browse/functions/"], ["Deadlines", "/browse/deadlines/"], ["Directory", "/browse/directory/"]]) },
       { name: "Risk and Reporting", url: "/risk/", weblinks: kids([["Gap Tracker", "/risk/gaps/"], ["Risk Dashboard", "/risk/dashboard/"], ["Reporting", "/risk/reporting/"], ["Flagged Items", "/risk/flags/"]]) },
       { name: "Executive Team", url: "/executive-team/", weblinks: [] }] } };

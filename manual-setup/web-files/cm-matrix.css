@@ -1374,6 +1374,22 @@ a.di { color: var(--navy) }
 .cmh-who { display: block; padding: var(--s-3); border-bottom: 1px solid var(--line); font-size: var(--text-xs); color: var(--muted); text-transform: none; letter-spacing: 0; font-weight: 400 }
 .cmh-who b { display: block; color: var(--navy); font-size: var(--text-sm) }
 
+/* 1000px and narrower: the strip wraps onto a second line when the View as
+   select and your name do not fit, so the page does not scroll sideways and
+   the Profile menu is not cut off (the app layer scrolls the strip itself
+   from 820px, which clipped the menu, and overflowed the page from 821 to
+   about 970px). From 700px the phone rules take over. Your name can land at
+   the start of the second line, so its menu opens from the strip's right
+   edge, inside the window, wherever the name is. */
+@media (min-width: 701px) and (max-width: 1000px) {
+  .util-in { flex-wrap: wrap; height: auto; min-height: 34px; padding-top: var(--s-1); padding-bottom: var(--s-1); row-gap: var(--s-1); overflow: visible }
+}
+@media (max-width: 1000px) {
+  .util-in { position: relative }
+  .util .cmh-user { position: static }
+  .util .cmh-user-menu { top: 100%; right: var(--s-3) }
+}
+
 /* skip link: hidden until it has focus */
 .cmh-skip { position: absolute; left: -9999px; top: 0; z-index: 1001; background: var(--navy); color: var(--su-white); padding: var(--s-2) var(--s-3); font-weight: 700 }
 .cmh-skip:focus { left: var(--s-2); top: calc(var(--cm-banner-h, 0px) + var(--s-2)) }

@@ -220,6 +220,39 @@ await session("Footer · the live Matrix's columns, Home at /", { admin: true },
   assert.equal(await page.locator(".hdr .lockup").getAttribute("href"), "/");
 });
 
+/* the preview's Main navigation had no Home link after its test pages were
+   deleted: the header draws Home itself, first, once */
+await session("Header · Home is first in both menus when Main navigation has no Home link", { admin: true, navWithoutHome: true }, async (page, portal) => {
+  await page.goto(portal.base + "/browse/functions/");
+  await page.waitForSelector(".hdr");
+  const tops = await page.locator(".cm-nav > a.navbtn, .cm-nav > .cmh-dd > button.navbtn").allInnerTexts();
+  assert.deepEqual(tops.map(t => t.trim()), ["Home", "Browse", "Risk and Reporting", "Executive Team"]);
+  assert.equal(await page.locator('.cm-nav > a.navbtn[href="/"]').count(), 1);
+  assert.equal((await page.locator(".cm-nav .navbtn.on").innerText()).trim(), "Browse");
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.locator("#cmh-hamb").click();
+  const order = await page.locator("#cmh-drawer > .di, #cmh-drawer > .dgrp").evaluateAll(es => es.map(e => e.textContent.trim().replace(/\s+/g, " ")));
+  assert.equal(order[0], "Home");
+  assert.equal(order.filter(x => x === "Home").length, 1);
+});
+
+/* the utility strip (View as and your name) wraps instead of pushing the
+   page wider, and the Profile menu opens inside the window */
+await session("Header · no sideways scroll from 1000px down to a phone, with View as", { admin: true }, async (page, portal) => {
+  for (const width of [1000, 960, 900, 850, 820, 800, 730, 701, 700, 600, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(portal.base + "/browse/functions/");
+    await page.waitForSelector("#cm-viewas select, #cm-viewas .util-role", { timeout: 15000 });
+    const m = await page.evaluate(() => ({ doc: document.documentElement.scrollWidth, util: document.querySelector(".util-in").scrollWidth, cut: document.querySelector(".util-in").clientWidth }));
+    assert.ok(m.doc <= width, width + "px: page is " + m.doc + "px wide");
+    assert.ok(m.util <= m.cut, width + "px: the strip scrolls (" + m.util + " in " + m.cut + ")");
+    await page.locator(".cmh-me").click();
+    const box = await page.locator("#cmh-user-menu").boundingBox();
+    assert.ok(box && box.x >= 0 && box.x + box.width <= width + 1, width + "px: the Profile menu is outside the window " + JSON.stringify(box));
+    await page.keyboard.press("Escape");
+  }
+});
+
 await session("Header · Home is highlighted only on /", { admin: true }, async (page, portal) => {
   await page.goto(portal.base + "/profile");
   await page.waitForSelector(".hdr");
