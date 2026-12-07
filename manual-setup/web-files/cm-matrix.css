@@ -389,7 +389,7 @@ table.table-simple tbody tr:hover td,table.table-striped tbody tr:hover td{backg
 .fname{font-weight:700;color:var(--navy);font-size:16px}
 .sub{font-size:14px;color:var(--muted)}
 .mobcards{display:none}
-@media(max-width:900px){.tblwrap{display:none}.mobcards{display:grid;gap:var(--sp-3)}}
+@media(max-width:900px){.mobcards{display:grid;gap:var(--sp-3)}}
 .dl-row.late td{background:var(--cm-neutral-60)}
 
 /* ---------- overlay ---------- */

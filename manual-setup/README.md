@@ -649,10 +649,22 @@ that need sign-off before live are marked.
     up to 4px more.
   - On a phone narrower than about 392px, live's cards (360px at least)
     run past the screen's edge; these stay inside it.
-- **Same as live, on purpose:** between 701px and 900px wide the list
-  shows no rows on either site (cm-matrix.css hides the table up to 900px,
-  and the cards start at 700px). This looks like a live bug; fixing it
-  would mean changing live's stylesheet, so it is left for a decision.
+- **701px to 900px wide: fixed on preview, needs fixing on live.** Live's
+  Compliance Functions shows no rows at these widths: cm-matrix.css hides
+  the table up to 900px, but the cards only start at 700px. The same rule
+  hides live's Reporting table at 900px and narrower. The preview's
+  cm-matrix.css drops the hiding, so the rows show (as the design system's
+  stacked table rows below about 760px, and on tablets). The change for
+  live's stylesheet (`portal/src/styles/app.css`, then rebuild):
+
+  ```
+  @media(max-width:900px){.mobcards{display:grid;gap:var(--sp-3)}}
+  ```
+
+  in place of
+  `@media(max-width:900px){.tblwrap{display:none}.mobcards{display:grid;gap:var(--sp-3)}}`.
+  Deadlines is not affected: it draws either its table or its cards
+  itself. **Needs fixing on live.**
 
 ---
 

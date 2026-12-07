@@ -191,11 +191,22 @@ await session("Parity · narrow screen: the rail behind its toggle", { admin: tr
   await both(pages, p => p.locator(".mx-railtog").click(), "closing the rail");
 }, { width: 960 });
 
-await session("Parity · 701 to 900px: the list is hidden on live too (cm-matrix.css hides .tblwrap up to 900px)", { admin: true }, async ({ portal, open }) => {
-  const pages = [await openLiquid(open, portal), await openReact(open, portal)];
-  const a = await both(pages, async () => {}, "loading at 800px");
-  assert.equal(a.rows.length, 0, "no rows showing at 800px, as on live");
-}, { width: 800 });
+/* live's cm-matrix.css hid every .tblwrap up to 900px, and its cards start
+   at 700px, so live shows no rows between the two. Fixed on the preview's
+   stylesheet; the React screen here uses live's stylesheet, so it still
+   shows the bug until live gets the same one-line change. */
+for (const width of [730, 800, 900]) await session("701 to 900px (" + width + "px) · the preview shows the rows; live's stylesheet still hides them", { admin: true }, async ({ portal, open }) => {
+  const [liquid, react] = [await openLiquid(open, portal), await openReact(open, portal)];
+  const [a, b] = [await seen(liquid), await seen(react)];
+  assert.equal(a.rows.length, 15, "preview: page 1 showing");
+  assert.equal(b.rows.length, 0, "live's stylesheet: no rows (the bug, still on live)");
+  const { rows: ra, ...restA } = a, { rows: rb, ...restB } = b;
+  assert.deepEqual(restA, restB, "the rest of the screen is the same");
+  void ra; void rb;
+  /* the fix as given for live: the same rows once .tblwrap is no longer hidden */
+  await react.addStyleTag({ content: "@media(max-width:900px){.tblwrap{display:block}}" });
+  assert.deepEqual((await seen(react)).rows, a.rows, "with the fix, live shows the same rows");
+}, { width });
 
 /* a phone: the same rows as cards. Each card's parts, read the way each page draws them */
 const cards = page => page.evaluate(() => {

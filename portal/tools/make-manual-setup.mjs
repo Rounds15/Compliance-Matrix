@@ -389,7 +389,11 @@ async function vendor() {
 const CSS_PATCH = [
   [".util{background:var(--navy)}", ".util{background:var(--navy);font-family:var(--sans)}"],
   [".util a{color:var(--cm-blue-30);white-space:nowrap;font-size:12px;", ".util a{color:var(--cm-blue-30);white-space:nowrap;font-size:var(--text-xs);"],
-  [".lockup .unit{display:block;white-space:nowrap;font-size:11px;letter-spacing:.12em;", ".lockup .unit{display:block;white-space:nowrap;font-family:var(--sans);font-size:11px;letter-spacing:.02em;"]
+  [".lockup .unit{display:block;white-space:nowrap;font-size:11px;letter-spacing:.12em;", ".lockup .unit{display:block;white-space:nowrap;font-family:var(--sans);font-size:11px;letter-spacing:.02em;"],
+  /* the 701 to 900px bug: this rule hid every .tblwrap up to 900px, so the
+     Compliance Functions list (cards only from 700px) and the Reporting
+     table showed nothing there. Deadlines draws one or the other itself. */
+  ["@media(max-width:900px){.tblwrap{display:none}.mobcards{display:grid;gap:var(--sp-3)}}", "@media(max-width:900px){.mobcards{display:grid;gap:var(--sp-3)}}"]
 ];
 const patchCss = text => CSS_PATCH.reduce((t, [a, b]) => {
   if (t.split(a).length !== 2) throw new Error("CSS patch does not match once: " + a);
