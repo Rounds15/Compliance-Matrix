@@ -1,0 +1,59 @@
+<!-- Liquid test 2 (step 0): answers the questions the first test left, and
+     whether the computed function columns have data. No JavaScript.
+     Paste into a NEW page (Other pages, partial URL liquid-test-2,
+     Authenticated Users) via Edit code > page copy. Open it in the canvas
+     and on the live page (add ?p=hello to the address). Delete it after.
+     Each check runs its own query: a column that does not exist breaks
+     only its own row (Power Pages shows "Liquid error" there). -->
+<h1>Liquid test 2</h1>
+
+<h2>A. The risk columns</h2>
+{% fetchxml t_risk %}<fetch mapping="logical" returntotalrecordcount="true" count="1" page="1"><entity name="su_compliancefunction"><attribute name="su_compliancefunctionid" /><filter><condition attribute="su_risk" operator="not-null" /></filter></entity></fetch>{% endfetchxml %}
+<p>A1. Functions with su_risk set: {{ t_risk.results.total_record_count }}</p>
+{% fetchxml t_arisk %}<fetch mapping="logical" returntotalrecordcount="true" count="1" page="1"><entity name="su_compliancefunction"><attribute name="su_compliancefunctionid" /><filter><condition attribute="su_assessedrisk" operator="not-null" /></filter></entity></fetch>{% endfetchxml %}
+<p>A2. Functions with su_assessedrisk set: {{ t_arisk.results.total_record_count }}</p>
+{% fetchxml t_rows %}<fetch mapping="logical" count="5" page="1"><entity name="su_compliancefunction"><attribute name="su_name" /><attribute name="su_risk" /><attribute name="su_assessedrisk" /><filter><condition attribute="su_risk" operator="not-null" /></filter><order attribute="su_name" /></entity></fetch>{% endfetchxml %}
+<p>A3. Five functions that have su_risk, read three ways:</p>
+<table><thead><tr><th>Name</th><th>su_risk</th><th>.label</th><th>.value</th><th>su_assessedrisk .label</th><th>.value</th></tr></thead><tbody>
+{% for fn in t_rows.results.entities %}<tr><td>{{ fn.su_name | escape }}</td><td>{{ fn.su_risk | escape }}</td><td>{{ fn.su_risk.label | escape }}</td><td>{{ fn.su_risk.value }}</td><td>{{ fn.su_assessedrisk.label | escape }}</td><td>{{ fn.su_assessedrisk.value }}</td></tr>
+{% endfor %}</tbody></table>
+
+<h2>B. count and page in place of top</h2>
+{% fetchxml t_count %}<fetch mapping="logical" count="10" page="1"><entity name="su_compliancefunction"><attribute name="su_name" /><order attribute="su_name" /></entity></fetch>{% endfetchxml %}
+<p>B1. Rows returned with count="10": {{ t_count.results.entities.size }} (expect 10). More records: {{ t_count.results.more_records }}.</p>
+
+<h2>C. Website</h2>
+<p>C1. website.name: [{{ website.name | escape }}] website.adx_name: [{{ website.adx_name | escape }}] website.id: [{{ website.id }}]</p>
+
+<h2>D. You and your web roles</h2>
+<p>D1. user set: {% if user %}yes{% else %}no{% endif %}. Name: {{ user.fullname | escape }}. Email: {{ user.emailaddress1 | escape }}. Contact ID: {{ user.id }}</p>
+<p>D2. Web roles: {{ user.roles | join: ', ' | escape }}</p>
+<p>D3. Administrators: {% if user.roles contains 'Administrators' %}yes{% else %}no{% endif %}</p>
+{% fetchxml t_me %}<fetch mapping="logical" count="1" page="1"><entity name="su_compliancedirectory"><attribute name="su_name" /><attribute name="su_compliancedirectoryid" /><filter><condition attribute="su_contact" operator="eq" value="{{ user.id }}" /></filter></entity></fetch>{% endfetchxml %}
+<p>D4. Your directory entry, by its link to your contact: {% if t_me.results.entities.size > 0 %}{{ t_me.results.entities[0].su_name | escape }}{% else %}none found{% endif %}</p>
+
+<h2>E. The computed function columns</h2>
+{% fetchxml t_nd %}<fetch mapping="logical" returntotalrecordcount="true" count="1" page="1"><entity name="su_compliancefunction"><attribute name="su_compliancefunctionid" /><filter><condition attribute="su_nextduedate" operator="not-null" /></filter></entity></fetch>{% endfetchxml %}
+<p>E1. Functions with su_nextduedate set: {{ t_nd.results.total_record_count }}</p>
+{% fetchxml t_og %}<fetch mapping="logical" returntotalrecordcount="true" count="1" page="1"><entity name="su_compliancefunction"><attribute name="su_compliancefunctionid" /><filter><condition attribute="su_opengapcount" operator="gt" value="0" /></filter></entity></fetch>{% endfetchxml %}
+<p>E2. Functions with su_opengapcount above 0: {{ t_og.results.total_record_count }}</p>
+{% fetchxml t_gaps %}<fetch mapping="logical" returntotalrecordcount="true" count="1" page="1"><entity name="su_compliancegap"><attribute name="su_compliancegapid" /><filter><condition attribute="su_status" operator="ne" value="100000021" /><condition attribute="su_function" operator="not-null" /></filter></entity></fetch>{% endfetchxml %}
+<p>E3. For comparison, open gaps on a function in the gap table itself: {{ t_gaps.results.total_record_count }}</p>
+{% fetchxml t_fl %}<fetch mapping="logical" returntotalrecordcount="true" count="1" page="1"><entity name="su_compliancefunction"><attribute name="su_compliancefunctionid" /><filter><condition attribute="su_isflagged" operator="eq" value="1" /></filter></entity></fetch>{% endfetchxml %}
+<p>E4. Functions with su_isflagged = Yes: {{ t_fl.results.total_record_count }}</p>
+{% fetchxml t_flags %}<fetch mapping="logical" returntotalrecordcount="true" count="1" page="1"><entity name="su_functionflag"><attribute name="su_functionflagid" /><filter><condition attribute="su_status" operator="ne" value="100000051" /></filter></entity></fetch>{% endfetchxml %}
+<p>E5. For comparison, open flags in the flag table itself: {{ t_flags.results.total_record_count }}</p>
+{% fetchxml t_cmp %}<fetch mapping="logical" count="5" page="1"><entity name="su_compliancefunction"><attribute name="su_name" /><attribute name="su_nextduedate" /><attribute name="su_opengapcount" /><attribute name="su_isflagged" /><filter><condition attribute="su_opengapcount" operator="gt" value="0" /></filter><order attribute="su_name" /></entity></fetch>{% endfetchxml %}
+<p>E6. Five functions with open gaps, as the columns hold them:</p>
+<table><thead><tr><th>Name</th><th>su_nextduedate</th><th>su_opengapcount</th><th>su_isflagged</th></tr></thead><tbody>
+{% for fn in t_cmp.results.entities %}<tr><td>{{ fn.su_name | escape }}</td><td>{{ fn.su_nextduedate | date: 'yyyy-MM-dd' }}</td><td>{{ fn.su_opengapcount }}</td><td>{{ fn.su_isflagged }}</td></tr>
+{% endfor %}</tbody></table>
+
+<h2>F. What step 1 relies on</h2>
+<p>F1. now: {{ now }} / formatted: {{ now | date: 'yyyy-MM-dd HH:mm' }} (is it UTC?)</p>
+<p>F2. request.params p: [{{ request.params['p'] | escape }}] (add ?p=hello to the address)</p>
+{% fetchxml t_join %}<fetch mapping="logical" count="5" page="1"><entity name="su_functionownership"><attribute name="su_role" /><link-entity name="su_compliancefunction" from="su_compliancefunctionid" to="su_function" alias="fn"><attribute name="su_name" /></link-entity><link-entity name="su_compliancedirectory" from="su_compliancedirectoryid" to="su_person" alias="p"><attribute name="su_name" /></link-entity></entity></fetch>{% endfetchxml %}
+<p>F3. A join (ownership rows with their function and person):</p>
+<ul>{% for r in t_join.results.entities %}<li>[{{ r['fn.su_name'] | escape }}] [{{ r['p.su_name'] | escape }}] [{{ r.su_role.label | escape }}]</li>{% endfor %}</ul>
+<p>F4. order_by on results, descending:
+{% assign t_sorted = t_count.results.entities | order_by: 'su_name', 'desc' %}{% for fn in t_sorted limit: 3 %}[{{ fn.su_name | escape }}] {% endfor %}</p>
