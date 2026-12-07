@@ -244,6 +244,25 @@ test("governing body: the README gives the column's spec and the fields value to
   assert.match(sec, /`su_GoverningBody` \(logical name `su_governingbody`\)/);
 });
 
+/* Design Studio's canvas reads a page copy as HTML before Liquid runs and
+   shows an empty page if a tag has Liquid inside it (found on Compliance
+   Functions: the queries and row logic alone rendered, any {{ }} or {% %}
+   inside a start tag emptied the canvas). A tag that needs Liquid starts
+   with {{ cm_lt }} instead of "<", so the canvas reads it as text. */
+const LIQUID_IN_TAG = /<\/?[a-zA-Z][^>]*?(?:\{\{|\{%)/g;
+const stripComments = t => t.replace(/<!--[\s\S]*?-->/g, "").replace(/\{%-?\s*comment\s*-?%\}[\s\S]*?\{%-?\s*endcomment\s*-?%\}/g, "");
+test("page copy: no Liquid inside a tag, so Design Studio's canvas can show the page", () => {
+  for (const f of walk(join(MS, "pages")).filter(f => /page-copy\.html$/.test(f)))
+    assert.deepEqual([...stripComments(read(f)).matchAll(LIQUID_IN_TAG)].map(m => m[0].slice(0, 80)), [], f);
+});
+test("page copy check: catches Liquid in an attribute and in a start tag", () => {
+  const hits = t => [...stripComments(t).matchAll(LIQUID_IN_TAG)].length;
+  assert.equal(hits('<tr data-id="{{ cm_id }}">'), 1);
+  assert.equal(hits('<div class="x"{% if a > b %} hidden{% endif %}>'), 1);
+  assert.equal(hits('{{ cm_lt }}tr data-id="{{ cm_id }}">{% assign cm_lt = "<" %}<p>{{ x }}</p>'), 0);
+  assert.equal(hits('<!-- <a href="{{ x }}"> -->'), 0);
+});
+
 test("page scripts carry no Liquid markers, so Power Pages cannot swallow part of them", () => {
   for (const d of readdirSync(join(MS, "pages"))) {
     const js = read(join(MS, "pages", d, "custom.js"));

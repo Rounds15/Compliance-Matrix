@@ -699,6 +699,15 @@ that need sign-off before live are marked.
   this site. They rewrite the Header and Footer web templates, which hold
   the Matrix's header and footer. Edit those templates in Power Pages
   Management.
+- In a page copy, keep Liquid out of HTML tags. Design Studio's canvas
+  reads the page copy as HTML before Liquid runs, and shows an empty page
+  (header and footer only) if any tag has `{{ }}` or `{% %}` inside it,
+  such as `data-id="{{ cm_id }}"` or `<div{% if x %} hidden{% endif %}>`.
+  The live page is not affected, which is why this is easy to miss. A tag
+  that needs Liquid starts with `{{ cm_lt }}` (Liquid that outputs `<`)
+  instead of `<`, and so does its closing tag; the canvas reads it as
+  text and the page gets the same HTML. Liquid in text between tags is
+  fine. `Check-ManualSetup.ps1` fails on Liquid inside a tag.
 - Never use the font settings in Design Studio's **Styling** workspace on
   this site. They write `portalbasictheme.css`, whose font rules (for
   example `a, .a { font-family: Arial }`) override the brand fonts.

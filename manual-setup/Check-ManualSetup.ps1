@@ -174,9 +174,22 @@ foreach ($p in $pageCss) {
   }
 }
 
+# page copy: no Liquid inside a tag. Design Studio's canvas reads a page copy
+# as HTML before Liquid runs and shows an empty page if a tag has Liquid in
+# it; a tag that needs Liquid starts with {{ cm_lt }} instead of "<"
+foreach ($f in Get-ChildItem -Path (Join-Path $Path "pages") -Recurse -Filter page-copy.html -File) {
+  $text = [System.IO.File]::ReadAllText($f.FullName)
+  $text = [regex]::Replace($text, '<!--[\s\S]*?-->', '')
+  $text = [regex]::Replace($text, '\{%-?\s*comment\s*-?%\}[\s\S]*?\{%-?\s*endcomment\s*-?%\}', '')
+  foreach ($m in [regex]::Matches($text, '</?[a-zA-Z][^>]*?(?:\{\{|\{%)')) {
+    $snip = $m.Value; if ($snip.Length -gt 80) { $snip = $snip.Substring(0, 80) }
+    $problems.Add("$($f.FullName): Liquid inside a tag ($snip); start the tag with {{ cm_lt }} so Design Studio's canvas can show the page")
+  }
+}
+
 if ($problems.Count) {
   Write-Host "FAILED: $($problems.Count) problem(s)" -ForegroundColor Red
   $problems | ForEach-Object { Write-Host "  $_" }
   exit 1
 }
-Write-Host "OK: $($js.Count) script files, no <script text, no em dashes, imports and file references resolve, preview settings Read only with no flows, colors, fonts, font sizes and spacing from the DDS tokens." -ForegroundColor Green
+Write-Host "OK: $($js.Count) script files, no <script text, no em dashes, imports and file references resolve, preview settings Read only with no flows, colors, fonts, font sizes and spacing from the DDS tokens, no Liquid inside a tag in the page copy." -ForegroundColor Green
