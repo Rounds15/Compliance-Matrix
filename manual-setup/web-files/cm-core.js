@@ -2668,7 +2668,12 @@ function useStore(cfg) {
       if (okMsg) flash(typeof okMsg === "function" ? okMsg(r) : okMsg, r && r.warning ? "error" : "ok");
       return r;
     } catch (e) {
-      flash(e.message || String(e), "error");
+      /* on the preview site the read-only table permissions refuse each
+         change, and its flow settings are empty: say so plainly */
+      const previewSite = typeof document !== "undefined" && !!document.querySelector(".cm-preview-banner");
+      const refused = !!e && (e.status === 401 || e.status === 403 ||
+        /You do not have permission to do that\.|ComplianceMatrix\/Flow\/\w+ is empty/.test(e.message || ""));
+      flash(previewSite && refused ? "This is the preview site, so this change was not saved." : (e.message || String(e)), "error");
       throw e;
     } finally {
       setBusy(null);

@@ -106,7 +106,7 @@ liquid.registerTag("fetchxml", {
   }
 });
 
-export async function startPortal({ backend = "sharepoint", admin = true, user = { email: "cruiz@syr.edu", name: "Camila Ruiz" }, settings: extra = {}, formWithout = null, formDone = null, webApiOff = [], refuse = [], assessments = false, tokenFail = false, webRoleMembers = null, pages = false, navWithoutHome = false, governingBody = !pages } = {}) {
+export async function startPortal({ backend = "sharepoint", admin = true, user = { email: "cruiz@syr.edu", name: "Camila Ruiz" }, settings: extra = {}, formWithout = null, formDone = null, webApiOff = [], refuse = [], readOnly = false, assessments = false, tokenFail = false, webRoleMembers = null, pages = false, navWithoutHome = false, governingBody = !pages } = {}) {
   /* Webapi/<table>/fields: governingBody false is a site without su_governingbody
      in it (the preview today), so the page has to ask again without it */
   const FIELDS = governingBody ? WEBAPI_FIELDS_WITH_OPTIONAL : WEBAPI_FIELDS;
@@ -395,6 +395,8 @@ export async function startPortal({ backend = "sharepoint", admin = true, user =
        does). Portal actions are created by the basic form only: the Web API
        is not enabled for su_portalaction. */
     if (set === "su_archives") return fail(res, 403, "No table permission for this operation.");
+    /* readOnly: the preview site, whose table permissions allow reading only */
+    if (readOnly) return fail(res, 403, "No table permission for this operation.");
     const ownerMay = req.method === "POST" && set === "su_compliancegaps";
     if (!admin && !ownerMay) return fail(res, 403, "No table permission for this operation.");
     if (req.method === "DELETE" && nav) {

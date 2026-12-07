@@ -1,0 +1,14 @@
+/* Function Detail: the page's own styles. The record's layout (fd-*, rail-*,
+   operson, tiers) comes from cm-matrix.css. */
+
+/* the avatar colours, as the script picks them: Liquid writes the class from
+   the person's name, and the script then sets the same colour on the avatar
+   itself (or their photo) */
+.fd .av.av-h0 { background: var(--su-blue) }
+.fd .av.av-h1 { background: var(--su-blue-medium) }
+.fd .av.av-h2 { background: var(--su-blue-light) }
+.fd .av.av-h3 { background: var(--su-orange-dark) }
+.fd .av.av-h4 { background: var(--su-gray-dark) }
+.fd .av.av-h5 { background: var(--cm-violet-50) }
+.fd .av.av-h6 { background: var(--cm-teal-50) }
+.fd .av.av-h7 { background: var(--cm-rust-50) }

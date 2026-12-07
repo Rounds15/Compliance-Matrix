@@ -40,7 +40,7 @@ manual-setup/
 | 9 | Reporting | `/risk/reporting/` (`reporting`) | Main navigation, under Risk and Reporting | Risk and Reporting | Administrators | to come |
 | 10 | Flagged for Review | `/risk/flags/` (`flags`) | Main navigation, under Risk and Reporting | Risk and Reporting | Administrators | to come |
 | 11 | Executive Team | `/executive-team/` (`executive-team`) | Main navigation | Home | Authenticated Users, Administrators | to come |
-| 12 | Function Detail | `/function/?id=<function ID>` (`function`) | Other pages | Home | Authenticated Users, Administrators | to come |
+| 12 | Function Detail | `/function/?id=<function ID>` (`function`), `?new=1` for New function | Other pages | Home | Authenticated Users, Administrators | **ready** (Liquid) |
 | 13 | Definitions | `/definitions/` (`definitions`) | Other pages | Home | Authenticated Users, Administrators | to come |
 | 14 | No Access | `/no-access/` (`no-access`) | Other pages | Home | Authenticated Users | to come |
 
@@ -573,7 +573,7 @@ administrator:
 - Next and Previous page 15 at a time.
 - Risk Areas, Domains, Statutes: grouped lists with counts and the rating
   mix; Expand all and Collapse all.
-- A row opens `/function/?id=...` (that page comes later).
+- A row opens `/function/?id=...` (Function Detail, step 6).
 - "Risk areas and domains", "Add new function" and the rail's + button are
   there. Viewing as a person who is not an administrator: they go.
 - Home's first figure opens `/browse/functions/?mine=1` with an
@@ -584,6 +584,69 @@ administrator:
 - F12 > Console: no red errors.
 - Signed in as someone who is not an administrator: no administrators'
   buttons; the rest works the same.
+
+## Step 6. Page 12: Function Detail (`/function/?id=<function ID>`)
+
+1. **Replace one web file first.** `cm-core.js` changed: on the preview
+   site, a change the read-only permissions refuse now says "This is the
+   preview site, so this change was not saved." Power Pages Management >
+   Web Files > `cm-core.js` > replace File Content with
+   `web-files/cm-core.js` > Save. Then raise
+   `ComplianceMatrix/AssetVersion` by one and clear the cache
+   (`/_services/about` > Clear cache).
+2. Design Studio > Pages > + Page: name **Function Detail**, partial URL
+   `function`, parent **Home**, under **Other pages** (not in the menu).
+   Page settings > Permissions: **Restrict** to Authenticated Users and
+   Administrators, as Browse.
+3. Function Detail > **Edit code**. Replace each file's content:
+   - the page's `.webpage.copy.html`: `pages/function-detail/page-copy.html`
+   - the page's `customjs.js`: `pages/function-detail/custom.js`
+   - the page's `customcss.css`: `pages/function-detail/custom.css`
+   Save each file (Ctrl S).
+4. Open a row of Compliance Functions in a second window and refresh it.
+
+From here on, edit this page only with Edit code. You can change the
+wording in the page copy (section headings, the "not recorded" lines, the
+rail's labels). Keep the ids, class names and `data-` attributes: the
+script reads them.
+
+Liquid draws the record: the breadcrumb, the navy header, the governing
+statute and links, the obligation, the reporting requirement, the
+deadline narrative, the accountability structure, the gap history, the
+university resource, and the rail's record status, General Counsel,
+Support and related functions. The script adds what depends on the
+viewer or on dates, and what you click: the rating, the deadlines and
+Next deadline, the dates on the flag, the gaps and Last reviewed, Take
+action, Complete? and Reverse, Previous and Next record, the
+administrators' controls, Edit, and New function (`?new=1`).
+
+The page reads seven tables with fetchxml: Compliance Function, Compliance
+Directory, Function Ownership, Counsel Assignment, Compliance Gap,
+Function Flag and Function Link. The table permissions in step 1 cover
+them; **no new permission or site setting is needed.**
+
+**How to check page 12, on the preview site**, signed in as an
+administrator:
+
+- Click a row of Compliance Functions: `/function/?id=...` opens with the
+  breadcrumb (All functions / risk area / name), Previous and Next
+  record, the navy header with the rating, statute and open gaps, and the
+  record below. The rail shows Record status, Take action, Legal
+  questions, Support (when it has people) and Related functions.
+- Previous and Next step through the functions by name, as live.
+- The rating shows in Admin view. Set Viewing as to someone: it shows only
+  on functions they are an owner of, and Edit, Delete, Manage people and
+  Add deadline go.
+- Edit this record: the title reads "Editing - <name>", the form opens.
+  Cancel puts the record back.
+- Flag for review, Log a gap, Clear flag, Save changes, Delete, Complete?:
+  each shows "This is the preview site, so this change was not saved."
+  and the page stays as it was.
+- `/function/?new=1`: the New function form. Signed in as someone who is
+  not an administrator: "Administrator access required".
+- `/function/?id=nonsense` and `/function/`: "That function is not in
+  the matrix" with Browse functions.
+- F12 > Console: no red errors.
 
 ---
 
@@ -682,6 +745,35 @@ that need sign-off before live are marked.
   `@media(max-width:900px){.tblwrap{display:none}.mobcards{display:grid;gap:var(--sp-3)}}`.
   Deadlines is not affected: it draws either its table or its cards
   itself. **Needs fixing on live.**
+
+### Function Detail
+
+- **Previous and Next record** step through the functions in name order, as
+  live does (live sorts all functions by name; the canvas app has only
+  Back). They do not follow the filtered list on Compliance Functions.
+- **The rating is in the page source** for anyone who can read the
+  function, and only hidden on screen (shown in Admin view and to the
+  function's own people). Live works the same way: its data includes each
+  function's rating for everyone who can read it.
+- **After a change is saved** (Save changes, Create function, Flag for
+  review, Log a gap, Clear flag), the page loads again so Liquid draws the
+  record as saved, and the message stays on screen. Live redraws in
+  place. Complete?, Reverse, the deadline editor, Manage people, General
+  Counsel and Support still update in place.
+- **Dates come from the script.** Liquid writes no dates (Power Pages
+  prints them in its own format), so the deadlines, Next deadline and the
+  dates on the flag, the gaps and Last reviewed appear when the script
+  runs.
+- **On the preview, a refused change** says "This is the preview site, so
+  this change was not saved." Live shows the error it gets. This needs
+  the preview banner on (`ComplianceMatrix/PreviewBanner`); with it off,
+  the error itself shows.
+- **Spacing** in the page copy uses tokens; where live's value falls
+  between two, it is a `calc()` of a token (for example 6px is
+  `calc(var(--s-1) * 1.5)`), so it matches. The General Counsel card's gap
+  between photo and name is 8px (live 10px), the nearest token.
+- **Type on the DDS scale** (see Site-wide): an owner's "Role · Primary"
+  line can wrap onto two lines in a narrow card where live's fits on one.
 
 ---
 
