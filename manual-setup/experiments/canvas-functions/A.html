@@ -1,0 +1,125 @@
+<!-- Canvas test A for the Compliance Functions page (preview site only).
+     The seven fetchxml queries only, and how many rows each returns.
+     Paste over the whole page copy of Compliance Functions, Sync, and look in
+     Design Studio's canvas: the red heading, then seven counts.
+     Then open /browse/functions/ on the preview site and note the Mark times.
+     Put the real page copy back when the tests are done. -->
+<h1 style="color:var(--high)">Canvas test A</h1>
+<p>{% if user %}Signed in: {{ user.fullname | escape }}{% else %}No user{% endif %}</p>
+<p>Mark 1: {{ now | date: 'HH:mm:ss.fff' }}</p>
+{% comment %} ---- the rows behind the page. Table permissions apply to each query, as they do to the Web API. ---- {% endcomment %}
+{% fetchxml cm_fns %}
+<fetch>
+  <entity name="su_compliancefunction">
+    <attribute name="su_compliancefunctionid" />
+    <attribute name="su_name" />
+    <attribute name="su_functioncode" />
+    <attribute name="su_riskarea" />
+    <attribute name="su_domain" />
+    <attribute name="su_statute" />
+    <attribute name="su_citation" />
+    <attribute name="su_statuteurl" />
+    <attribute name="su_risk" />
+    <attribute name="su_assessedrisk" />
+    <attribute name="su_complianceowner" />
+    <order attribute="su_name" />
+    <link-entity name="su_compliancedirectory" from="su_compliancedirectoryid" to="su_complianceowner" alias="co" link-type="outer">
+      <attribute name="su_name" />
+      <attribute name="su_unit" />
+      <attribute name="su_active" />
+    </link-entity>
+  </entity>
+</fetch>
+{% endfetchxml %}
+{% fetchxml cm_areas %}
+<fetch>
+  <entity name="su_riskarea">
+    <attribute name="su_riskareaid" />
+    <attribute name="su_name" />
+    <order attribute="su_name" />
+  </entity>
+</fetch>
+{% endfetchxml %}
+{% fetchxml cm_domains %}
+<fetch>
+  <entity name="su_domain">
+    <attribute name="su_domainid" />
+    <attribute name="su_name" />
+    <attribute name="su_riskarea" />
+    <order attribute="su_name" />
+  </entity>
+</fetch>
+{% endfetchxml %}
+{% comment %} Compliance Owner rows (su_role 100000032) of people still in the directory, by name {% endcomment %}
+{% fetchxml cm_owners %}
+<fetch>
+  <entity name="su_functionownership">
+    <attribute name="su_function" />
+    <attribute name="su_person" />
+    <attribute name="su_subrole" />
+    <filter>
+      <condition attribute="su_role" operator="eq" value="100000032" />
+      <condition attribute="su_function" operator="not-null" />
+    </filter>
+    <link-entity name="su_compliancedirectory" from="su_compliancedirectoryid" to="su_person" alias="p">
+      <attribute name="su_name" />
+      <attribute name="su_unit" />
+      <filter type="or">
+        <condition attribute="su_active" operator="eq" value="1" />
+        <condition attribute="su_active" operator="null" />
+      </filter>
+      <order attribute="su_name" />
+    </link-entity>
+  </entity>
+</fetch>
+{% endfetchxml %}
+{% comment %} open gaps (not Closed, 100000021) and open flags (not Cleared, 100000051) {% endcomment %}
+{% fetchxml cm_gaps %}
+<fetch>
+  <entity name="su_compliancegap">
+    <attribute name="su_function" />
+    <filter>
+      <condition attribute="su_function" operator="not-null" />
+      <filter type="or">
+        <condition attribute="su_status" operator="ne" value="100000021" />
+        <condition attribute="su_status" operator="null" />
+      </filter>
+    </filter>
+  </entity>
+</fetch>
+{% endfetchxml %}
+{% fetchxml cm_flags %}
+<fetch>
+  <entity name="su_functionflag">
+    <attribute name="su_function" />
+    <filter>
+      <condition attribute="su_function" operator="not-null" />
+      <filter type="or">
+        <condition attribute="su_status" operator="ne" value="100000051" />
+        <condition attribute="su_status" operator="null" />
+      </filter>
+    </filter>
+  </entity>
+</fetch>
+{% endfetchxml %}
+{% comment %} link labels, for the search text {% endcomment %}
+{% fetchxml cm_links %}
+<fetch>
+  <entity name="su_functionlink">
+    <attribute name="su_function" />
+    <attribute name="su_name" />
+    <attribute name="su_url" />
+    <filter>
+      <condition attribute="su_function" operator="not-null" />
+    </filter>
+  </entity>
+</fetch>
+{% endfetchxml %}
+<p>Mark 2: {{ now | date: 'HH:mm:ss.fff' }}</p>
+<p>Functions: {{ cm_fns.results.entities | size }}</p>
+<p>Risk areas: {{ cm_areas.results.entities | size }}</p>
+<p>Domains: {{ cm_domains.results.entities | size }}</p>
+<p>Ownership rows: {{ cm_owners.results.entities | size }}</p>
+<p>Open gaps: {{ cm_gaps.results.entities | size }}</p>
+<p>Open flags: {{ cm_flags.results.entities | size }}</p>
+<p>Links: {{ cm_links.results.entities | size }}</p>
