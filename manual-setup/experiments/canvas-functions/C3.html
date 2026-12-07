@@ -1,0 +1,181 @@
+<!-- Canvas test C3 for the Compliance Functions page (preview site only).
+     Markup: the results block (empty message, table, pager, end of list) with plain rows: text cells only, no SVG, no style attribute.
+     All of the Liquid is here (the table limited to 50 functions, as in C); only the markup differs.
+     Paste over the whole page copy of Compliance Functions, Sync, and look in
+     Design Studio's canvas: the red heading, then a plain table of up to 50 functions.
+     Put the real page copy back when the tests are done. -->
+<h1 style="color:var(--high)">Canvas test C3</h1>
+{% comment %} ---- the rows behind the page. Table permissions apply to each query, as they do to the Web API. ---- {% endcomment %}
+{% fetchxml cm_fns %}
+<fetch>
+  <entity name="su_compliancefunction">
+    <attribute name="su_compliancefunctionid" />
+    <attribute name="su_name" />
+    <attribute name="su_functioncode" />
+    <attribute name="su_riskarea" />
+    <attribute name="su_domain" />
+    <attribute name="su_statute" />
+    <attribute name="su_citation" />
+    <attribute name="su_statuteurl" />
+    <attribute name="su_risk" />
+    <attribute name="su_assessedrisk" />
+    <attribute name="su_complianceowner" />
+    <order attribute="su_name" />
+    <link-entity name="su_compliancedirectory" from="su_compliancedirectoryid" to="su_complianceowner" alias="co" link-type="outer">
+      <attribute name="su_name" />
+      <attribute name="su_unit" />
+      <attribute name="su_active" />
+    </link-entity>
+  </entity>
+</fetch>
+{% endfetchxml %}
+{% fetchxml cm_areas %}
+<fetch>
+  <entity name="su_riskarea">
+    <attribute name="su_riskareaid" />
+    <attribute name="su_name" />
+    <order attribute="su_name" />
+  </entity>
+</fetch>
+{% endfetchxml %}
+{% fetchxml cm_domains %}
+<fetch>
+  <entity name="su_domain">
+    <attribute name="su_domainid" />
+    <attribute name="su_name" />
+    <attribute name="su_riskarea" />
+    <order attribute="su_name" />
+  </entity>
+</fetch>
+{% endfetchxml %}
+{% comment %} Compliance Owner rows (su_role 100000032) of people still in the directory, by name {% endcomment %}
+{% fetchxml cm_owners %}
+<fetch>
+  <entity name="su_functionownership">
+    <attribute name="su_function" />
+    <attribute name="su_person" />
+    <attribute name="su_subrole" />
+    <filter>
+      <condition attribute="su_role" operator="eq" value="100000032" />
+      <condition attribute="su_function" operator="not-null" />
+    </filter>
+    <link-entity name="su_compliancedirectory" from="su_compliancedirectoryid" to="su_person" alias="p">
+      <attribute name="su_name" />
+      <attribute name="su_unit" />
+      <filter type="or">
+        <condition attribute="su_active" operator="eq" value="1" />
+        <condition attribute="su_active" operator="null" />
+      </filter>
+      <order attribute="su_name" />
+    </link-entity>
+  </entity>
+</fetch>
+{% endfetchxml %}
+{% comment %} open gaps (not Closed, 100000021) and open flags (not Cleared, 100000051) {% endcomment %}
+{% fetchxml cm_gaps %}
+<fetch>
+  <entity name="su_compliancegap">
+    <attribute name="su_function" />
+    <filter>
+      <condition attribute="su_function" operator="not-null" />
+      <filter type="or">
+        <condition attribute="su_status" operator="ne" value="100000021" />
+        <condition attribute="su_status" operator="null" />
+      </filter>
+    </filter>
+  </entity>
+</fetch>
+{% endfetchxml %}
+{% fetchxml cm_flags %}
+<fetch>
+  <entity name="su_functionflag">
+    <attribute name="su_function" />
+    <filter>
+      <condition attribute="su_function" operator="not-null" />
+      <filter type="or">
+        <condition attribute="su_status" operator="ne" value="100000051" />
+        <condition attribute="su_status" operator="null" />
+      </filter>
+    </filter>
+  </entity>
+</fetch>
+{% endfetchxml %}
+{% comment %} link labels, for the search text {% endcomment %}
+{% fetchxml cm_links %}
+<fetch>
+  <entity name="su_functionlink">
+    <attribute name="su_function" />
+    <attribute name="su_name" />
+    <attribute name="su_url" />
+    <filter>
+      <condition attribute="su_function" operator="not-null" />
+    </filter>
+  </entity>
+</fetch>
+{% endfetchxml %}
+{% comment %} ---- lookups by function: each list as one string, so a function's entries are found with split rather than a loop inside the loop ---- {% endcomment %}
+{% assign cm_gapids = "^" %}{% for g in cm_gaps.results.entities %}{% assign cm_gapids = cm_gapids | append: g.su_function.id | append: "," %}{% endfor %}{% assign cm_gapids = cm_gapids | append: "$" %}
+{% assign cm_flagids = "^" %}{% for g in cm_flags.results.entities %}{% assign cm_flagids = cm_flagids | append: g.su_function.id | append: "," %}{% endfor %}{% assign cm_flagids = cm_flagids | append: "$" %}
+{% assign cm_own = "^" %}{% for o in cm_owners.results.entities %}{% assign cm_on = o['p.su_name'] | default: "Unnamed" | remove: "|" | replace: "~", " " %}{% assign cm_ou = o['p.su_unit'] | default: "" | remove: "|" | replace: "~", " " %}{% assign cm_os = "O" %}{% if o.su_subrole == null or o.su_subrole.value == 100000040 %}{% assign cm_os = "P" %}{% endif %}{% assign cm_own = cm_own | append: "|" | append: o.su_function.id | append: "~_" | append: cm_on | append: "~_" | append: cm_ou | append: "~" | append: cm_os | append: "~" | append: o.su_person.id %}{% endfor %}{% assign cm_own = cm_own | append: "|$" %}
+{% assign cm_lnk = "^" %}{% for l in cm_links.results.entities %}{% assign cm_ll = l.su_name | default: l.su_url | default: "" | remove: "|" %}{% assign cm_lnk = cm_lnk | append: "|" | append: l.su_function.id | append: "~_" | append: cm_ll %}{% endfor %}{% assign cm_lnk = cm_lnk | append: "|$" %}
+{% assign cm_total = cm_fns.results.entities | size %}
+{% assign cm_chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz" %}
+{% assign cm_areaids = "^" %}{% assign cm_domainids = "^" %}{% assign cm_risks = "^" %}
+{% comment %} ---- one table row per function, drawn first so the rail can count them ---- {% endcomment %}
+{% capture cm_rows %}{% for f in cm_fns.results.entities limit: 50 %}
+{% assign cm_id = f.su_compliancefunctionid %}
+{% assign cm_name = f.su_name | default: "Untitled function" %}
+{% assign cm_code = f.su_functioncode | default: cm_id %}
+{% assign cm_topic = f.su_riskarea.name | default: "No risk area" %}
+{% assign cm_area = f.su_domain.name | default: "No domain" %}
+{% assign cm_risk = "Unrated" %}{% if f.su_assessedrisk %}{% assign cm_risk = f.su_assessedrisk.label %}{% elsif f.su_risk %}{% assign cm_risk = f.su_risk.label %}{% endif %}
+{% assign cm_areaids = cm_areaids | append: f.su_riskarea.id | append: "," %}{% assign cm_domainids = cm_domainids | append: f.su_domain.id | append: "," %}{% assign cm_risks = cm_risks | append: "<" | append: cm_risk | append: ">" %}
+{% assign cm_g = cm_gapids | split: cm_id | size | minus: 1 %}
+{% assign cm_fl = cm_flagids | split: cm_id | size | minus: 1 %}
+{% comment %} the first Compliance Owner: the first Primary by name, else the first by name; +n for the others {% endcomment %}
+{% assign cm_parts = cm_own | split: cm_id %}
+{% assign cm_n = cm_parts | size | minus: 1 %}
+{% assign cm_pick = "" %}{% assign cm_first = "" %}{% assign cm_names = "" %}
+{% for cm_piece in cm_parts offset: 1 %}{% assign cm_rec = cm_piece | split: "|" | first | remove_first: "~" %}{% assign cm_bits = cm_rec | split: "~" %}{% assign cm_nm = cm_bits[0] | remove_first: "_" %}{% assign cm_names = cm_names | append: " " | append: cm_nm %}{% if cm_first == "" %}{% assign cm_first = cm_rec %}{% endif %}{% if cm_pick == "" and cm_bits[2] == "P" %}{% assign cm_pick = cm_rec %}{% endif %}{% endfor %}
+{% if cm_pick == "" %}{% assign cm_pick = cm_first %}{% endif %}
+{% assign cm_oname = "" %}{% assign cm_ounit = "" %}{% assign cm_oid = "" %}
+{% if cm_n > 0 %}{% assign cm_bits = cm_pick | split: "~" %}{% assign cm_oname = cm_bits[0] | remove_first: "_" %}{% assign cm_ounit = cm_bits[1] | remove_first: "_" %}{% assign cm_oid = cm_bits[3] %}
+{% elsif f['co.su_name'] and f['co.su_active'] != false %}{% assign cm_n = 1 %}{% assign cm_oname = f['co.su_name'] %}{% assign cm_ounit = f['co.su_unit'] | default: "" %}{% assign cm_oid = f.su_complianceowner.id %}{% assign cm_names = " " | append: cm_oname %}{% endif %}
+{% assign cm_more = cm_n | minus: 1 %}
+{% comment %} the avatar: initials, and a colour from the name as the script picks it {% endcomment %}
+{% assign cm_ini = "" %}{% assign cm_hue = "var(--line-strong)" %}
+{% if cm_oname != "" %}
+{% assign cm_w = cm_oname | split: " " %}{% assign cm_ini = cm_w.first | truncate: 1, "" %}{% if cm_w.size > 1 %}{% assign cm_l = cm_w.last | truncate: 1, "" %}{% assign cm_ini = cm_ini | append: cm_l %}{% endif %}{% assign cm_ini = cm_ini | upcase %}
+{% assign cm_c = cm_oname | truncate: 1, "" %}{% assign cm_pos = cm_chars | split: cm_c | first | size %}
+{% if cm_pos < 10 %}{% assign cm_code1 = cm_pos | plus: 48 %}{% elsif cm_pos < 36 %}{% assign cm_code1 = cm_pos | plus: 55 %}{% else %}{% assign cm_code1 = cm_pos | plus: 61 %}{% endif %}
+{% assign cm_len = cm_oname | size %}{% assign cm_hix = cm_code1 | plus: cm_len | modulo: 8 %}
+{% case cm_hix %}{% when 0 %}{% assign cm_hue = "var(--su-blue)" %}{% when 1 %}{% assign cm_hue = "var(--su-blue-medium)" %}{% when 2 %}{% assign cm_hue = "var(--su-blue-light)" %}{% when 3 %}{% assign cm_hue = "var(--su-orange-dark)" %}{% when 4 %}{% assign cm_hue = "var(--su-gray-dark)" %}{% when 5 %}{% assign cm_hue = "var(--cm-violet-50)" %}{% when 6 %}{% assign cm_hue = "var(--cm-teal-50)" %}{% else %}{% assign cm_hue = "var(--cm-rust-50)" %}{% endcase %}
+{% endif %}
+{% comment %} the search text: name, code, statute, citation, risk area, domain, Compliance Owners, link labels {% endcomment %}
+{% capture cm_search %}{{ cm_name }} {{ cm_code }} {{ f.su_statute }} {{ f.su_citation }} {{ cm_topic }} {{ cm_area }}{{ cm_names }}{% assign cm_lp = cm_lnk | split: cm_id %}{% for cm_piece in cm_lp offset: 1 %} {{ cm_piece | split: "|" | first | remove_first: "~_" }}{% endfor %}{% endcapture %}
+<tr data-id="{{ cm_id }}"{% if forloop.index > 15 %} hidden{% endif %}>
+  <td>{{ cm_name | escape }}</td><td>{{ cm_topic | escape }} / {{ cm_area | escape }}</td><td>{{ f.su_statute | escape }} {{ f.su_citation | escape }}</td><td>{{ cm_oname | escape }}</td><td>{{ cm_risk | escape }}</td></tr>{% endfor %}{% endcapture %}
+{% assign cm_areaids = cm_areaids | append: "$" %}{% assign cm_domainids = cm_domainids | append: "$" %}{% assign cm_risks = cm_risks | append: "$" %}
+{% assign cm_pages = cm_total | plus: 14 | divided_by: 15 | floor %}
+{% assign cm_filtered = false %}{% if request.params.q or request.params.area or request.params.domain or request.params.risk or request.params.status or request.params.mine or request.params.lens or request.params.page %}{% assign cm_filtered = true %}{% endif %}
+<div class="mx-split">
+      <div class="mx-results{% if cm_filtered %} cm-pending{% endif %}" id="cm-fn-results">
+        <div class="empty" id="cm-fn-empty"{% if cm_total != 0 %} hidden{% endif %}><h3>No matching functions</h3>
+          <p style="color:var(--su-gray-mid)">Clear a filter or broaden the search to see more of the matrix.</p>
+          <button type="button" class="button button-secondary-outline button-sm" id="cm-fn-clear2" style="margin-top:var(--sp-3)" hidden>Clear the filters</button></div>
+
+        <div class="tblwrap" id="cm-fn-table"{% if cm_total == 0 %} hidden{% endif %}><table class="table-simple mx-table"><thead><tr>
+          <th>Compliance function</th><th>Risk area / domain</th><th>Statute / citation</th><th>Compliance owner / unit</th><th>Risk rating</th>
+        </tr></thead><tbody id="cm-fn-rows">{{ cm_rows }}
+        </tbody></table></div>
+
+        <div class="pager" id="cm-fn-pager"{% if cm_total <= 15 %} hidden{% endif %}>
+          <button type="button" class="button button-secondary-outline button-sm" data-page="prev" disabled>Previous</button>
+          <span class="count" id="cm-fn-pagecount">Page 1 of {{ cm_pages }} · {{ cm_total }} functions</span>
+          <button type="button" class="button button-secondary-outline button-sm" data-page="next"{% if cm_pages <= 1 %} disabled{% endif %}>Next</button>
+        </div>
+
+        <div class="mx-groups" id="cm-fn-groups" hidden></div>
+        <div class="endlist" id="cm-fn-end"{% if cm_total == 0 %} hidden{% endif %}>End of list · {{ cm_total }} function{% if cm_total != 1 %}s{% endif %}</div>
+      </div>
+</div>

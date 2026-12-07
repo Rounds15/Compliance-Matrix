@@ -1,0 +1,199 @@
+<!-- Canvas test C1 for the Compliance Functions page (preview site only).
+     Markup: the page wrapper, the Back bar, the title and intro, the search box (input), the lens buttons, the count and the rail toggle. Inline SVG icons and data- attributes; no rail, no table.
+     All of the Liquid is here (the table limited to 50 functions, as in C); only the markup differs.
+     Paste over the whole page copy of Compliance Functions, Sync, and look in
+     Design Studio's canvas: the red heading, then the title, search box and lens tabs.
+     Put the real page copy back when the tests are done. -->
+<h1 style="color:var(--high)">Canvas test C1</h1>
+{% comment %} ---- the rows behind the page. Table permissions apply to each query, as they do to the Web API. ---- {% endcomment %}
+{% fetchxml cm_fns %}
+<fetch>
+  <entity name="su_compliancefunction">
+    <attribute name="su_compliancefunctionid" />
+    <attribute name="su_name" />
+    <attribute name="su_functioncode" />
+    <attribute name="su_riskarea" />
+    <attribute name="su_domain" />
+    <attribute name="su_statute" />
+    <attribute name="su_citation" />
+    <attribute name="su_statuteurl" />
+    <attribute name="su_risk" />
+    <attribute name="su_assessedrisk" />
+    <attribute name="su_complianceowner" />
+    <order attribute="su_name" />
+    <link-entity name="su_compliancedirectory" from="su_compliancedirectoryid" to="su_complianceowner" alias="co" link-type="outer">
+      <attribute name="su_name" />
+      <attribute name="su_unit" />
+      <attribute name="su_active" />
+    </link-entity>
+  </entity>
+</fetch>
+{% endfetchxml %}
+{% fetchxml cm_areas %}
+<fetch>
+  <entity name="su_riskarea">
+    <attribute name="su_riskareaid" />
+    <attribute name="su_name" />
+    <order attribute="su_name" />
+  </entity>
+</fetch>
+{% endfetchxml %}
+{% fetchxml cm_domains %}
+<fetch>
+  <entity name="su_domain">
+    <attribute name="su_domainid" />
+    <attribute name="su_name" />
+    <attribute name="su_riskarea" />
+    <order attribute="su_name" />
+  </entity>
+</fetch>
+{% endfetchxml %}
+{% comment %} Compliance Owner rows (su_role 100000032) of people still in the directory, by name {% endcomment %}
+{% fetchxml cm_owners %}
+<fetch>
+  <entity name="su_functionownership">
+    <attribute name="su_function" />
+    <attribute name="su_person" />
+    <attribute name="su_subrole" />
+    <filter>
+      <condition attribute="su_role" operator="eq" value="100000032" />
+      <condition attribute="su_function" operator="not-null" />
+    </filter>
+    <link-entity name="su_compliancedirectory" from="su_compliancedirectoryid" to="su_person" alias="p">
+      <attribute name="su_name" />
+      <attribute name="su_unit" />
+      <filter type="or">
+        <condition attribute="su_active" operator="eq" value="1" />
+        <condition attribute="su_active" operator="null" />
+      </filter>
+      <order attribute="su_name" />
+    </link-entity>
+  </entity>
+</fetch>
+{% endfetchxml %}
+{% comment %} open gaps (not Closed, 100000021) and open flags (not Cleared, 100000051) {% endcomment %}
+{% fetchxml cm_gaps %}
+<fetch>
+  <entity name="su_compliancegap">
+    <attribute name="su_function" />
+    <filter>
+      <condition attribute="su_function" operator="not-null" />
+      <filter type="or">
+        <condition attribute="su_status" operator="ne" value="100000021" />
+        <condition attribute="su_status" operator="null" />
+      </filter>
+    </filter>
+  </entity>
+</fetch>
+{% endfetchxml %}
+{% fetchxml cm_flags %}
+<fetch>
+  <entity name="su_functionflag">
+    <attribute name="su_function" />
+    <filter>
+      <condition attribute="su_function" operator="not-null" />
+      <filter type="or">
+        <condition attribute="su_status" operator="ne" value="100000051" />
+        <condition attribute="su_status" operator="null" />
+      </filter>
+    </filter>
+  </entity>
+</fetch>
+{% endfetchxml %}
+{% comment %} link labels, for the search text {% endcomment %}
+{% fetchxml cm_links %}
+<fetch>
+  <entity name="su_functionlink">
+    <attribute name="su_function" />
+    <attribute name="su_name" />
+    <attribute name="su_url" />
+    <filter>
+      <condition attribute="su_function" operator="not-null" />
+    </filter>
+  </entity>
+</fetch>
+{% endfetchxml %}
+{% comment %} ---- lookups by function: each list as one string, so a function's entries are found with split rather than a loop inside the loop ---- {% endcomment %}
+{% assign cm_gapids = "^" %}{% for g in cm_gaps.results.entities %}{% assign cm_gapids = cm_gapids | append: g.su_function.id | append: "," %}{% endfor %}{% assign cm_gapids = cm_gapids | append: "$" %}
+{% assign cm_flagids = "^" %}{% for g in cm_flags.results.entities %}{% assign cm_flagids = cm_flagids | append: g.su_function.id | append: "," %}{% endfor %}{% assign cm_flagids = cm_flagids | append: "$" %}
+{% assign cm_own = "^" %}{% for o in cm_owners.results.entities %}{% assign cm_on = o['p.su_name'] | default: "Unnamed" | remove: "|" | replace: "~", " " %}{% assign cm_ou = o['p.su_unit'] | default: "" | remove: "|" | replace: "~", " " %}{% assign cm_os = "O" %}{% if o.su_subrole == null or o.su_subrole.value == 100000040 %}{% assign cm_os = "P" %}{% endif %}{% assign cm_own = cm_own | append: "|" | append: o.su_function.id | append: "~_" | append: cm_on | append: "~_" | append: cm_ou | append: "~" | append: cm_os | append: "~" | append: o.su_person.id %}{% endfor %}{% assign cm_own = cm_own | append: "|$" %}
+{% assign cm_lnk = "^" %}{% for l in cm_links.results.entities %}{% assign cm_ll = l.su_name | default: l.su_url | default: "" | remove: "|" %}{% assign cm_lnk = cm_lnk | append: "|" | append: l.su_function.id | append: "~_" | append: cm_ll %}{% endfor %}{% assign cm_lnk = cm_lnk | append: "|$" %}
+{% assign cm_total = cm_fns.results.entities | size %}
+{% assign cm_chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz" %}
+{% assign cm_areaids = "^" %}{% assign cm_domainids = "^" %}{% assign cm_risks = "^" %}
+{% comment %} ---- one table row per function, drawn first so the rail can count them ---- {% endcomment %}
+{% capture cm_rows %}{% for f in cm_fns.results.entities limit: 50 %}
+{% assign cm_id = f.su_compliancefunctionid %}
+{% assign cm_name = f.su_name | default: "Untitled function" %}
+{% assign cm_code = f.su_functioncode | default: cm_id %}
+{% assign cm_topic = f.su_riskarea.name | default: "No risk area" %}
+{% assign cm_area = f.su_domain.name | default: "No domain" %}
+{% assign cm_risk = "Unrated" %}{% if f.su_assessedrisk %}{% assign cm_risk = f.su_assessedrisk.label %}{% elsif f.su_risk %}{% assign cm_risk = f.su_risk.label %}{% endif %}
+{% assign cm_areaids = cm_areaids | append: f.su_riskarea.id | append: "," %}{% assign cm_domainids = cm_domainids | append: f.su_domain.id | append: "," %}{% assign cm_risks = cm_risks | append: "<" | append: cm_risk | append: ">" %}
+{% assign cm_g = cm_gapids | split: cm_id | size | minus: 1 %}
+{% assign cm_fl = cm_flagids | split: cm_id | size | minus: 1 %}
+{% comment %} the first Compliance Owner: the first Primary by name, else the first by name; +n for the others {% endcomment %}
+{% assign cm_parts = cm_own | split: cm_id %}
+{% assign cm_n = cm_parts | size | minus: 1 %}
+{% assign cm_pick = "" %}{% assign cm_first = "" %}{% assign cm_names = "" %}
+{% for cm_piece in cm_parts offset: 1 %}{% assign cm_rec = cm_piece | split: "|" | first | remove_first: "~" %}{% assign cm_bits = cm_rec | split: "~" %}{% assign cm_nm = cm_bits[0] | remove_first: "_" %}{% assign cm_names = cm_names | append: " " | append: cm_nm %}{% if cm_first == "" %}{% assign cm_first = cm_rec %}{% endif %}{% if cm_pick == "" and cm_bits[2] == "P" %}{% assign cm_pick = cm_rec %}{% endif %}{% endfor %}
+{% if cm_pick == "" %}{% assign cm_pick = cm_first %}{% endif %}
+{% assign cm_oname = "" %}{% assign cm_ounit = "" %}{% assign cm_oid = "" %}
+{% if cm_n > 0 %}{% assign cm_bits = cm_pick | split: "~" %}{% assign cm_oname = cm_bits[0] | remove_first: "_" %}{% assign cm_ounit = cm_bits[1] | remove_first: "_" %}{% assign cm_oid = cm_bits[3] %}
+{% elsif f['co.su_name'] and f['co.su_active'] != false %}{% assign cm_n = 1 %}{% assign cm_oname = f['co.su_name'] %}{% assign cm_ounit = f['co.su_unit'] | default: "" %}{% assign cm_oid = f.su_complianceowner.id %}{% assign cm_names = " " | append: cm_oname %}{% endif %}
+{% assign cm_more = cm_n | minus: 1 %}
+{% comment %} the avatar: initials, and a colour from the name as the script picks it {% endcomment %}
+{% assign cm_ini = "" %}{% assign cm_hue = "var(--line-strong)" %}
+{% if cm_oname != "" %}
+{% assign cm_w = cm_oname | split: " " %}{% assign cm_ini = cm_w.first | truncate: 1, "" %}{% if cm_w.size > 1 %}{% assign cm_l = cm_w.last | truncate: 1, "" %}{% assign cm_ini = cm_ini | append: cm_l %}{% endif %}{% assign cm_ini = cm_ini | upcase %}
+{% assign cm_c = cm_oname | truncate: 1, "" %}{% assign cm_pos = cm_chars | split: cm_c | first | size %}
+{% if cm_pos < 10 %}{% assign cm_code1 = cm_pos | plus: 48 %}{% elsif cm_pos < 36 %}{% assign cm_code1 = cm_pos | plus: 55 %}{% else %}{% assign cm_code1 = cm_pos | plus: 61 %}{% endif %}
+{% assign cm_len = cm_oname | size %}{% assign cm_hix = cm_code1 | plus: cm_len | modulo: 8 %}
+{% case cm_hix %}{% when 0 %}{% assign cm_hue = "var(--su-blue)" %}{% when 1 %}{% assign cm_hue = "var(--su-blue-medium)" %}{% when 2 %}{% assign cm_hue = "var(--su-blue-light)" %}{% when 3 %}{% assign cm_hue = "var(--su-orange-dark)" %}{% when 4 %}{% assign cm_hue = "var(--su-gray-dark)" %}{% when 5 %}{% assign cm_hue = "var(--cm-violet-50)" %}{% when 6 %}{% assign cm_hue = "var(--cm-teal-50)" %}{% else %}{% assign cm_hue = "var(--cm-rust-50)" %}{% endcase %}
+{% endif %}
+{% comment %} the search text: name, code, statute, citation, risk area, domain, Compliance Owners, link labels {% endcomment %}
+{% capture cm_search %}{{ cm_name }} {{ cm_code }} {{ f.su_statute }} {{ f.su_citation }} {{ cm_topic }} {{ cm_area }}{{ cm_names }}{% assign cm_lp = cm_lnk | split: cm_id %}{% for cm_piece in cm_lp offset: 1 %} {{ cm_piece | split: "|" | first | remove_first: "~_" }}{% endfor %}{% endcapture %}
+<tr data-id="{{ cm_id }}" data-area="{{ f.su_riskarea.id }}" data-domain="{{ f.su_domain.id }}" data-risk="{{ cm_risk | escape }}" data-gaps="{{ cm_g }}" data-flagged="{% if cm_fl > 0 %}1{% endif %}" data-owner="{{ cm_oname | escape }}" data-statute-url="{{ f.su_statuteurl | escape }}" data-search="{{ cm_search | downcase | escape }}" tabindex="0"{% if forloop.index > 15 %} hidden{% endif %}>
+  <td><div class="fname">{{ cm_name | escape }}</div>
+    <div class="mx-rowmeta">{% if cm_g > 0 %}<span class="gapbadge" title="{{ cm_g }} {% if cm_g == 1 %}open gap{% else %}open gaps{% endif %}">{{ cm_g }}<span class="mx-gapword">&nbsp;{% if cm_g == 1 %}gap{% else %}gaps{% endif %}</span></span>{% endif %}{% if cm_fl > 0 %}<span class="flagb"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h9l-1 3h6l-1.5 5H21l-2 5H5"></path></svg>Flagged</span>{% endif %}</div></td>
+  <td class="mx-td-area"><div class="mx-cell">{{ cm_topic | escape }}</div><div class="sub">{{ cm_area | escape }}</div></td>
+  <td class="mx-td-stat"><div class="mx-cell">{% if f.su_statute %}<span class="chip mx-statchip"><svg class="mx-staticon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M7 20h10M12 6 5 9l3 4.5L11 9zM12 6l7 3-3 4.5L13 9z"></path></svg>{{ f.su_statute | escape }}</span>{% endif %}</div><div class="sub">{{ f.su_citation | escape }}</div></td>
+  <td class="mx-td-owner"><div class="owner"><div class="av" data-cm-av data-person="{{ cm_oid }}" style="width:30px;height:30px;font-size:var(--text-xs);background:{{ cm_hue }}" title="{% if cm_oname != "" %}{{ cm_oname | escape }}{% else %}Not assigned{% endif %}">{{ cm_ini | escape }}</div><div style="min-width:0">
+    <div class="nm">{% if cm_oname != "" %}{{ cm_oname | escape }}{% if cm_more > 0 %} +{{ cm_more }}{% endif %}{% else %}Not assigned{% endif %}</div><div class="ti">{{ cm_ounit | escape }}</div></div></div></td>
+  <td class="mx-td-risk"><span class="risk {{ cm_risk | escape }}">{% if cm_risk == "Unrated" %}Not rated{% else %}{{ cm_risk | escape }}{% endif %}</span></td></tr>{% endfor %}{% endcapture %}
+{% assign cm_areaids = cm_areaids | append: "$" %}{% assign cm_domainids = cm_domainids | append: "$" %}{% assign cm_risks = cm_risks | append: "$" %}
+{% assign cm_pages = cm_total | plus: 14 | divided_by: 15 | floor %}
+{% assign cm_filtered = false %}{% if request.params.q or request.params.area or request.params.domain or request.params.risk or request.params.status or request.params.mine or request.params.lens or request.params.page %}{% assign cm_filtered = true %}{% endif %}
+<div id="cm-root" class="cm-app" data-page="Functions" data-liquid="1">
+  <div id="cm-sim"></div>
+  <div class="backbar"><div class="wrap">
+    <button class="backbtn" type="button" data-cm-back><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(180deg)" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg>Back</button>
+    <span class="sub">Browse /</span>
+    <span class="sub">Compliance Functions</span>
+  </div></div>
+  <div id="cm-main" class="screen">
+  <div class="page wrap mx-page">
+    <div class="ph">
+      <div><div class="eyebrow">Browse the matrix</div><h1>Compliance Functions</h1><p>One view of every obligation. Narrow by risk area, domain, rating, or status on the left; switch the lens to read the same result set as a flat list or grouped by risk area, domain, or statute.</p></div>
+      <div class="ph-r" id="cm-fn-actions"></div>
+    </div>
+
+    <div class="mx-bar">
+      <div class="srch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M20.5 20.5 16 16"></path></svg>
+        <input id="cm-fn-q" placeholder="Search a function, statute, citation, or owner..." aria-label="Search compliance functions" value=""></div>
+      <div class="mx-lens" role="tablist" aria-label="Lens">
+        <button type="button" role="tab" data-lens="flat" aria-selected="true" class="on"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Functions</button>
+        <button type="button" role="tab" data-lens="topic" aria-selected="false" class=""><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 7.5l9 4.5 9-4.5zM3 12.5 12 17l9-4.5M3 17 12 21.5 21 17"></path></svg>Risk Areas</button>
+        <button type="button" role="tab" data-lens="area" aria-selected="false" class=""><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"></path></svg>Domains</button>
+        <button type="button" role="tab" data-lens="statute" aria-selected="false" class=""><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M7 20h10M12 6 5 9l3 4.5L11 9zM12 6l7 3-3 4.5L13 9z"></path></svg>Statutes</button>
+      </div>
+    </div>
+
+    <div class="mx-chips" id="cm-fn-chips">
+      <span class="count" id="cm-fn-count">{{ cm_total }} functions</span>
+    </div>
+
+    <button type="button" class="mx-railtog" id="cm-fn-railtog" aria-expanded="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 7.5l9 4.5 9-4.5zM3 12.5 12 17l9-4.5M3 17 12 21.5 21 17"></path></svg><span>Risk areas, domains and filters</span></button>
+  </div>
+  </div>
+</div>
