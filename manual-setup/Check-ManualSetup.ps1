@@ -26,11 +26,15 @@
     - a color value (#hex, rgb(), rgba(), hsl()) appears outside the token
       section (2. tokens) of cm-matrix.css, in a template, in a page's files,
       or in cm-core.js, cm-ui.js or cm-site.js. The DDS snapshot (3. dds)
-      is copied from the Syracuse University Digital Design System as is,
-      so it is not checked.
+      is checked too: its own greys are named tokens in section 2.
     - the separate-pages CSS (section 8 of cm-matrix.css, each page's
       custom.css, and style="" in page copy and templates) sets a font-family
       or a margin, padding or gap without a token
+    - a font size anywhere in cm-matrix.css (outside 2. tokens), a page's
+      custom.css, a style="" or a script's fontSize is not a type token
+      (--text-xs and up). Allowed besides: inherit, a clamp() whose ends
+      are tokens, and the DDS reset's relative sizes for h1, small,
+      sub, sup, code and kbd.
 #>
 param([string]$Path = $PSScriptRoot)
 
@@ -110,12 +114,49 @@ for ($i = 0; $i -lt $heads.Count; $i++) {
   $sections[$heads[$i].Groups[1].Value] = $css.Substring($heads[$i].Index, $end - $heads[$i].Index)
 }
 foreach ($name in $sections.Keys) {
-  if ($name -eq "2. tokens" -or $name -eq "3. dds") { continue }
+  if ($name -eq "2. tokens") { continue }
   foreach ($m in [regex]::Matches($sections[$name], $colorRx)) { $problems.Add("cm-matrix.css section ${name}: color value $($m.Value) outside the token section") }
 }
 $noColor = @(Get-ChildItem -Path (Join-Path $Path "web-templates") -File) + @(Get-ChildItem -Path (Join-Path $Path "pages") -Recurse -File) + @("cm-core.js", "cm-ui.js", "cm-site.js" | ForEach-Object { Get-Item (Join-Path $webFiles $_) })
 foreach ($f in $noColor) {
   foreach ($m in [regex]::Matches([System.IO.File]::ReadAllText($f.FullName), $colorRx)) { $problems.Add("$($f.Name): color value $($m.Value); use a token") }
+}
+# font sizes: a type token (--text-xs and up) outside the token definitions;
+# also allowed: inherit, a clamp() whose ends are tokens, and the DDS reset's
+# relative sizes, by selector
+$fontExceptions = @{ "h1" = @("2em"); "small" = @("80%", "90%"); "sub,sup" = @("75%"); "code,kbd" = @("1em"); "code" = @(".88em") }
+$rawLength = '(?<![\w-])\d*\.?\d+(?:px|rem|em|pt|%)(?![\w-])'
+function Test-FontSize([string]$sel, [string]$prop, [string]$value) {
+  $v = ($value -replace '\s*!important\s*$', '').Trim()
+  if ($v -eq "inherit") { return $true }
+  $key = $sel -replace '\s+', ''
+  if ($prop -eq "font-size" -and $fontExceptions.ContainsKey($key) -and ($fontExceptions[$key] -contains $v)) { return $true }
+  return ($v -match 'var\(--text-[a-z0-9]+\)') -and ($v -notmatch $rawLength)
+}
+$sheets = @()
+foreach ($name in $sections.Keys) { if ($name -ne "2. tokens") { $sheets += @{ Name = "cm-matrix.css section $name"; Css = $sections[$name] } } }
+foreach ($f in Get-ChildItem -Path (Join-Path $Path "pages") -Recurse -Filter custom.css -File) { $sheets += @{ Name = $f.FullName; Css = [System.IO.File]::ReadAllText($f.FullName) } }
+foreach ($sh in $sheets) {
+  $text = [regex]::Replace($sh.Css, '/\*[\s\S]*?\*/', '')
+  foreach ($r in [regex]::Matches($text, '([^{}]+)\{([^{}]*)\}')) {
+    foreach ($d in [regex]::Matches($r.Groups[2].Value, '(?:^|;)\s*(font-size|font)\s*:\s*([^;]*)')) {
+      if (-not (Test-FontSize $r.Groups[1].Value.Trim() $d.Groups[1].Value $d.Groups[2].Value)) { $problems.Add("$($sh.Name): $($r.Groups[1].Value.Trim()) { $($d.Groups[1].Value): $($d.Groups[2].Value.Trim()) }; use a type token") }
+    }
+  }
+}
+$fontFiles = @(Get-ChildItem -Path (Join-Path $Path "pages") -Recurse -File | Where-Object { $_.Extension -in ".html", ".js" }) + @(Get-ChildItem -Path (Join-Path $Path "web-templates") -File) + @("cm-ui.js", "cm-site.js", "cm-core.js" | ForEach-Object { Get-Item (Join-Path $webFiles $_) })
+foreach ($f in $fontFiles) {
+  $text = [System.IO.File]::ReadAllText($f.FullName)
+  foreach ($m in [regex]::Matches($text, 'style="([^"]*)"')) {
+    foreach ($d in [regex]::Matches($m.Groups[1].Value, '(?:^|;)\s*(font-size|font)\s*:\s*([^;]*)')) {
+      if (-not (Test-FontSize "style attribute" $d.Groups[1].Value $d.Groups[2].Value)) { $problems.Add("$($f.Name): style attribute $($d.Groups[1].Value): $($d.Groups[2].Value.Trim()); use a type token") }
+    }
+  }
+  if ($f.Extension -eq ".js") {
+    foreach ($m in [regex]::Matches($text, '\bfontSize\s*:\s*([^,}\n]+)')) {
+      if (-not (Test-FontSize "style object" "font-size" ($m.Groups[1].Value -replace '"', ''))) { $problems.Add("$($f.Name): fontSize: $($m.Groups[1].Value.Trim()); use a type token") }
+    }
+  }
 }
 $pageCss = @(@{ Name = "cm-matrix.css section 8. pages"; Css = $sections["8. pages"] })
 foreach ($f in Get-ChildItem -Path (Join-Path $Path "pages") -Recurse -Filter custom.css -File) { $pageCss += @{ Name = $f.FullName; Css = [System.IO.File]::ReadAllText($f.FullName) } }
@@ -138,4 +179,4 @@ if ($problems.Count) {
   $problems | ForEach-Object { Write-Host "  $_" }
   exit 1
 }
-Write-Host "OK: $($js.Count) script files, no <script text, no em dashes, imports and file references resolve, preview settings Read only with no flows, colors, fonts and spacing from the DDS tokens." -ForegroundColor Green
+Write-Host "OK: $($js.Count) script files, no <script text, no em dashes, imports and file references resolve, preview settings Read only with no flows, colors, fonts, font sizes and spacing from the DDS tokens." -ForegroundColor Green

@@ -88,7 +88,7 @@ function Avatar({ person, size = 32 }) {
     io.observe(el.current);
     return () => { live = false; io.disconnect(); };
   }, [photoOf, id, none]); // eslint-disable-line react-hooks/exhaustive-deps
-  return html`<div ref=${el} className=${"av" + (src ? " photo" : "")} style=${{ width: size, height: size, fontSize: Math.round(size * .38), background: src ? "var(--cm-neutral-230)" : hue }} title=${none ? "Not assigned" : n}>
+  return html`<div ref=${el} className=${"av" + (src ? " photo" : "")} style=${{ width: size, height: size, fontSize: size >= 40 ? "var(--text-sm)" : "var(--text-xs)", background: src ? "var(--cm-neutral-230)" : hue }} title=${none ? "Not assigned" : n}>
     ${src ? html`<img src=${src} alt="" onError=${() => setSrc(null)} />` : none ? "" : initials(n)}
   </div>`;
 }
@@ -163,7 +163,7 @@ const ModalHead = ({ eyebrow, title, sub, onClose, children }) => html`<div clas
   ${children}
   <div>${eyebrow && html`<div className="eyebrow" style=${{ color: "var(--su-orange-light)" }}>${eyebrow}</div>`}
     <h2 style=${eyebrow ? { marginTop: 5 } : null}>${title}</h2>
-    ${sub && html`<div style=${{ fontSize: 12.5, color: "var(--cm-blue-on-navy)", marginTop: 4 }}>${sub}</div>`}</div>
+    ${sub && html`<div style=${{ fontSize: "var(--text-sm)", color: "var(--cm-blue-on-navy)", marginTop: 4 }}>${sub}</div>`}</div>
   <button className="cl" onClick=${onClose} aria-label="Close">${"✕"}</button>
 </div>`;
 
@@ -438,7 +438,7 @@ function CompleteButton({ dl }) {
   if (!dl.due) return null;
   const done = dl.status === "Completed";
   return html`<span onClick=${e => e.stopPropagation()} onKeyDown=${e => { if (e.key === "Enter" || e.key === " ") e.stopPropagation(); }} style=${{ display: "contents" }}>
-    <button className=${"button button-sm " + (done ? "button-ghost" : "button-secondary-outline")} style=${{ minHeight: 30, padding: "2px 10px", fontSize: 13 }} onClick=${() => setOpen(true)}><${Icon} n=${done ? "undo" : "check"} s=${13} />${done ? "Reverse" : "Complete?"}</button>
+    <button className=${"button button-sm " + (done ? "button-ghost" : "button-secondary-outline")} style=${{ minHeight: 30, padding: "2px 10px", fontSize: "var(--text-sm)" }} onClick=${() => setOpen(true)}><${Icon} n=${done ? "undo" : "check"} s=${13} />${done ? "Reverse" : "Complete?"}</button>
     ${open && html`<${CompletionDialog} dl=${dl} onClose=${() => setOpen(false)} />`}
   </span>`;
 }
@@ -533,7 +533,7 @@ function DeadlineEditor({ f, dl, onClose }) {
     <${ModalHead} onClose=${onClose} eyebrow=${isNew ? "Add deadline" : "Edit deadline"} title=${isNew ? "New deadline" : dl.title} sub=${f.name} />
     ${confirmDel ? html`<${Fragment}>
       <div className="mbd">
-        <p style=${{ fontSize: 15, color: "var(--cm-neutral-300)" }}>Delete ${dl.title}? This removes the deadline and its completion history. This cannot be undone.</p>
+        <p style=${{ fontSize: "var(--text-sm)", color: "var(--cm-neutral-300)" }}>Delete ${dl.title}? This removes the deadline and its completion history. This cannot be undone.</p>
       </div>
       <div className="mft">
         <${Busy} busyKey="dl-del" className="button button-danger" onClick=${remove}><${Icon} n="trash" s=${15} />Delete deadline<//>
@@ -755,12 +755,12 @@ function CounselCard({ f, locked }) {
       <div style=${{ display: "flex", gap: 10, alignItems: "flex-start", marginTop: 12 }}>
         <${Avatar} person=${counsel} size=${40} />
         <div style=${{ minWidth: 0 }}>
-          <div style=${{ fontWeight: 700, color: "var(--su-blue)", fontSize: 13.5, lineHeight: 1.3 }}>${counsel.n}</div>
-          ${counsel.t && html`<div style=${{ fontSize: 12, color: "var(--cm-neutral-280)", marginTop: 3, lineHeight: 1.35 }}>${counsel.t}</div>`}
-          ${counsel.u && html`<div style=${{ fontSize: 12, color: "var(--cm-neutral-280)", marginTop: 2, lineHeight: 1.35 }}>${counsel.u}</div>`}
-          ${counsel.l && html`<div style=${{ fontSize: 12, color: "var(--cm-neutral-280)", marginTop: 2, lineHeight: 1.35 }}>${counsel.l}</div>`}
-          ${counsel.e && html`<a href=${"mailto:" + counsel.e} style=${{ fontSize: 12, display: "block", marginTop: 5, wordBreak: "break-all" }}>${counsel.e}</a>`}
-          ${counsel.ph && html`<a href=${"tel:" + counsel.ph.replace(/[^\d+]/g, "")} style=${{ fontSize: 12, display: "block", marginTop: 3 }}>${counsel.ph}</a>`}
+          <div style=${{ fontWeight: 700, color: "var(--su-blue)", fontSize: "var(--text-sm)", lineHeight: 1.3 }}>${counsel.n}</div>
+          ${counsel.t && html`<div style=${{ fontSize: "var(--text-sm)", color: "var(--cm-neutral-280)", marginTop: 3, lineHeight: 1.35 }}>${counsel.t}</div>`}
+          ${counsel.u && html`<div style=${{ fontSize: "var(--text-sm)", color: "var(--cm-neutral-280)", marginTop: 2, lineHeight: 1.35 }}>${counsel.u}</div>`}
+          ${counsel.l && html`<div style=${{ fontSize: "var(--text-sm)", color: "var(--cm-neutral-280)", marginTop: 2, lineHeight: 1.35 }}>${counsel.l}</div>`}
+          ${counsel.e && html`<a href=${"mailto:" + counsel.e} style=${{ fontSize: "var(--text-sm)", display: "block", marginTop: 5, wordBreak: "break-all" }}>${counsel.e}</a>`}
+          ${counsel.ph && html`<a href=${"tel:" + counsel.ph.replace(/[^\d+]/g, "")} style=${{ fontSize: "var(--text-sm)", display: "block", marginTop: 3 }}>${counsel.ph}</a>`}
         </div></div>
       ${counsel.e && !pick && html`<a className="gc-esc" href=${"mailto:" + counsel.e + "?subject=" + encodeURIComponent("Legal question: " + f.name)}>Email a question about this function</a>`}
     <//>` : html`<div className="gc-lede">No General Counsel is assigned to this function yet.</div>`}
@@ -1082,7 +1082,7 @@ function TaxonomyManager({ onClose }) {
               const dn = fnCount("areaId", d.id);
               return html`<span key=${d.id} className="chip" style=${{ gap: 6 }} title=${dn ? `Cannot delete ${d.name}. ${dn} function(s) under ${t.name} still use it. Reassign them first.` : undefined}>
                 ${d.name} <span className="sub">(${dn})</span>
-                ${dn === 0 && html`<button className="orm" style=${{ width: 18, height: 18, fontSize: 11 }} aria-label=${"Delete " + d.name} title=${"Delete " + d.name} onClick=${() => setConfirm({ kind: "dm", item: d })}>${"✕"}</button>`}</span>`;
+                ${dn === 0 && html`<button className="orm" style=${{ width: 18, height: 18, fontSize: "var(--text-sm)" }} aria-label=${"Delete " + d.name} title=${"Delete " + d.name} onClick=${() => setConfirm({ kind: "dm", item: d })}>${"✕"}</button>`}</span>`;
             })}
           </div>`}
         </div>`;
@@ -1289,7 +1289,7 @@ function LoadError({ store }) {
       <${Icon} n="alert" s=${34} style=${{ color: "var(--high)" }} />
       <h2 style=${{ margin: "12px 0 6px" }}>The matrix could not be loaded</h2>
       <p>${e.message || String(e)}</p>
-      ${!!hints.length && html`<ul style=${{ margin: "12px 0 0 18px", fontSize: 14, lineHeight: 1.6 }}>${hints.map(h => html`<li key=${h}>${h}</li>`)}</ul>`}
+      ${!!hints.length && html`<ul style=${{ margin: "12px 0 0 18px", fontSize: "var(--text-sm)", lineHeight: 1.6 }}>${hints.map(h => html`<li key=${h}>${h}</li>`)}</ul>`}
       <div style=${{ display: "flex", gap: 8, marginTop: 18 }}>
         <button className="button button-primary" onClick=${store.retry}>Try again</button>
         <a className="button button-secondary-outline" href="?backend=sample">Preview with sample data</a>

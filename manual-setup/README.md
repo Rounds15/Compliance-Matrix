@@ -606,6 +606,21 @@ that need sign-off before live are marked.
   **Needs sign-off before live.**
 - **Home in the menu** comes from the header, not from Main navigation,
   so deleting or hiding the Home page's link there does not remove it.
+- **Type on the DDS scale: a deliberate improvement.** Every font size on
+  the preview is a DDS type token (`--text-xs` 12px, `--text-sm` 14px,
+  `--text-base` 16px, `--text-md` 18px, `--text-lg` 22px and up), where
+  live's stylesheet has many sizes between them (11.5px, 13px, 13.5px,
+  14.5px, 15px, 19px and others). Body and table text is no smaller than
+  14px; labels and eyebrows use 12px. A size between two tokens went to
+  the smaller one, so for example the main menu is 14px (live 15px) and
+  table text that was 13px is now 14px. The DDS reset keeps its relative
+  sizes for `h1`, `small`, `sub`, `sup`, `code` and `kbd`. The DDS
+  stylesheet's own colors are tokens too (`--dds-gray-10` to
+  `--dds-gray-70` and `--dds-highlight` hold its greys), with the same
+  values, so colors look the same. `Check-ManualSetup.ps1` and the tests
+  fail on a font size that is not a token. The rule by rule list is in
+  `design-token-audit.md`. Spacing is pass 2. **Needs sign-off before
+  live.**
 - **The navy strip at 1000px and narrower** wraps onto a second line when
   View as and your name do not fit, and your name's menu opens from the
   strip's right edge. Live's strip scrolls sideways inside itself at
@@ -648,10 +663,13 @@ that need sign-off before live are marked.
   with CSS. Measured against live at 390px and 700px wide: same parts in
   the same places (name, risk area · domain, rating, statute chip, gap
   count, Flagged, owner, unit, avatar), same width and left edge, same
-  colours and type. What cannot match exactly:
-  - Cards are 3px taller: the spacing under the title and around the owner
-    line uses tokens (4px and 12px) where live has 3px and 11px. The gap
-    between the title and the rating badge is 8px, live 10px.
+  colours. What does not match exactly:
+  - The type is on the DDS scale (see Site-wide): the owner's name and
+    unit are 14px (live 12.5px and 13px), so a card can be up to about
+    12px taller than live's.
+  - The spacing under the title and around the owner line uses tokens
+    (4px and 12px) where live has 3px and 11px. The gap between the title
+    and the rating badge is 8px, live 10px.
   - A card whose statute chip and badges wrap onto two lines can differ by
     up to 4px more.
   - On a phone narrower than about 392px, live's cards (360px at least)

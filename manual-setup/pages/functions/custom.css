@@ -49,6 +49,6 @@
   #cm-fn-rows .mx-td-owner .owner { gap: var(--sp-2) }
   #cm-fn-rows .mx-td-owner .av { width: 28px !important; height: 28px !important }
   /* live's card leaves the name and unit unstyled: regular weight, the unit at body size */
-  #cm-fn-rows .mx-td-owner .nm { font-size: 12.5px; font-weight: 400; color: var(--su-black); white-space: normal }
+  #cm-fn-rows .mx-td-owner .nm { font-size: var(--text-sm); font-weight: 400; color: var(--su-black); white-space: normal }
   #cm-fn-rows .mx-td-owner .ti { font-size: var(--text-base); color: var(--su-black); white-space: normal }
 }

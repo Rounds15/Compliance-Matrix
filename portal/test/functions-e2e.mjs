@@ -237,9 +237,19 @@ await session("Parity · phone: the rows as cards, with the same parts", { admin
          than about 392px; this one stays inside (min(360px, 100%)) */
       assert.ok(Math.abs(ba.w - bb.w) <= 2, step + ": card " + i + " width " + ba.w + " vs " + bb.w);
       assert.equal(ba.x, bb.x, step + ": card " + i + " left edge");
-      assert.ok(Math.abs(ba.h - bb.h) <= 5, step + ": card " + i + " height " + ba.h + " vs " + bb.h);
+      /* the preview's type is on the DDS scale (body and table text 14px,
+         labels 12px), so a card can be a little taller than live's */
+      assert.ok(ba.h - bb.h >= -5 && ba.h - bb.h <= 12, step + ": card " + i + " height " + ba.h + " vs " + bb.h);
     });
   }
+  /* every text size in the preview's cards is a DDS type size, and no body
+     or table text is under 14px (labels and eyebrows may be 12px) */
+  const sizes = await pages[0].evaluate(() => [...document.querySelectorAll("#cm-fn-rows > tr:not([hidden]) *")]
+    .filter(el => [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()))
+    .map(el => ({ cls: el.className && el.className.baseVal === undefined ? String(el.className) : "", px: parseFloat(getComputedStyle(el).fontSize) })));
+  const SCALE = [12, 14, 16, 18, 22, 28, 36, 48, 64];
+  for (const { cls, px } of sizes) assert.ok(SCALE.includes(px), "card text ." + cls + " is " + px + "px, not a DDS size");
+  for (const { cls, px } of sizes.filter(s => /\b(fname|nm|ti)\b/.test(s.cls))) assert.ok(px >= 14, "." + cls + " is " + px + "px");
 }, { width: 390 });
 
 await session("Liquid · the page before any script: what Design Studio's canvas shows", { admin: true }, async ({ portal }) => {

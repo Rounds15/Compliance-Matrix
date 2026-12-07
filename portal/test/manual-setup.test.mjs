@@ -150,11 +150,11 @@ const cssSections = () => {
 };
 const lineOf = (text, i) => text.slice(0, i).split("\n").length;
 
-test("DDS: no color values in cm-matrix.css outside the token section (the DDS snapshot is copied as is)", () => {
+test("DDS: no color values in cm-matrix.css outside the token section (the DDS snapshot's own greys are named tokens too)", () => {
   const secs = cssSections();
   assert.ok(secs["2. tokens"] && secs["3. dds"] && secs["8. pages"], "sections found: " + Object.keys(secs));
   for (const [name, text] of Object.entries(secs)) {
-    if (name === "2. tokens" || name === "3. dds") continue;
+    if (name === "2. tokens") continue;
     const hits = [...text.matchAll(HEX)].map(m => m[0] + " at line " + lineOf(text, m.index));
     assert.deepEqual(hits, [], "colors in section " + name);
   }
@@ -164,6 +164,58 @@ test("DDS: no color values in the templates, the pages or our scripts", () => {
   const files = [...readdirSync(join(MS, "web-templates")).map(f => join(MS, "web-templates", f)), ...walk(join(MS, "pages")),
     ...["cm-core.js", "cm-ui.js", "cm-site.js"].map(f => join(WF, f))];
   for (const f of files) assert.deepEqual([...read(f).matchAll(HEX)].map(m => m[0]), [], f);
+});
+
+/* ---- font sizes: every font-size is a type token (--text-xs and up),
+   outside the token definitions. Allowed besides: inherit, a fluid clamp()
+   whose ends are tokens, and the DDS reset's relative sizes, by selector.
+   Checked in cm-matrix.css, each page's custom.css, inline styles in the
+   page copy and templates, and fontSize in our scripts' style objects. */
+const FONT_SIZE_EXCEPTIONS = { "h1": ["2em"], "small": ["80%", "90%"], "sub,sup": ["75%"], "code,kbd": ["1em"], "code": [".88em"] };
+const RAW_LENGTH = /(?<![\w-])\d*\.?\d+(?:px|rem|em|pt|%)(?![\w-])/;
+const fontSizeOk = (sel, prop, value) => {
+  const v = value.replace(/\s*!important\s*$/, "").trim();
+  if (v === "inherit") return true;
+  if (prop === "font-size" && (FONT_SIZE_EXCEPTIONS[sel.replace(/\s+/g, "")] || []).includes(v)) return true;
+  return /var\(--text-[a-z0-9]+\)/.test(v) && !RAW_LENGTH.test(v);
+};
+/* [file, selector, property, value] for each font-size (and font shorthand) */
+const fontSizes = () => {
+  const secs = cssSections();
+  const sheets = [...Object.entries(secs).filter(([n]) => n !== "2. tokens").map(([n, t]) => ["cm-matrix.css " + n, t]),
+    ...walk(join(MS, "pages")).filter(f => /custom\.css$/.test(f)).map(f => [f, read(f)])];
+  const out = [];
+  for (const [f, raw] of sheets) {
+    const css = raw.replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const r of css.matchAll(/([^{}]+)\{([^{}]*)\}/g))
+      for (const d of r[2].matchAll(/(?:^|;)\s*(font-size|font)\s*:\s*([^;]*)/g)) out.push([f, r[1].trim(), d[1], d[2]]);
+  }
+  for (const f of [...walk(join(MS, "pages")).filter(f => /\.(html|js)$/.test(f)), ...readdirSync(join(MS, "web-templates")).map(f => join(MS, "web-templates", f)),
+    ...["cm-ui.js", "cm-site.js", "cm-core.js"].map(f => join(WF, f))]) {
+    const text = read(f);
+    for (const m of text.matchAll(/style="([^"]*)"/g))
+      for (const d of m[1].matchAll(/(?:^|;)\s*(font-size|font)\s*:\s*([^;]*)/g)) out.push([f, "style attribute", d[1], d[2]]);
+    if (f.endsWith(".js"))
+      for (const m of text.matchAll(/\bfontSize\s*:\s*([^,}\n]+)/g)) out.push([f, "style object", "font-size", m[1].replace(/"/g, "")]);
+  }
+  return out;
+};
+
+test("DDS: every font size is a type token (no raw px, rem or em outside the token definitions)", () => {
+  const all = fontSizes();
+  assert.ok(all.length > 200, "font sizes found: " + all.length);
+  const bad = all.filter(([, sel, prop, v]) => !fontSizeOk(sel, prop, v)).map(([f, sel, prop, v]) => f + ": " + sel + " { " + prop + ": " + v.trim() + " }");
+  assert.deepEqual(bad, []);
+});
+
+test("DDS: the font-size check catches raw sizes", () => {
+  assert.equal(fontSizeOk(".x", "font-size", "13.5px"), false);
+  assert.equal(fontSizeOk(".x", "font-size", "calc(var(--text-sm) - 1px)"), false);
+  assert.equal(fontSizeOk(".x", "font-size", "12"), false);
+  assert.equal(fontSizeOk(".x", "font-size", "80%"), false);
+  assert.equal(fontSizeOk("small", "font-size", "80%"), true);
+  assert.equal(fontSizeOk(".x", "font-size", "clamp(var(--text-xl), 4vw, var(--text-3xl))"), true);
+  assert.equal(fontSizeOk(".x", "font-size", "var(--text-sm)!important"), true);
 });
 
 /* the separate-pages CSS (section 8, each page's custom.css and inline styles

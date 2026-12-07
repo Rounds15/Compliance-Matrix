@@ -104,7 +104,7 @@
               const fn = ds.fnById.get(String(d.functionId));
               return html`<div key=${d.id} className="dlmini" role="button" tabIndex=${0} onClick=${() => fn && openFn(fn)} onKeyDown=${e => { if (e.key === "Enter" && fn) openFn(fn); } }>
                 <div style=${ { minWidth: 0, flex: 1 } }>
-                  <div style=${ { fontSize: 14, fontWeight: 700, color: "var(--navy)", lineHeight: 1.3 } }>${d.functionName}</div>
+                  <div style=${ { fontSize: "var(--text-sm)", fontWeight: 700, color: "var(--navy)", lineHeight: 1.3 } }>${d.functionName}</div>
                   <div className="sub">${fmtDate(d.due)} ${"·"} ${d.cadence}</div>
                 </div>
                 <${DuePill} dl=${d} today=${today} />
