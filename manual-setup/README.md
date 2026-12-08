@@ -712,6 +712,77 @@ marker and the site's default Access Denied page as they are.
 
 ---
 
+## Promotion notes: flows and their site settings
+
+The preview's code calls each flow exactly as live does: the same site
+setting, the same request and the same answer. `portal/test/flow-parity.test.mjs`
+checks this on every build (it compares `web-files/cm-core.js` with live's
+source and `web-templates/header.liquid` with live's template). So at
+promotion the flows need only their site settings filled in on the site
+that becomes live. No flow needs editing.
+
+**Flows the browser calls.** The header passes each setting to the page as
+a `data-flow-*` attribute, as live's template does. No page's custom.js
+calls a flow by itself: only the shared `cm-core.js` does.
+
+| Flow | Site setting | Called when | Request | Answer | Same as live |
+|---|---|---|---|---|---|
+| CM - Read list | `ComplianceMatrix/Flow/Read` | Backend `sharepoint` only: loading each list | `{ list, next }` | the list's rows | yes |
+| CM - Write (members) | `ComplianceMatrix/Flow/Write` | Backend `sharepoint` only: a member's change | `{ ops }` | `{ results }` | yes |
+| CM - Write (administrators) | `ComplianceMatrix/Flow/AdminWrite` | Backend `sharepoint` only: an administrator's change | `{ ops }` | `{ results }` | yes |
+| CM - Find person | `ComplianceMatrix/Flow/FindPerson` | Backend `sharepoint` only: "Search the university directory" in the people picker (the shared picker, used by Directory's Add person and Reassign) | `{ q }` | `{ users }` or `{ value }`, each with displayName, mail, jobTitle, department, businessPhones, officeLocation | yes |
+| CM - Process portal action | `ComplianceMatrix/Flow/Action` | Backend `dataverse`: after the CM Portal Action form saves a request (complete or reverse a deadline, close or reopen a gap, raise or resolve a flag, delete a function) | `{ actionId }` | `{ ok, error }` | yes |
+| CM - Add to calendar | `ComplianceMatrix/Flow/Calendar` | Backend `dataverse`: Add to calendar (at most 50 deadlines a request) | `{ actionId }` | `{ ok, error }` | yes |
+
+On the `dataverse` backend the people picker searches the Compliance
+Directory only and hides "Search the university directory", in live and
+the preview alike, so Find person is not called there. Edit on the
+Directory page saves through the backend and does not call Find person.
+
+**Flows no page calls.** These run in Dataverse, so the site's code does
+not reach them, in live or the preview:
+
+| Flow | Trigger | Site setting |
+|---|---|---|
+| CM - Directory Auto-Create | HTTP, `{ contactId }`, called by the two link flows below | its URL goes in `ComplianceMatrix/Flow/DirectoryCreate` |
+| CM - Link directory to contact | a new sign-in (external identity created), Entra ID provider | reads `ComplianceMatrix/Flow/DirectoryCreate` |
+| CM - Link existing sign-ins | run by hand | reads `ComplianceMatrix/Flow/DirectoryCreate` |
+| CM - Link contact to directory | Compliance Directory row changed | none |
+| CM - Directory profile sync | Compliance Directory row changed | none |
+| CM - Sync directory from M365 | a schedule | none |
+
+When someone signs in with no Directory entry, Link directory to contact
+looks up `ComplianceMatrix/Flow/DirectoryCreate` and posts the contact to
+Directory Auto-Create. If the setting is empty, it sends a "not linked"
+notice instead.
+
+**Cautions for Directory Auto-Create:**
+
+- The link flows find the setting by name only (the first row named
+  `ComplianceMatrix/Flow/DirectoryCreate`, with no website filter). So
+  only one site should hold it. Do not add it to the preview. At
+  promotion, keep it on the site that becomes live and remove any second
+  copy.
+- The trigger is a sign-in on any site in the environment. Someone whose
+  first sign-in is on the preview can therefore get a Directory entry from
+  live's flow, in the shared data. This happens on live today too, and the
+  preview's code plays no part in it.
+
+**At promotion, on the site that becomes live:**
+
+1. Keep `ComplianceMatrix/Backend` at the value live uses now, and fill in
+   the flow settings for that backend from live's current values: Read,
+   Write, AdminWrite and FindPerson for `sharepoint`; Action and Calendar
+   for `dataverse`.
+2. On `dataverse`, the site also needs the CM Portal Action basic form
+   and its table permission, as live has them. The preview has none, by design.
+3. Each flow the page calls through `/_api/cloudflow/` must be added to the site (Design Studio
+   > Set up > Cloud flows) with the web roles live gives it, or its call is
+   refused.
+4. `ComplianceMatrix/Flow/DirectoryCreate`: one copy, on the live site.
+
+---
+
 ## Differences from live
 
 What the preview pages do differently from the live single-page Matrix,
