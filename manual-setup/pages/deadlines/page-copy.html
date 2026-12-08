@@ -1,0 +1,95 @@
+<!-- Deadlines: the page copy of the page "Deadlines" (/browse/deadlines/).
+     Paste into Edit code > the page's .webpage.copy.html, replacing the
+     starter content.
+
+     Liquid draws the frame of the page: the heading, both subtitles (the
+     script shows the one for the viewer), the search box, the Scope and
+     Sort lists, the My deadlines / All deadlines switch, the Calendar and
+     List tabs, and the words the script uses for empty views and the
+     calendar's side panel. The filters in the address (?scope=, view=,
+     month=, q=, sort=, all=1) are already set here, so Back from a
+     function opens the page as you left it.
+
+     The page's custom JavaScript draws what depends on dates or on the
+     viewer: the overdue and due-in-30-days pills, the count, the month
+     calendar, the list or cards, due pills, Complete? and Reverse, Add to
+     my calendar, View as and My deadlines / All deadlines.
+
+     Edit the wording here. Keep the ids, the class names and the data-
+     attributes: the script reads them. Edit this page only with Edit code
+     (VS Code for the Web), and check it on the preview site: Design
+     Studio's canvas shows only the header and footer for this page. -->
+{% comment %} ---- the filters in the address, as the script writes them ---- {% endcomment %}
+{% assign cm_scope = request.params.scope | default: "open" %}
+{% assign cm_sort = request.params.sort | default: "due" %}
+{% assign cm_view = request.params.view | default: "" %}
+{% assign cm_q = request.params.q | default: "" %}
+<div id="cm-root" class="cm-app" data-page="Deadlines" data-liquid="1">
+  <div id="cm-sim"></div>
+  <div class="backbar"><div class="wrap">
+    <button class="backbtn" type="button" data-cm-back><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(180deg)" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg>Back</button>
+    <span class="sub">Browse /</span>
+    <span class="sub">Deadlines</span>
+  </div></div>
+  <div id="cm-main" class="screen">
+  <div class="page wrap">
+    <div class="ph">
+      {% comment %} The subtitle: the first part for Admin view or All deadlines, the second for everyone else, then the reminder line {% endcomment %}
+      <div><div class="eyebrow">Browse</div><h1>Deadlines</h1>
+        <p><span data-cm-sub="all" hidden>Every recurring and one-off due date in the matrix.</span><span data-cm-sub="mine">Due dates for the functions you are in the Accountability Structure for.</span> Reminder emails go out automatically at 90, 30, and 0 days, then weekly once overdue.</p></div>
+      <div class="ph-r" id="cm-dl-pills"></div>
+    </div>
+
+    <div class="fbar">
+      <div class="srch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M20.5 20.5 16 16"></path></svg>
+        <input id="cm-dl-q" placeholder="Search deadlines, functions, owners..." aria-label="Search deadlines" value="{{ cm_q | escape }}"></div>
+      <select class="fs" id="cm-dl-scope" aria-label="Scope">
+        <option value="open"{% if cm_scope == "open" %} selected{% endif %}>Open</option>
+        <option value="late"{% if cm_scope == "late" %} selected{% endif %}>Overdue only</option>
+        <option value="done"{% if cm_scope == "done" %} selected{% endif %}>Completed</option>
+        <option value="all"{% if cm_scope == "all" %} selected{% endif %}>All</option>
+      </select>
+      {% comment %} Sort: the list view only {% endcomment %}
+      <select class="fs" id="cm-dl-sort" aria-label="Sort"{% if cm_view != "list" %} hidden{% endif %}>
+        <option value="due"{% if cm_sort == "due" %} selected{% endif %}>Sort by due date</option>
+        <option value="owner"{% if cm_sort == "owner" %} selected{% endif %}>Sort by owner</option>
+        <option value="cadence"{% if cm_sort == "cadence" %} selected{% endif %}>Sort by cadence</option>
+      </select>
+      {% comment %} My deadlines / All deadlines: for administrators in User view; the script shows it {% endcomment %}
+      <div class="dl-all" id="cm-dl-all" role="group" aria-label="Whose deadlines" hidden>
+        <button type="button" class="button button-sm button-secondary" data-all="0" aria-pressed="true">My deadlines</button>
+        <button type="button" class="button button-sm button-ghost" data-all="1" aria-pressed="false">All deadlines</button>
+      </div>
+      <span class="count" id="cm-dl-count"></span>
+      <div class="vt" role="tablist" aria-label="View">
+        <button type="button" role="tab" data-view="calendar" aria-selected="{% if cm_view == 'list' %}false{% else %}true{% endif %}" class="button button-sm {% if cm_view == 'list' %}button-ghost{% else %}button-secondary{% endif %}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v15H4zM4 10h16M9 3v4M15 3v4"></path></svg>Calendar</button>
+        <button type="button" role="tab" data-view="list" aria-selected="{% if cm_view == 'list' %}true{% else %}false{% endif %}" class="button button-sm {% if cm_view == 'list' %}button-secondary{% else %}button-ghost{% endif %}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>List</button>
+      </div>
+    </div>
+
+    {% comment %} The calendar or the list: drawn by the script once the deadlines load {% endcomment %}
+    <div id="cm-dl-body">
+      <div data-cm-liquid style="padding-top:calc(var(--s-1) * 15);padding-bottom:calc(var(--s-1) * 20);text-align:center">
+        <span class="cm-spin lg" aria-hidden="true"></span>
+        <h2 style="margin:var(--s-4) 0 calc(var(--s-1) * 1.5)">Loading the Compliance Matrix</h2>
+        <p class="sub">Reading from Dataverse.</p>
+      </div>
+    </div>
+
+    {% comment %} Words the script shows. Change the text; keep each data-word. {% endcomment %}
+    <div id="cm-dl-words" hidden>
+      <span data-word="list-empty-title">Nothing here</span>
+      <span data-word="list-empty-sub">No deadlines match this filter.</span>
+      <span data-word="cal-empty-title">Nothing scheduled</span>
+      <span data-word="cal-empty-sub">No deadlines match this filter.</span>
+      <span data-word="coming-up">Coming up</span>
+      <span data-word="nothing-ahead">Nothing ahead</span>
+      <span data-word="nothing-ahead-sub">No upcoming deadlines in this view</span>
+      <span data-word="no-day">No deadlines on the selected day.</span>
+      <span data-word="add-list">Add these deadlines to my calendar</span>
+      <span data-word="add-month">Add this month to my calendar</span>
+    </div>
+  </div>
+  </div>
+  <noscript><p style="font-family:var(--font-body);font-size:var(--text-base);padding:var(--s-7);color:var(--su-blue)">The Compliance Matrix needs JavaScript. Turn it on for this site.</p></noscript>
+</div>

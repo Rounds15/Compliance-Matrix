@@ -32,7 +32,7 @@ manual-setup/
 | 1 | Home (the Matrix home) | `/` (the site's own Home page) | the site's root | none | unrestricted; signed-out visitors go to sign in | **ready** |
 | 2 | Browse | `/browse/` (`browse`), sent on to `/browse/functions/` by a Redirect | Main navigation | Home | Authenticated Users, Administrators | **ready** (no code) |
 | 3 | Compliance Functions | `/browse/functions/` (`functions`), `?q=&area=&domain=&risk=&status=&mine=1&lens=&page=` | Main navigation, under Browse | Browse | from Browse | **ready** (Liquid) |
-| 4 | Deadlines | `/browse/deadlines/` (`deadlines`) | Main navigation, under Browse | Browse | from Browse | to come |
+| 4 | Deadlines | `/browse/deadlines/` (`deadlines`), `?scope=&view=&month=&q=&sort=&all=1` | Main navigation, under Browse | Browse | from Browse | **ready** (Liquid) |
 | 5 | Directory | `/browse/directory/` (`directory`), `?person=` | Main navigation, under Browse | Browse | from Browse | to come |
 | 6 | Risk and Reporting | `/risk/` (`risk`) | Main navigation | Home | Authenticated Users, Administrators | to come |
 | 7 | Gap Tracker | `/risk/gaps/` (`gaps`) | Main navigation, under Risk and Reporting | Risk and Reporting | from Risk and Reporting | to come |
@@ -648,6 +648,56 @@ administrator:
   the matrix" with Browse functions.
 - F12 > Console: no red errors.
 
+## Step 7. Page 4: Deadlines (`/browse/deadlines/`)
+
+1. Design Studio > Pages > + Page: name **Deadlines**, parent **Browse**,
+   in Main navigation under Browse. Straight away, open its **Page
+   settings** and set **Partial URL** to `deadlines` (Design Studio names
+   it after the title otherwise). If the address still is not
+   `/browse/deadlines/`, also set the Partial URL on the page's English
+   localized content in Power Pages Management (see the handoff guide).
+   Page settings > Permissions: leave it inheriting from Browse
+   (Authenticated Users, Administrators).
+2. Deadlines > **Edit code**. Replace each file's content:
+   - the page's `.webpage.copy.html`: `pages/deadlines/page-copy.html`
+   - the page's `customjs.js`: `pages/deadlines/custom.js`
+   - the page's `customcss.css`: `pages/deadlines/custom.css`
+   Save each file (Ctrl S).
+3. Open `/browse/deadlines/` on the preview site in a second window and
+   refresh it.
+
+No web file changes, so `ComplianceMatrix/AssetVersion` stays as it is.
+The deadlines come from the Web API (Compliance Deadline, with the
+functions and people the page shell already reads); the table permissions
+in step 1 cover them. **No new permission or site setting is needed.**
+
+**How to check page 4, on the preview site**, signed in as an
+administrator:
+
+- The page opens on this month's calendar with today picked, the
+  subtitle, "n overdue" and "n due in 30 days", and "n items".
+- Previous, Today and Next change the month; a day with deadlines lists
+  them on the right; with no day picked, Coming up shows the next five.
+- List: the table, with due pills and Complete?. Narrow the window to
+  900px or less: cards. On a phone the page opens on the list.
+- Scope, Sort and the search box change the rows and the count. "n
+  overdue" opens Overdue only, as a list.
+- Viewing as: in User view, My deadlines and All deadlines appear; in
+  Admin view each deadline in the matrix shows; View as a person shows
+  theirs.
+- The address follows the filters (for example
+  `/browse/deadlines/?scope=all&view=list&sort=owner`). Open a deadline,
+  then Back: the same view comes back.
+- Home's "Due within 90 days" and "Past due today", the menu, Function
+  Detail's "See all deadlines" and an old `/#/deadlines` link open this
+  page.
+- Complete? or Reverse with a reason: "This is the preview site, so this
+  change was not saved." The page stays as it was.
+- Add this month to my calendar: a calendar file downloads, and
+  administrators see live's note that no Outlook invite was sent because
+  `ComplianceMatrix/Flow/Calendar` is empty.
+- F12 > Console: no red errors.
+
 ---
 
 ## Differences from live
@@ -775,6 +825,25 @@ that need sign-off before live are marked.
 - **Type on the DDS scale** (see Site-wide): an owner's "Role · Primary"
   line can wrap onto two lines in a narrow card where live's fits on one.
 
+### Deadlines
+
+- **The filters are in the address** (`scope`, `view`, `month`, `q`,
+  `sort`, `all=1` for All deadlines), as on Compliance Functions, so Back
+  from a function, a reload or a shared link opens the same view. Live
+  keeps them only while the screen is open, so it starts again from Open,
+  this month and the calendar. A month from the address opens with no day
+  picked (as after Previous or Next); this month opens with today picked,
+  as live. **Needs sign-off before live.**
+- **While the data loads**, the heading, filters and tabs are already on
+  the page, with "Loading the Compliance Matrix" where the calendar goes.
+  Live shows its loading screen in place of the whole page.
+- **Type on the DDS scale** (see Site-wide): function names in the
+  calendar's day cells are larger than live's, so a long name is cut off
+  sooner (for example "Gainful Employment..." where live fits "Gainful
+  Employment Disclosure").
+- Spacing in the script uses tokens, with a `calc()` of a token where
+  live's value falls between two, so it matches.
+
 ---
 
 ## Handoff guide: rules for this site
@@ -786,6 +855,22 @@ that need sign-off before live are marked.
   site header** or **Edit site footer**: they rewrite the Header and Footer
   web templates, which hold the Matrix's header and footer. Edit those
   templates in Power Pages Management.
+- **Set a new page's Partial URL straight away.** When you create a page
+  in Design Studio, open its **Page settings** and set **Partial URL**
+  (for example `deadlines`) before anything else: Design Studio names it
+  after the title otherwise. If the address is still wrong, open Power
+  Pages Management > Web Pages > the page > its English **localized
+  content** record, and set the same Partial URL there too. This has
+  happened on each page so far.
+- **Deadlines: what to edit where.** In the page copy: the heading
+  ("Deadlines"), the eyebrow, both subtitles and the reminder line, the
+  search box's placeholder, the Scope and Sort options, My deadlines and
+  All deadlines, the Calendar and List tabs, and the words in
+  `#cm-dl-words` (the empty views, Coming up, Nothing ahead, the two Add
+  to my calendar buttons). In `custom.js`: the rows and cards, the
+  calendar, the side panel, the pills, the count, and the wording with
+  numbers in it ("n overdue", "n deadlines this month", "The next n in
+  this view").
 - **Write page copies to read easily by hand.** Put Liquid where it reads
   naturally, including inside tags: `data-id="{{ cm_id }}"`,
   `class="risk {{ cm_risk | escape }}"`, `<tr ...{% if forloop.index > 15 %}
