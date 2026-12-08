@@ -1,6 +1,6 @@
 /* The rest of the preview site's Liquid pages (manual-setup/pages:
    directory, executive-team, gap-tracker, risk-dashboard, reporting,
-   flagged-for-review, definitions, no-access) against the React screens
+   flagged-for-review, definitions) against the React screens
    they replace (the single-page build at /matrix/#/...), in the same mock
    site with the same rows (functions-data.mjs, deadlines-data.mjs). Each
    parity check does the same thing on both pages and compares what a
@@ -310,43 +310,22 @@ await session("Restricted pages · View as someone without administrator rights 
   }
 });
 
-await session("Restricted pages · someone who is not an administrator goes to No Access, as the Access Denied site marker sends them", { admin: false }, async ({ portal, open }) => {
+await session("Restricted pages · someone who is not an administrator goes to the default Access Denied page, as the Access Denied site marker sends them", { admin: false }, async ({ portal, open }) => {
   for (const key of ["risk", "reporting", "flags"]) {
     const page = await open();
     await page.goto(portal.base + PAGES[key][0] + "?tab=data");
-    await page.waitForURL(/\/no-access\/\?ReturnUrl=/);
+    await page.waitForURL(/\/access-denied\/\?ReturnUrl=/);
     assert.equal(new URL(page.url()).searchParams.get("ReturnUrl"), PAGES[key][0] + "?tab=data");
-    await page.waitForSelector("#cm-live", { state: "attached" });
-    const react = await open();
-    await react.goto(portal.base + "/matrix/#/" + PAGES[key][1]);
-    await react.waitForSelector(".page .eyebrow");
-    await page.waitForTimeout(200);
-    assert.deepEqual(await seen(page), await seen(react), key + ": No Access against live's No access");
-    const s = await seen(page);
-    assert.ok(s.lines[1].includes("Risk and Reporting is limited to compliance office staff. If you need access, contact the Office of Compliance and Enterprise Risk Management."));
-    assert.ok(!s.buttons.includes("Switch to Admin view"));
-    await page.locator(".page button", { hasText: "Back to Home" }).click();
-    await page.waitForURL(u => new URL(u).pathname === "/");
-    await page.close(); await react.close();
+    assert.equal(await page.locator("#mainContent h1").innerText(), "Access denied");
+    await page.close();
   }
   /* the menu leaves the administrators' pages out */
   const home = await open();
   await home.goto(portal.base + "/browse/functions/");
   const links = await home.locator("a[href='/risk/dashboard/'], a[href='/risk/reporting/'], a[href='/risk/flags/']").count();
   assert.equal(links, 0);
-});
-
-await session("No Access · an administrator who opens it gets live's first message, and Switch to Admin view goes back", { admin: true }, async ({ portal, open }) => {
-  const page = await open();
-  await page.goto(portal.base + "/no-access/?ReturnUrl=" + encodeURIComponent("/risk/dashboard/"));
-  await page.waitForSelector("#cm-live", { state: "attached" });
-  await page.waitForTimeout(300);
-  const s = await seen(page);
-  assert.ok(s.lines[1].includes("You are previewing the matrix as someone without administrator rights. Switch Viewing as back to Admin view to see this screen."), s.lines[1].join(" | "));
-  await page.locator(".page button", { hasText: "Switch to Admin view" }).click();
-  await page.waitForURL(/\/risk\/dashboard\/$/);
-  await ready(page, "risk");
-  assert.equal(await page.locator(".util-role select").inputValue(), "Admin");
+  /* and no Matrix page links to a No Access page */
+  assert.equal(await home.locator("a[href*='no-access']").count(), 0);
 });
 
 await session("Reporting · parity: the three tabs, and the tab in the address", { admin: true }, async ({ portal, open }) => {

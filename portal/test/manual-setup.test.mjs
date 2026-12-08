@@ -104,7 +104,7 @@ test("roles: the site's own Authenticated Users and Administrators, no separate 
     assert.ok(["Authenticated Users", "Administrators"].includes(role), r[1] + r[2] + ": " + role);
   const list = readme.split("## Page list")[1].split("\n---")[0];
   const pages = [...list.matchAll(/^\| \d+ \|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|/gm)];
-  assert.ok(pages.length >= 14);
+  assert.ok(pages.length >= 13);
   for (const r of pages) {
     const who = r[5].trim();
     assert.ok(/^(unrestricted|from |Authenticated Users, Administrators$|Administrators$|Authenticated Users$)/.test(who), r[1] + ": " + who);

@@ -63,9 +63,11 @@ const MS_PAGES = {
   "/": "home", "/browse/": "browse", "/browse/functions/": "functions", "/browse/deadlines/": "deadlines",
   "/browse/directory/": "directory", "/risk/": "risk-and-reporting", "/risk/gaps/": "gap-tracker", "/risk/dashboard/": "risk-dashboard",
   "/risk/reporting/": "reporting", "/risk/flags/": "flagged-for-review", "/executive-team/": "executive-team", "/function/": "function-detail",
-  "/definitions/": "definitions", "/no-access/": "no-access",
-  /* a page of the site that is not a Matrix page (null: a stand-in body) */
-  "/profile": null
+  "/definitions/": "definitions",
+  /* pages of the site that are not Matrix pages (null: a stand-in body):
+     Profile, and the starter site's default Access Denied page, which the
+     Access Denied site marker points at */
+  "/profile": null, "/access-denied/": null
 };
 const MS_ADMIN_ONLY = ["/risk/dashboard/", "/risk/reporting/", "/risk/flags/"];
 const SP_SCHEMA = JSON.parse(readFileSync(join(HERE, "sp-schema.json"), "utf8"));
@@ -569,9 +571,10 @@ export async function startPortal({ backend = "sharepoint", admin = true, user =
     const REDIRECTS = { "/browse/": "/browse/functions/", "/risk/": "/risk/gaps/" };
     if (REDIRECTS[path]) { res.writeHead(302, { Location: REDIRECTS[path] }); return res.end(); }
     /* a page the viewer's web roles cannot open: Power Pages sends them to the
-       page the Access Denied site marker points at, with where they were going */
+       page the Access Denied site marker points at (the starter site's
+       default Access Denied page), with where they were going */
     if (MS_ADMIN_ONLY.includes(path) && !admin) {
-      res.writeHead(302, { Location: "/no-access/?ReturnUrl=" + encodeURIComponent(path + url.search) });
+      res.writeHead(302, { Location: "/access-denied/?ReturnUrl=" + encodeURIComponent(path + url.search) });
       return res.end();
     }
     /* a page of the list not written yet: a placeholder, as an empty page would be */
@@ -588,7 +591,7 @@ export async function startPortal({ backend = "sharepoint", admin = true, user =
     const ctx = { user: userCtx(), settings, weblinks: links, website: { id: "11111111-2222-4333-8444-555555555555", name: "Compliance Matrix Preview" },
       request: { path, path_and_query: path + url.search, params: Object.fromEntries(url.searchParams) }, __fetchxml: fetchxml };
     let main;
-    if (folder === null) main = "<h1>Profile</h1>";
+    if (folder === null) main = path === "/access-denied/" ? "<h1>Access denied</h1><p>Power Pages' default Access Denied page.</p>" : "<h1>Profile</h1>";
     else {
       const dir = join(MS, "pages", folder);
       const copy = await liquid.parseAndRender(readFileSync(join(dir, "page-copy.html"), "utf8"), ctx);

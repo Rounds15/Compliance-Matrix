@@ -4,8 +4,10 @@ For the **Compliance Matrix Preview** site only. Nothing here touches the
 live site (Syracuse Compliance Matrix), any flow, any table or any record.
 
 Create the pages in this order. Each section gives the page's name,
-parent, menu placement, exact Partial URL, permissions, any Redirect or
-site marker, which file goes where, and what to check.
+parent, menu placement, exact Partial URL, permissions, any Redirect,
+which file goes where, and what to check. There is no No Access page:
+the site's default Access Denied page and its Access Denied site marker
+stay as they are.
 
 **For each page, the same three steps:**
 
@@ -24,9 +26,11 @@ site marker, which file goes where, and what to check.
    Then clear the cache (`/_services/about` > Clear cache) and open the
    page on the preview site in a second window.
 
-**Web files: no changes in this build.** `cm-core.js`, `cm-ui.js`,
-`cm-vendor.js`, `cm-matrix.css` and the templates stay as they are, so
-`ComplianceMatrix/AssetVersion` stays as it is. **No new site settings**,
+**Web files: one change, before the pages.** `cm-ui.js` drops the unused
+`/no-access/` address from its page list. Replace the web file
+`cm-ui.js` (under Home) with `web-files/cm-ui.js`, raise
+`ComplianceMatrix/AssetVersion` by one, and clear the cache. The other
+web files and the templates stay as they are. **No new site settings**,
 no new table permissions: the pages read the tables the shared files
 already read.
 
@@ -36,51 +40,7 @@ in the Administrators web role, or a private window signed in as one.
 
 ---
 
-## 1. No Access, and the Access Denied site marker
-
-Created first, so the administrators' pages (sections 7 to 9) have
-somewhere to send everyone else.
-
-| | |
-|---|---|
-| Page name | **No Access** |
-| Parent | Home |
-| Menu | **Other pages** (not in Main navigation) |
-| Partial URL | `no-access` (address `/no-access/`) |
-| Permissions | Restricted to **Authenticated Users** |
-| Files | `pages/no-access/` |
-| Redirect | none |
-
-**Site marker** (Power Pages Management, website picker: **Compliance
-Matrix Preview**) > Site Markers:
-
-1. Open the marker named **Access Denied** whose Website is Compliance
-   Matrix Preview. Check the Website column before you change it: the
-   live site has its own Access Denied marker, which must stay as it is.
-2. Set **Page** to **No Access**. Save. Leave the starter "Access
-   Denied" page in place.
-3. If the preview site has no Access Denied marker, + New: Name `Access
-   Denied`, Website Compliance Matrix Preview, Page No Access.
-4. Clear the cache.
-
-Power Pages then sends anyone who opens a page their web roles do not
-allow to `/no-access/?ReturnUrl=<the page>`.
-
-**Checks:**
-
-1. Open `/no-access/` as an administrator: "Administrator access
-   required", the message that starts "You are previewing the matrix as
-   someone without administrator rights", and **Switch to Admin view**.
-2. Open `/no-access/?ReturnUrl=/risk/dashboard/`: the backbar reads
-   "Risk and Reporting / No access".
-3. Back to Home opens Home.
-4. F12 > Console: no red errors.
-
-(The redirect itself is checked in section 7, once a page is restricted.)
-
----
-
-## 2. Directory
+## 1. Directory
 
 | | |
 |---|---|
@@ -109,13 +69,13 @@ allow to `/no-access/?ReturnUrl=<the page>`.
 
 ---
 
-## 3. Executive Team
+## 2. Executive Team
 
 | | |
 |---|---|
 | Page name | **Executive Team** |
 | Parent | Home |
-| Menu | Main navigation, top level. Once Risk and Reporting exists (section 5), drag Executive Team after it, as live's menu |
+| Menu | Main navigation, top level. Once Risk and Reporting exists (section 4), drag Executive Team after it, as live's menu |
 | Partial URL | `executive-team` (address `/executive-team/`) |
 | Permissions | Restricted to **Authenticated Users** and **Administrators** |
 | Files | `pages/executive-team/` |
@@ -134,7 +94,7 @@ allow to `/no-access/?ReturnUrl=<the page>`.
 
 ---
 
-## 4. Definitions
+## 3. Definitions
 
 | | |
 |---|---|
@@ -159,9 +119,9 @@ allow to `/no-access/?ReturnUrl=<the page>`.
 
 ---
 
-## 5. Risk and Reporting (menu heading), then 6. Gap Tracker, then its Redirect
+## 4. Risk and Reporting (menu heading), then 5. Gap Tracker, then its Redirect
 
-### 5. Risk and Reporting
+### 4. Risk and Reporting
 
 | | |
 |---|---|
@@ -173,7 +133,7 @@ allow to `/no-access/?ReturnUrl=<the page>`.
 | Files | none: leave its content empty, as Browse |
 | Redirect | to Gap Tracker, below, once Gap Tracker exists |
 
-### 6. Gap Tracker
+### 5. Gap Tracker
 
 | | |
 |---|---|
@@ -207,7 +167,7 @@ with that form as its Inbound URL, as for Browse.
 2. Viewing as Admin view: the subtitle "Every open compliance gap across
    the institution...", the four figures, Open gaps by risk area, and
    "n flagged for review" at the top right (it opens Flagged for Review
-   once section 9 is done).
+   once section 8 is done).
 3. Closed, and the risk level list, change the cards; the address
    follows (`?tab=closed&level=High`). Reload: the same view.
 4. A gap opens its dialog. Type a closure note > Mark as closed: "This
@@ -219,7 +179,7 @@ with that form as its Inbound URL, as for Browse.
 
 ---
 
-## 7. Risk Dashboard
+## 6. Risk Dashboard
 
 | | |
 |---|---|
@@ -229,7 +189,7 @@ with that form as its Inbound URL, as for Browse.
 | Partial URL | `dashboard` (address `/risk/dashboard/`) |
 | Permissions | **Restricted to Administrators only** (turn off inheriting, then select only Administrators) |
 | Files | `pages/risk-dashboard/` |
-| Redirect | none (the Access Denied marker, section 1, handles everyone else) |
+| Redirect | none. Leave the Access Denied site marker as it is: it sends everyone else to the site's default Access Denied page |
 
 **Checks:**
 
@@ -242,13 +202,13 @@ with that form as its Inbound URL, as for Browse.
    "Administrator access required" and the backbar reads "Risk and
    Reporting / No access". Switch to Admin view: the dashboard comes back.
 4. As someone who is not an administrator: Risk Dashboard is not in the
-   menu, and opening `/risk/dashboard/` lands on `/no-access/` with
-   "Risk and Reporting is limited to compliance office staff..." and Back
-   to Home.
+   menu, and opening `/risk/dashboard/` lands on the site's default
+   Access Denied page (Power Pages' own wording), with `?ReturnUrl=` in
+   the address.
 
 ---
 
-## 8. Reporting
+## 7. Reporting
 
 | | |
 |---|---|
@@ -269,11 +229,11 @@ with that form as its Inbound URL, as for Browse.
    compliance-deadlines.ics, compliance-gaps.csv,
    compliance-ownership.csv).
 4. As someone who is not an administrator: `/risk/reporting/` lands on
-   `/no-access/`.
+   the default Access Denied page.
 
 ---
 
-## 9. Flagged for Review
+## 8. Flagged for Review
 
 | | |
 |---|---|
@@ -294,7 +254,7 @@ with that form as its Inbound URL, as for Browse.
    The flag stays.
 4. The Gap Tracker's "n flagged for review" opens this page.
 5. As someone who is not an administrator: `/risk/flags/` lands on
-   `/no-access/`.
+   the default Access Denied page.
 
 ---
 

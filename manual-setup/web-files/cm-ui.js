@@ -1159,7 +1159,6 @@ const PAGES = {
   Reporting: "/risk/reporting/",
   "Flagged Items": "/risk/flags/",
   Definitions: "/definitions/",
-  NoAccess: "/no-access/",
   Function: "/function/"
 };
 

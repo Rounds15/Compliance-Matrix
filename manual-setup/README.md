@@ -42,7 +42,6 @@ manual-setup/
 | 11 | Executive Team | `/executive-team/` (`executive-team`), `?sort=port` | Main navigation | Home | Authenticated Users, Administrators | **ready** (Liquid) |
 | 12 | Function Detail | `/function/?id=<function ID>` (`function`), `?new=1` for New function | Other pages | Home | Authenticated Users, Administrators | **ready** (Liquid) |
 | 13 | Definitions | `/definitions/` (`definitions`) | Other pages | Home | Authenticated Users, Administrators | **ready** (Liquid) |
-| 14 | No Access | `/no-access/` (`no-access`) | Other pages | Home | Authenticated Users | **ready** (Liquid) |
 
 The addresses are also in `PAGES` at the top of the page shell in
 `web-files/cm-ui.js`. Change both together.
@@ -273,8 +272,8 @@ altogether; if one exists already, clear its value.
 No Web API setting for su_portalaction, contact or su_archive. No CM
 Portal Action basic form on this site.
 
-The Access Denied site marker (pointing at the No Access page) comes with
-page 14.
+The Access Denied site marker stays as the starter site set it, on the
+site's default Access Denied page: there is no No Access page.
 
 **How to check step 1:** Site Settings, filtered to `ComplianceMatrix/Flow`:
 no row has a value. Table permissions: open each one; only Read is ticked.
@@ -373,7 +372,7 @@ Notes) and save. A file is then served at `/<partial URL>` under Home, or
 |---|---|---|---|
 | `cm-vendor.js` | `web-files/cm-vendor.js` | Home | React 18.3.1, ReactDOM, htm. Not edited by hand. |
 | `cm-core.js` | `web-files/cm-core.js` | Home | data access (Dataverse, SharePoint, sample), dates, risk, deadlines, the data model, exports. No React components. |
-| `cm-ui.js` | `web-files/cm-ui.js` | Home | shared UI: icons, dialogs, the people picker, quick search, complete and reverse, editors, No Access, and the page shell (`mountPage`, page addresses, Back, View as) |
+| `cm-ui.js` | `web-files/cm-ui.js` | Home | shared UI: icons, dialogs, the people picker, quick search, complete and reverse, editors, the "Administrator access required" message, and the page shell (`mountPage`, page addresses, Back, View as) |
 | `cm-site.js` | `web-files/cm-site.js` | Home | the header's menus, phone menu and Search keys, on every page |
 | `cm-matrix.css` | `web-files/cm-matrix.css` | CM Assets | the stylesheet, every page, served at `/cm-assets/cm-matrix.css` |
 | `cm-block-s.png` | `web-files/cm-block-s.png` | Home | Block S |
@@ -698,17 +697,18 @@ administrator:
   `ComplianceMatrix/Flow/Calendar` is empty.
 - F12 > Console: no red errors.
 
-## Step 8. Pages 5 to 11, 13 and 14: the rest of the site
+## Step 8. Pages 5 to 11 and 13: the rest of the site
 
-Follow `DEPLOY-CHECKLIST.md`, one section per page, in its order: No
-Access and the Access Denied site marker first, then Directory,
-Executive Team, Definitions, Risk and Reporting with Gap Tracker and its
+Follow `DEPLOY-CHECKLIST.md`, one section per page, in its order:
+Directory, Executive Team, Definitions, Risk and Reporting with Gap Tracker and its
 Redirect, then the administrators' pages (Risk Dashboard, Reporting,
 Flagged for Review). Each section gives the page's name, parent, menu
 placement, Partial URL, permissions, files, and what to check.
 
-No web file changes, so `ComplianceMatrix/AssetVersion` stays as it is.
-No new site settings or table permissions.
+One web file change first: `cm-ui.js` (it drops the unused
+`/no-access/` address), so raise `ComplianceMatrix/AssetVersion` by one.
+No new site settings or table permissions. Leave the Access Denied site
+marker and the site's default Access Denied page as they are.
 
 ---
 
@@ -887,19 +887,20 @@ that need sign-off before live are marked.
 - **The menu label is Flagged Items**, as live's menu; the page heading
   and backbar say Flagged for Review, as live.
 
-### Restricted pages and No Access
+### Restricted pages and Access Denied
 
 - **Someone who is not an administrator** never sees Risk Dashboard,
   Reporting or Flagged for Review: Power Pages leaves them out of the
-  menu and sends a typed address to No Access (`/no-access/?ReturnUrl=`).
-  Live draws "Administrator access required" in place of the screen, with
-  the same words. **Needs sign-off before live** (see Site-wide).
+  menu and sends a typed address to the site's default Access Denied
+  page (`?ReturnUrl=` in the address). **The access-denied message there
+  is Power Pages' default wording**, not live's "Administrator access
+  required" and "Risk and Reporting is limited to compliance office
+  staff..." text, and the page has the site's header and footer but no
+  Matrix backbar. Live draws its message in place of the screen. **Needs
+  sign-off before live** (see Site-wide).
 - **An administrator using View as** someone without administrator
-  rights sees "Administrator access required" in place of the page, as
-  live, and Switch to Admin view brings it back. On the No Access page
-  itself, Switch to Admin view also opens the page they were going to.
-- The No Access backbar shows "Risk and Reporting /" only when the page
-  they were going to is under `/risk/`, read from the address.
+  rights sees live's "Administrator access required" in place of the
+  page, as live, and Switch to Admin view brings it back.
 
 ### Definitions
 
@@ -957,7 +958,7 @@ that need sign-off before live are marked.
   heading, eyebrow and subtitle, the filter labels and their options'
   wording (keep each `value`), the tabs' names, fixed text such as
   Reporting's report list, model notes and exports, Definitions' terms,
-  the Risk Dashboard's section and signal names, both No Access messages,
+  the Risk Dashboard's section and signal names,
   and the words in each `#cm-...-words` list (empty lists and similar).
   In `custom.js`: anything with a number or a name from the data in it
   (rows, cards, figures, counts, the heat map, the profile, dialogs, "n
