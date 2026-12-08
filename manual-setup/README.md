@@ -715,6 +715,9 @@ marker and the site's default Access Denied page as they are.
 
 ## Promotion notes: flows and their site settings
 
+The plan for replacing the live site (options, timeline, rollback and
+launch-day checks) is in `PROMOTION-PLAN.md`.
+
 The preview's code calls each flow exactly as live does: the same site
 setting, the same request and the same answer. `portal/test/flow-parity.test.mjs`
 checks this on every build (it compares `web-files/cm-core.js` with live's
