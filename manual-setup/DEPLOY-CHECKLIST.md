@@ -26,11 +26,13 @@ stay as they are.
    Then clear the cache (`/_services/about` > Clear cache) and open the
    page on the preview site in a second window.
 
-**Web files: one change, before the pages.** `cm-ui.js` drops the unused
-`/no-access/` address from its page list. Replace the web file
-`cm-ui.js` (under Home) with `web-files/cm-ui.js`, raise
-`ComplianceMatrix/AssetVersion` by one, and clear the cache. The other
-web files and the templates stay as they are. **No new site settings**,
+**Web files and the header, before the pages.** `cm-ui.js` drops the
+unused `/no-access/` address from its page list and names the Reports
+page (`/risk/reports/`). Replace the web file `cm-ui.js` (under Home) with
+`web-files/cm-ui.js`, and the Header web template's Source with
+`web-templates/header.liquid` (it gives `/risk/reports/` its menu icon and
+description). Raise `ComplianceMatrix/AssetVersion` by one, and clear the
+cache. The other web files and the Footer stay as they are. **No new site settings**,
 no new table permissions: the pages read the tables the shared files
 already read.
 
@@ -208,27 +210,38 @@ with that form as its Inbound URL, as for Browse.
 
 ---
 
-## 7. Reporting
+## 7. Reports
 
 | | |
 |---|---|
-| Page name | **Reporting** |
+| Page name | **Reports** |
 | Parent | **Risk and Reporting** |
 | Menu | Main navigation, under Risk and Reporting (third) |
-| Partial URL | `reporting` (address `/risk/reporting/`) |
+| Partial URL | `reports` (address `/risk/reports/`) |
 | Permissions | **Restricted to Administrators only** |
-| Files | `pages/reporting/` |
+| Files | `pages/reports/` |
 | Site settings | none new. It reads `ComplianceMatrix/PowerBIUrl` and `ComplianceMatrix/PowerBIEmbedUrl` if you set them later; until then Open in Power BI goes to `https://app.powerbi.com` and the frame shows how to set the embed link. |
+
+**If you already created this page as Reporting:** in Design Studio,
+rename it **Reports**, and in Page settings set Partial URL to `reports`
+(and on its English localized content too, if the address stays
+`/risk/reporting/`). Check that the menu under Risk and Reporting now
+says Reports; if it still says Reporting, rename that link in Design
+Studio > Pages > Main navigation. Then paste the three files from
+`pages/reports/` again: the page copy's heading and backbar, and the
+script's page name, changed.
 
 **Checks:**
 
-1. Embedded report, Datasets and connection, and Exports switch; the
+1. The heading and the backbar say Reports, and the address is
+   `/risk/reports/`. `/#/reporting` opens this page.
+2. Embedded report, Datasets and connection, and Exports switch; the
    address follows (`?tab=data`, `?tab=export`).
-2. Datasets and connection: a Rows figure beside each table.
-3. Exports: each Download saves a file (compliance-matrix.csv,
+3. Datasets and connection: a Rows figure beside each table.
+4. Exports: each Download saves a file (compliance-matrix.csv,
    compliance-deadlines.ics, compliance-gaps.csv,
    compliance-ownership.csv).
-4. As someone who is not an administrator: `/risk/reporting/` lands on
+5. As someone who is not an administrator: `/risk/reports/` lands on
    the default Access Denied page.
 
 ---
@@ -261,7 +274,7 @@ with that form as its Inbound URL, as for Browse.
 ## After the last page
 
 - Menu order under Risk and Reporting: Gap Tracker, Risk Dashboard,
-  Reporting, Flagged Items. Top level: Browse, Risk and Reporting,
+  Reports, Flagged Items. Top level: Browse, Risk and Reporting,
   Executive Team (Home is drawn by the header).
 - Home's links: "Open gaps" opens the Gap Tracker, the Risk Dashboard
   card opens the dashboard, "Open the directory" opens Directory.

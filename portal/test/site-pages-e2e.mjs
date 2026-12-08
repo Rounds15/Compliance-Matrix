@@ -1,5 +1,5 @@
 /* The rest of the preview site's Liquid pages (manual-setup/pages:
-   directory, executive-team, gap-tracker, risk-dashboard, reporting,
+   directory, executive-team, gap-tracker, risk-dashboard, reports,
    flagged-for-review, definitions) against the React screens
    they replace (the single-page build at /matrix/#/...), in the same mock
    site with the same rows (functions-data.mjs, deadlines-data.mjs). Each
@@ -64,7 +64,7 @@ const PAGES = {
   executives: ["/executive-team/", "executives", ".et-card, .page .empty"],
   gaps: ["/risk/gaps/", "gaps", ".page .g-stat"],
   risk: ["/risk/dashboard/", "risk", ".heat, .cm-panel h2"],
-  reporting: ["/risk/reporting/", "reporting", ".page .tabs"],
+  reports: ["/risk/reports/", "reporting", ".page .tabs"],
   flags: ["/risk/flags/", "flags", ".page .g-stat, .cm-panel h2"],
   definitions: ["/definitions/", "definitions", ".df-stat .n:not(:empty)"]
 };
@@ -109,9 +109,13 @@ const seen = page => page.evaluate(() => {
     pills: root ? [...root.querySelectorAll(".pill, .chip, .stat")].filter(vis).map(p => p.className + " " + p.innerText.trim()) : []
   };
 });
+/* pages the preview renamed on purpose (README, Differences from live):
+   live's line, then the preview's */
+const RENAMED = new Map([["Reporting", "Reports"]]);
 async function both(pages, step, what) {
   for (const p of pages) { await step(p); await p.waitForTimeout(120); }
   const [a, b] = [await seen(pages[0]), await seen(pages[1])];
+  b.lines = b.lines.map(ls => ls.map(l => RENAMED.get(l) || l));
   if (process.env.DBG && JSON.stringify(a) !== JSON.stringify(b)) console.log("URLS", pages.map(p => p.url()), await pages[1].evaluate(() => document.body.innerText.slice(0, 500)));
   assert.deepEqual(a, b, "Liquid page and React screen differ after: " + what);
   return a;
@@ -289,7 +293,7 @@ await session("Gap Tracker · Mark as closed and Reopen gap are refused with the
   await toast(page, NOT_SAVED);
 }, { allow: /\/_api\// });
 
-/* ================= Risk Dashboard, Reporting, Flagged for Review ================= */
+/* ================= Risk Dashboard, Reports, Flagged for Review ================= */
 
 await session("Risk Dashboard · parity: figures, heat map, a cell's functions", { admin: true }, async ({ portal, open }) => {
   const pages = [await openLiquid(open, portal, "risk"), await openReact(open, portal, "risk")];
@@ -300,7 +304,7 @@ await session("Risk Dashboard · parity: figures, heat map, a cell's functions",
 });
 
 await session("Restricted pages · View as someone without administrator rights shows No access; Switch to Admin view brings the page back", { admin: true }, async ({ portal, open }) => {
-  for (const key of ["risk", "reporting", "flags"]) {
+  for (const key of ["risk", "reports", "flags"]) {
     const pages = [await openLiquid(open, portal, key), await openReact(open, portal, key)];
     const a = await both(pages, viewAs("p:" + G(111)), key + ": View as Ben Okafor");
     assert.deepEqual(a.lines[0].slice(-2), ["Risk and Reporting /", "No access"], a.lines[0].join(" | "));
@@ -311,7 +315,7 @@ await session("Restricted pages · View as someone without administrator rights 
 });
 
 await session("Restricted pages · someone who is not an administrator goes to the default Access Denied page, as the Access Denied site marker sends them", { admin: false }, async ({ portal, open }) => {
-  for (const key of ["risk", "reporting", "flags"]) {
+  for (const key of ["risk", "reports", "flags"]) {
     const page = await open();
     await page.goto(portal.base + PAGES[key][0] + "?tab=data");
     await page.waitForURL(/\/access-denied\/\?ReturnUrl=/);
@@ -322,15 +326,18 @@ await session("Restricted pages · someone who is not an administrator goes to t
   /* the menu leaves the administrators' pages out */
   const home = await open();
   await home.goto(portal.base + "/browse/functions/");
-  const links = await home.locator("a[href='/risk/dashboard/'], a[href='/risk/reporting/'], a[href='/risk/flags/']").count();
+  const links = await home.locator("a[href='/risk/dashboard/'], a[href='/risk/reports/'], a[href='/risk/flags/']").count();
   assert.equal(links, 0);
   /* and no Matrix page links to a No Access page */
   assert.equal(await home.locator("a[href*='no-access']").count(), 0);
 });
 
-await session("Reporting · parity: the three tabs, and the tab in the address", { admin: true }, async ({ portal, open }) => {
-  const pages = [await openLiquid(open, portal, "reporting"), await openReact(open, portal, "reporting")];
-  await both(pages, nothing, "loading");
+await session("Reports · parity: the three tabs, and the tab in the address", { admin: true }, async ({ portal, open }) => {
+  const pages = [await openLiquid(open, portal, "reports"), await openReact(open, portal, "reports")];
+  const first = await both(pages, nothing, "loading");
+  /* the page is Reports (live: Reporting), in the heading and the backbar */
+  assert.deepEqual(first.lines[0].slice(-2), ["Risk and Reporting /", "Reports"]);
+  assert.equal(await pages[0].locator(".page h1").innerText(), "Reports");
   await both(pages, click(".tabs .tab", "Datasets and connection"), "Datasets and connection");
   await both(pages, click(".tabs .tab", "Exports"), "Exports");
   assert.equal(params(pages[0]).tab, "export");
@@ -339,12 +346,12 @@ await session("Reporting · parity: the three tabs, and the tab in the address",
   const [ics] = await Promise.all([pages[0].waitForEvent("download"), pages[0].locator(".page button", { hasText: "Download" }).nth(1).click()]);
   assert.equal(ics.suggestedFilename(), "compliance-deadlines.ics");
   await both(pages, click(".tabs .tab", "Embedded report"), "Embedded report");
-  const reopened = await openLiquid(open, portal, "reporting", "?tab=data");
+  const reopened = await openLiquid(open, portal, "reports", "?tab=data");
   assert.equal(await reopened.locator(".tabs .tab.on").innerText(), "Datasets and connection");
 });
 
-await session("Reporting · with the embed setting, the report shows in the frame and Open in Power BI uses the report address", { admin: true, settings: { "ComplianceMatrix/PowerBIUrl": "https://app.powerbi.com/groups/x", "ComplianceMatrix/PowerBIEmbedUrl": "about:blank#embed" } }, async ({ portal, open }) => {
-  const pages = [await openLiquid(open, portal, "reporting"), await openReact(open, portal, "reporting")];
+await session("Reports · with the embed setting, the report shows in the frame and Open in Power BI uses the report address", { admin: true, settings: { "ComplianceMatrix/PowerBIUrl": "https://app.powerbi.com/groups/x", "ComplianceMatrix/PowerBIEmbedUrl": "about:blank#embed" } }, async ({ portal, open }) => {
+  const pages = [await openLiquid(open, portal, "reports"), await openReact(open, portal, "reports")];
   await both(pages, nothing, "loading");
   for (const p of pages) {
     assert.equal(await p.locator("iframe.pbi-live").getAttribute("src"), "about:blank#embed");
@@ -390,6 +397,14 @@ await session("Risk and Reporting · the Redirect sends /risk/ to the Gap Tracke
   await page.goto(portal.base + "/risk/");
   await page.waitForURL(/\/risk\/gaps\/$/);
   await ready(page, "gaps");
+});
+
+await session("Reports · live's old address #/reporting opens /risk/reports/", { admin: true }, async ({ portal, open }) => {
+  const page = await open();
+  await page.goto(portal.base + "/#/reporting");
+  await page.waitForURL(/\/risk\/reports\/$/);
+  await ready(page, "reports");
+  assert.equal(await page.locator(".page h1").innerText(), "Reports");
 });
 
 await browser.close();

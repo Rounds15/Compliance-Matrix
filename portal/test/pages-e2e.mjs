@@ -80,7 +80,7 @@ await session("Header · menus from Main navigation, current page, dropdowns ope
   await page.keyboard.press("Escape");
   assert.equal(await page.locator(".menu:not([hidden])").count(), 0);
   await page.locator("button.navbtn", { hasText: "Risk and Reporting" }).click();
-  assert.deepEqual(await page.locator(".menu:not([hidden]) .mi-t").allInnerTexts(), ["Gap Tracker", "Risk Dashboard", "Reporting", "Flagged Items"]);
+  assert.deepEqual(await page.locator(".menu:not([hidden]) .mi-t").allInnerTexts(), ["Gap Tracker", "Risk Dashboard", "Reports", "Flagged Items"]);
   await page.mouse.click(5, 600);
   assert.equal(await page.locator(".menu:not([hidden])").count(), 0);
 });
@@ -213,7 +213,7 @@ await session("Footer · the live Matrix's columns, Home at /", { admin: true },
   const cols = await page.locator(".ftr .cols > div").evaluateAll(ds => ds.filter(d => d.querySelector(":scope > .fh")).map(d => [d.querySelector(".fh").textContent.trim(), [...d.querySelectorAll(":scope > a")].map(a => a.textContent.trim() + " " + a.getAttribute("href"))]));
   assert.deepEqual(cols.slice(1), [
     ["Browse", ["Compliance Functions /browse/functions/", "Deadlines /browse/deadlines/", "Directory /browse/directory/", "Executive Team /executive-team/", "Definitions /definitions/"]],
-    ["Risk and Reporting", ["Gap Tracker /risk/gaps/", "Risk Dashboard /risk/dashboard/", "Reporting /risk/reporting/", "Flagged Items /risk/flags/"]],
+    ["Risk and Reporting", ["Gap Tracker /risk/gaps/", "Risk Dashboard /risk/dashboard/", "Reports /risk/reports/", "Flagged Items /risk/flags/"]],
     ["This site", ["Home /"]],
     ["Resources", ["Compliance Home Page https://finance.syr.edu/office-of-compliance/", "University Policies https://policies.syr.edu/policies/", "Report a Concern https://finance.syr.edu/office-of-compliance/confidential-hotline/", "Power BI Reports https://app.powerbi.com"]]
   ]);

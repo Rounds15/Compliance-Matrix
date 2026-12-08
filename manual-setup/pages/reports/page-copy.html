@@ -1,4 +1,4 @@
-<!-- Reporting: the page copy of the page "Reporting" (/risk/reporting/).
+<!-- Reports: the page copy of the page "Reports" (/risk/reports/).
      Paste into Edit code > the page's .webpage.copy.html, replacing the
      starter content.
 
@@ -24,17 +24,17 @@
 {% unless cm_tab == "data" or cm_tab == "export" %}{% assign cm_tab = "embed" %}{% endunless %}
 {% assign cm_pbi = settings['ComplianceMatrix/PowerBIUrl'] | default: 'https://app.powerbi.com' %}
 {% assign cm_embed = settings['ComplianceMatrix/PowerBIEmbedUrl'] %}
-<div id="cm-root" class="cm-app" data-page="Reporting" data-liquid="1">
+<div id="cm-root" class="cm-app" data-page="Reports" data-liquid="1">
   <div id="cm-sim"></div>
   <div class="backbar"><div class="wrap">
     <button class="backbtn" type="button" data-cm-back><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(180deg)" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg>Back</button>
     <span class="sub">Risk and Reporting /</span>
-    <span class="sub" id="cm-title">Reporting</span>
+    <span class="sub" id="cm-title">Reports</span>
   </div></div>
   <div id="cm-main" class="screen">
   <div class="page wrap">
     <div class="ph">
-      <div><div class="eyebrow">Risk and Reporting · Administrator</div><h1>Reporting</h1>
+      <div><div class="eyebrow">Risk and Reporting · Administrator</div><h1>Reports</h1>
         <p>The matrix is the system of record; Power BI is the visualization layer. Reports connect straight to the Dataverse tables, so leadership never sees a stale copy.</p></div>
       <div class="ph-r"><a class="button button-primary button-sm" href="{{ cm_pbi | escape }}" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-8.5 8.5M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg>Open in Power BI</a></div>
     </div>

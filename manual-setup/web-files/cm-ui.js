@@ -256,7 +256,7 @@ const BROWSE = [
 const RISK = [
   { screen: "Gap Tracker", title: "Gap Tracker", desc: "Open gaps and closure workflow", icon: "alert" },
   { screen: "Risk Dashboard", title: "Risk Dashboard", desc: "Heat map and risk rollups", icon: "chart" },
-  { screen: "Reporting", title: "Reporting", desc: "Power BI datasets and exports", icon: "layers" },
+  { screen: "Reports", title: "Reports", desc: "Power BI datasets and exports", icon: "layers" },
   { screen: "Flagged Items", title: "Flagged Items", desc: "Functions flagged for compliance review", icon: "flag" }
 ];
 
@@ -322,7 +322,7 @@ function Palette({ onClose }) {
     const t = q.trim().toLowerCase();
     const has = s => String(s || "").toLowerCase().includes(t);
     /* only offer screens the viewer can open */
-    const allowed = s => (s.screen === "Flagged Items" ? adminUi : s.screen === "Risk Dashboard" || s.screen === "Reporting" ? fullAccess : true);
+    const allowed = s => (s.screen === "Flagged Items" ? adminUi : s.screen === "Risk Dashboard" || s.screen === "Reports" ? fullAccess : true);
     const screens = SCREENS.filter(allowed).filter(s => !t || has(s.title) || has(s.desc))
       .map(s => ({ kind: "Go to", key: "s:" + s.screen, s, run: () => go(s.screen) }));
     /* the rest of the site, from its web link set */
@@ -1156,7 +1156,7 @@ const PAGES = {
   "Executive Team": "/executive-team/",
   "Gap Tracker": "/risk/gaps/",
   "Risk Dashboard": "/risk/dashboard/",
-  Reporting: "/risk/reporting/",
+  Reports: "/risk/reports/",
   "Flagged Items": "/risk/flags/",
   Definitions: "/definitions/",
   Function: "/function/"
@@ -1210,7 +1210,7 @@ function pageUrl(screen, opts = {}) {
    bookmarks and from calendar invitations. The Home page ("/") sends them
    to the new page. */
 const OLD = { definitions: "Definitions", functions: "Functions", deadlines: "Deadlines", directory: "Directory",
-  executives: "Executive Team", gaps: "Gap Tracker", risk: "Risk Dashboard", reporting: "Reporting", flags: "Flagged Items" };
+  executives: "Executive Team", gaps: "Gap Tracker", risk: "Risk Dashboard", reporting: "Reports", flags: "Flagged Items" };
 function oldHashUrl(hash) {
   const h = String(hash || "").replace(/^#\/?/, "");
   if (!h) return null;
@@ -1427,7 +1427,7 @@ function whenReady(fn) {
      screen     the screen's name, as in PAGES ("Home", "Deadlines", ...)
      Body       the screen's component
      access     "admin" (Flagged for Review) or "full" (Risk Dashboard,
-                Reporting): who may see it while an administrator uses
+                Reports): who may see it while an administrator uses
                 View as; leave out for everyone
      backbar    false on Home and Function Detail, which have their own
      parentUrl  where Back goes when there is no earlier Matrix page */

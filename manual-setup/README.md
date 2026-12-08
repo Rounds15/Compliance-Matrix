@@ -37,7 +37,7 @@ manual-setup/
 | 6 | Risk and Reporting | `/risk/` (`risk`) | Main navigation | Home | Authenticated Users, Administrators | **ready** (no code; a Redirect to Gap Tracker) |
 | 7 | Gap Tracker | `/risk/gaps/` (`gaps`), `?tab=closed&level=` | Main navigation, under Risk and Reporting | Risk and Reporting | from Risk and Reporting | **ready** (Liquid) |
 | 8 | Compliance Risk Dashboard | `/risk/dashboard/` (`dashboard`) | Main navigation, under Risk and Reporting | Risk and Reporting | Administrators | **ready** (Liquid) |
-| 9 | Reporting | `/risk/reporting/` (`reporting`), `?tab=data` or `?tab=export` | Main navigation, under Risk and Reporting | Risk and Reporting | Administrators | **ready** (Liquid) |
+| 9 | Reports | `/risk/reports/` (`reports`), `?tab=data` or `?tab=export` | Main navigation, under Risk and Reporting | Risk and Reporting | Administrators | **ready** (Liquid) |
 | 10 | Flagged for Review | `/risk/flags/` (`flags`) | Main navigation, under Risk and Reporting | Risk and Reporting | Administrators | **ready** (Liquid); menu label Flagged Items |
 | 11 | Executive Team | `/executive-team/` (`executive-team`), `?sort=port` | Main navigation | Home | Authenticated Users, Administrators | **ready** (Liquid) |
 | 12 | Function Detail | `/function/?id=<function ID>` (`function`), `?new=1` for New function | Other pages | Home | Authenticated Users, Administrators | **ready** (Liquid) |
@@ -58,7 +58,7 @@ old `#/...` addresses once they arrive at `/`.
 site's own Authenticated Users role, which Power Pages gives to each
 signed-in contact; there is no separate testers role.
 
-**Needs sign-off before live:** Risk Dashboard, Reporting and Flagged for
+**Needs sign-off before live:** Risk Dashboard, Reports and Flagged for
 Review are restricted pages here, so Power Pages leaves them out of the
 menu for anyone who is not an administrator. Today's live menu shows all
 four Risk and Reporting items to everyone (parity spec, open question 1).
@@ -701,12 +701,13 @@ administrator:
 
 Follow `DEPLOY-CHECKLIST.md`, one section per page, in its order:
 Directory, Executive Team, Definitions, Risk and Reporting with Gap Tracker and its
-Redirect, then the administrators' pages (Risk Dashboard, Reporting,
+Redirect, then the administrators' pages (Risk Dashboard, Reports,
 Flagged for Review). Each section gives the page's name, parent, menu
 placement, Partial URL, permissions, files, and what to check.
 
-One web file change first: `cm-ui.js` (it drops the unused
-`/no-access/` address), so raise `ComplianceMatrix/AssetVersion` by one.
+First, `cm-ui.js` (it drops the unused `/no-access/` address and names
+the Reports page) and the Header template (the Reports menu icon and
+description), so raise `ComplianceMatrix/AssetVersion` by one.
 No new site settings or table permissions. Leave the Access Denied site
 marker and the site's default Access Denied page as they are.
 
@@ -793,7 +794,7 @@ that need sign-off before live are marked.
 
 - The Matrix home is the site's Home page (`/`), not `/compliance-matrix/`.
   Live needs a redirect when this goes there (Page list, above).
-- Risk Dashboard, Reporting and Flagged for Review are restricted pages,
+- Risk Dashboard, Reports and Flagged for Review are restricted pages,
   so the menu leaves them out for people who are not administrators.
   **Needs sign-off before live.**
 - **Home in the menu** comes from the header, not from Main navigation,
@@ -942,8 +943,13 @@ that need sign-off before live are marked.
   says "the sample" when it runs on sample data, which the preview site
   never does.
 
-### Reporting
+### Reports
 
+- **The page is Reports, not Reporting**: the menu label, the heading and
+  the backbar say Reports, and its address is `/risk/reports/` (Partial
+  URL `reports`). Live's screen is Reporting (`#/reporting`). Live's old
+  address `#/reporting` opens `/risk/reports/`. The menu heading stays
+  Risk and Reporting, as live.
 - **The subtitle names the Dataverse tables**, and Datasets and
   connection lists the Dataverse tables and connection steps. Live names
   whichever backend its site uses (SharePoint lists on live today), so
@@ -961,7 +967,7 @@ that need sign-off before live are marked.
 ### Restricted pages and Access Denied
 
 - **Someone who is not an administrator** never sees Risk Dashboard,
-  Reporting or Flagged for Review: Power Pages leaves them out of the
+  Reports or Flagged for Review: Power Pages leaves them out of the
   menu and sends a typed address to the site's default Access Denied
   page (`?ReturnUrl=` in the address). **The access-denied message there
   is Power Pages' default wording**, not live's "Administrator access
@@ -1028,7 +1034,7 @@ that need sign-off before live are marked.
 - **The other pages: what to edit where.** In each page copy: the
   heading, eyebrow and subtitle, the filter labels and their options'
   wording (keep each `value`), the tabs' names, fixed text such as
-  Reporting's report list, model notes and exports, Definitions' terms,
+  Reports' report list, model notes and exports, Definitions' terms,
   the Risk Dashboard's section and signal names,
   and the words in each `#cm-...-words` list (empty lists and similar).
   In `custom.js`: anything with a number or a name from the data in it
@@ -1048,7 +1054,7 @@ that need sign-off before live are marked.
 - After editing a web file, raise `ComplianceMatrix/AssetVersion` by one
   and clear the cache (`/_services/about` > Clear cache), so browsers and
   the site fetch the new file.
-- Risk Dashboard, Reporting and Flagged for Review are restricted pages on
+- Risk Dashboard, Reports and Flagged for Review are restricted pages on
   the preview. This differs from live's current menu and needs sign-off
   before it goes to live.
 

@@ -1,5 +1,5 @@
-/* Reporting: the custom JavaScript of the Power Pages page "Reporting"
-   (/risk/reporting/). Paste into the page's Edit code > JavaScript.
+/* Reports: the custom JavaScript of the Power Pages page "Reports"
+   (/risk/reports/). Paste into the page's Edit code > JavaScript.
 
    Liquid in the page copy draws nearly all of the page (the heading, Open
    in Power BI, the tabs, the embedded report, the report list, the
@@ -36,7 +36,7 @@
     });
   }
 
-  function ReportingLive() {
+  function ReportsLive() {
     const { ds, today, fullAccess } = useApp();
     const [tab, setTab] = useState(tabFromUrl);
     const denied = !!ds && !fullAccess;
@@ -54,7 +54,7 @@
       const host = window.location.hostname || "syr.edu";
       const RUN = {
         matrix: () => download("compliance-matrix.csv", matrixCsv(ds), "text/csv;charset=utf-8"),
-        /* Reporting opens only for administrators, who get every deadline */
+        /* Reports opens only for administrators, who get every deadline */
         calendar: () => download("compliance-deadlines.ics", deadlinesIcs(ds.allDeadlines.filter(d => d.due && d.status !== "Completed"), host), "text/calendar;charset=utf-8"),
         gaps: () => download("compliance-gaps.csv", gapsCsv(ds, today), "text/csv;charset=utf-8"),
         ownership: () => download("compliance-ownership.csv", ownershipCsv(ds), "text/csv;charset=utf-8")
@@ -84,5 +84,5 @@
     return null;
   }
 
-  mountLiquidPage({ screen: "Reporting", Live: ReportingLive, parentUrl: "/risk/gaps/" });
+  mountLiquidPage({ screen: "Reports", Live: ReportsLive, parentUrl: "/risk/gaps/" });
 })();

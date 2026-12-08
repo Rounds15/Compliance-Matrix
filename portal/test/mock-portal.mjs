@@ -62,14 +62,14 @@ const MS_TYPES = { js: "text/javascript", css: "text/css", png: "image/png", svg
 const MS_PAGES = {
   "/": "home", "/browse/": "browse", "/browse/functions/": "functions", "/browse/deadlines/": "deadlines",
   "/browse/directory/": "directory", "/risk/": "risk-and-reporting", "/risk/gaps/": "gap-tracker", "/risk/dashboard/": "risk-dashboard",
-  "/risk/reporting/": "reporting", "/risk/flags/": "flagged-for-review", "/executive-team/": "executive-team", "/function/": "function-detail",
+  "/risk/reports/": "reports", "/risk/flags/": "flagged-for-review", "/executive-team/": "executive-team", "/function/": "function-detail",
   "/definitions/": "definitions",
   /* pages of the site that are not Matrix pages (null: a stand-in body):
      Profile, and the starter site's default Access Denied page, which the
      Access Denied site marker points at */
   "/profile": null, "/access-denied/": null
 };
-const MS_ADMIN_ONLY = ["/risk/dashboard/", "/risk/reporting/", "/risk/flags/"];
+const MS_ADMIN_ONLY = ["/risk/dashboard/", "/risk/reports/", "/risk/flags/"];
 const SP_SCHEMA = JSON.parse(readFileSync(join(HERE, "sp-schema.json"), "utf8"));
 const DV_SCHEMA = JSON.parse(readFileSync(join(HERE, "dv-schema.json"), "utf8"));
 const TOKEN = "mock-antiforgery-token";
@@ -529,7 +529,7 @@ export async function startPortal({ backend = "sharepoint", admin = true, user =
     return { Default: { weblinks: [
       ...(navWithoutHome ? [] : [{ name: "Home", url: "/", weblinks: [] }]),
       { name: "Browse", url: "/browse/", weblinks: kids([["Compliance Functions", "/browse/functions/"], ["Deadlines", "/browse/deadlines/"], ["Directory", "/browse/directory/"]]) },
-      { name: "Risk and Reporting", url: "/risk/", weblinks: kids([["Gap Tracker", "/risk/gaps/"], ["Risk Dashboard", "/risk/dashboard/"], ["Reporting", "/risk/reporting/"], ["Flagged Items", "/risk/flags/"]]) },
+      { name: "Risk and Reporting", url: "/risk/", weblinks: kids([["Gap Tracker", "/risk/gaps/"], ["Risk Dashboard", "/risk/dashboard/"], ["Reports", "/risk/reports/"], ["Flagged Items", "/risk/flags/"]]) },
       { name: "Executive Team", url: "/executive-team/", weblinks: [] }] } };
   };
   const pagesRoute = async (url, res) => {
