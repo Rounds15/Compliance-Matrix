@@ -1,0 +1,52 @@
+<!-- Flagged for Review: the page copy of the page "Flagged for Review"
+     (/risk/flags/). Paste into Edit code > the page's .webpage.copy.html,
+     replacing the starter content.
+
+     Administrators only: the page's permissions keep everyone else out,
+     and Power Pages sends them to No Access. An administrator using View
+     as someone without administrator rights sees No access here too (the
+     script does that).
+
+     Liquid draws the frame of the page: the heading and the words the
+     script uses. The page's custom JavaScript draws the figures, the list
+     of flagged functions (oldest first), the selected function's flags
+     with their age in business days, and Resolve.
+
+     Edit the wording here. Keep the ids, the class names and the data-
+     attributes: the script reads them. Edit this page only with Edit code
+     (VS Code for the Web), and check it on the preview site. -->
+<div id="cm-root" class="cm-app" data-page="Flagged Items" data-liquid="1">
+  <div id="cm-sim"></div>
+  <div class="backbar"><div class="wrap">
+    <button class="backbtn" type="button" data-cm-back><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(180deg)" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg>Back</button>
+    <span class="sub">Risk and Reporting /</span>
+    <span class="sub" id="cm-title">Flagged for Review</span>
+  </div></div>
+  <div id="cm-main" class="screen">
+  <div class="page wrap">
+    <div class="ph">
+      <div><div class="eyebrow">Risk and Reporting · Administrator</div><h1>Flagged for Review</h1>
+        <p>Functions with open flags from owners. The response target is five business days from the flag date. Functions clear from this list when their last open flag is resolved.</p></div>
+    </div>
+
+    {% comment %} The figures, the flagged functions and their flags: drawn by the script once the flags load {% endcomment %}
+    <div id="cm-fl-body">
+      <div data-cm-liquid style="padding-top:calc(var(--s-1) * 15);padding-bottom:calc(var(--s-1) * 20);text-align:center">
+        <span class="cm-spin lg" aria-hidden="true"></span>
+        <h2 style="margin:var(--s-4) 0 calc(var(--s-1) * 1.5)">Loading the Compliance Matrix</h2>
+        <p class="sub">Reading from Dataverse.</p>
+      </div>
+    </div>
+
+    {% comment %} Words the script shows. Change the text; keep each data-word. {% endcomment %}
+    <div id="cm-fl-words" hidden>
+      <span data-word="empty-title">No open flags</span>
+      <span data-word="empty-sub">Anyone can flag a function for review from its detail page.</span>
+      <span data-word="list-head">Flagged functions</span>
+    </div>
+  </div>
+  {% comment %} No access, for an administrator using View as: drawn by the script {% endcomment %}
+  <div id="cm-noaccess"></div>
+  </div>
+  <noscript><p style="font-family:var(--font-body);font-size:var(--text-base);padding:var(--s-7);color:var(--su-blue)">The Compliance Matrix needs JavaScript. Turn it on for this site.</p></noscript>
+</div>

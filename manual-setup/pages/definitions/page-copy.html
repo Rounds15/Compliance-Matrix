@@ -1,0 +1,136 @@
+<!-- Definitions: the page copy of the page "Definitions" (/definitions/).
+     Paste into Edit code > the page's .webpage.copy.html, replacing the
+     starter content.
+
+     Liquid draws the whole page: the heading, On this page, and each
+     section's terms, worded as in the canvas app (DefinitionsScreen). The
+     page's custom JavaScript adds the four figures under the heading (they
+     come from the data), highlights the section you are reading in On this
+     page, and scrolls to a section when you select it.
+
+     Edit the wording here. To add a term, copy a whole df-term block. Keep
+     the ids, the class names and the data- attributes: the script reads
+     them. Edit this page only with Edit code (VS Code for the Web), and
+     check it on the preview site. -->
+<div id="cm-root" class="cm-app" data-page="Definitions" data-liquid="1">
+  <div id="cm-sim"></div>
+  <div class="backbar"><div class="wrap">
+    <button class="backbtn" type="button" data-cm-back><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(180deg)" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg>Back</button>
+    <span class="sub">Definitions</span>
+  </div></div>
+  <div id="cm-main" class="screen">
+  <div class="page wrap df-page">
+    <div class="ph">
+      <div><div class="eyebrow">Start here</div><h1>Definitions</h1>
+        <p>The vocabulary of the Compliance Matrix: what it is, why the university built it, and precisely what each term on every screen means.</p></div>
+    </div>
+    <div class="df-split">
+      <nav class="df-nav" aria-label="On this page">
+        <div class="df-nav-h">On this page</div>
+        <button type="button" class="df-nav-i on" data-section="structure" aria-current="true">Structure</button>
+        <button type="button" class="df-nav-i" data-section="people">People and ownership</button>
+        <button type="button" class="df-nav-i" data-section="record">The record</button>
+        <button type="button" class="df-nav-i" data-section="risk">Risk, gaps and flags</button>
+      </nav>
+      <div class="df-body">
+        {% comment %} The figures: the script puts in each number and opens Compliance Functions with the matching lens {% endcomment %}
+        <div class="df-stats" id="cm-df-stats" style="margin-top:0;margin-bottom:calc(var(--s-1) * 6.5)" hidden>
+          <button type="button" class="df-stat" data-lens="flat"><span class="n" data-stat="functions"></span><span class="l">Compliance functions</span></button>
+          <button type="button" class="df-stat" data-lens="topic"><span class="n" data-stat="areas"></span><span class="l">Risk areas</span></button>
+          <button type="button" class="df-stat" data-lens="area"><span class="n" data-stat="domains"></span><span class="l">Domains</span></button>
+          <button type="button" class="df-stat" data-lens="statute"><span class="n" data-stat="statutes"></span><span class="l">Distinct statutes and standards</span></button>
+        </div>
+      <section id="df-structure" class="df-sect">
+        <h2>Structure</h2>
+        <dl class="df-dl">
+          <div class="df-term">
+            <dt>Risk Area (Level 1)</dt>
+            <dd>One of the university's core segments of institutional exposure, spanning academics, operations, finance, safety, and reputation. In the matrix, it is the broadest level a function is organized under, so that compliance obligations and institutional risk are described in common terms.</dd>
+          </div>
+          <div class="df-term">
+            <dt>Domain (Level 2)</dt>
+            <dd>A high level compliance category that organizes related compliance functions and obligations within a common Risk Area, providing a framework for assessing compliance responsibilities, controls, and risks across the institution.</dd>
+          </div>
+          <div class="df-term">
+            <dt>Compliance Function (Level 3)</dt>
+            <dd>Each Compliance Function is a single regulatory obligation. Each Compliance Function has its own record with its own ownership chain and where applicable, a regulatory deadline.</dd>
+          </div>
+        </dl>
+      </section>
+      <section id="df-people" class="df-sect">
+        <h2>People and ownership</h2>
+        <dl class="df-dl">
+          <div class="df-term">
+            <dt>Accountability Structure</dt>
+            <dd>The designated administrative roles responsible for executive oversight, unit management, and operational compliance.</dd>
+          </div>
+          <div class="df-term">
+            <dt>Executive Owner</dt>
+            <dd>The senior leader accountable for the obligation at the University level.</dd>
+          </div>
+          <div class="df-term">
+            <dt>Unit Owner</dt>
+            <dd>The leader who oversees the obligation within their department or office.</dd>
+          </div>
+          <div class="df-term">
+            <dt>Compliance Owner</dt>
+            <dd>The person in the department or office who handles the day-to-day work of meeting the obligation; serves as the primary contact for the Office of Compliance on questions about the obligation.</dd>
+          </div>
+          <div class="df-term">
+            <dt>General Counsel</dt>
+            <dd>The attorney who provides legal interpretation of an obligation, including what the source authority requires.</dd>
+          </div>
+        </dl>
+      </section>
+      <section id="df-record" class="df-sect">
+        <h2>The record</h2>
+        <dl class="df-dl">
+          <div class="df-term">
+            <dt>Statute</dt>
+            <dd>The law, regulation, or standard that gives rise to the obligation, such as the Jeanne Clery Act, the Family Educational Rights and Privacy Act, or the Middle States Standards for Accreditation. Accreditor standards and athletic association bylaws carry the same type of obligation.</dd>
+          </div>
+          <div class="df-term">
+            <dt>Citation</dt>
+            <dd>The specific provision within the source authority that establishes the obligation, such as 20 U.S.C. 1092(f), 34 CFR 99.7, or NCAA Bylaw 14.8.</dd>
+          </div>
+          <div class="df-term">
+            <dt>Requirement</dt>
+            <dd>A plain-language statement of the action the obligation calls for, expressed in the University's own terms rather than the wording of the source.</dd>
+          </div>
+          <div class="df-term">
+            <dt>Reporting Requirement</dt>
+            <dd>The output an obligation calls for, whether produced, filed, published, or retained.</dd>
+          </div>
+          <div class="df-term">
+            <dt>Deadline and Cadence</dt>
+            <dd>When an obligation comes due, whether as a fixed date, a recurring cycle, or triggered by an event.</dd>
+          </div>
+        </dl>
+      </section>
+      <section id="df-risk" class="df-sect">
+        <h2>Risk, gaps and flags</h2>
+        <dl class="df-dl">
+          <div class="df-term">
+            <dt>Compliance Risk Rating</dt>
+            <dd>A measure of the university's compliance exposure for a function, based on the state of its compliance program and the regulatory risk that follows. The Office of Compliance uses a 3-point scale (High, Moderate, Low) to rate compliance risk.<div class="df-risk" style="margin-top:var(--s-3)"><div class="df-risk-r"><span class="p" style="background:var(--high)">High</span></div><div class="df-risk-r"><span class="p" style="background:var(--cm-risk-moderate)">Moderate</span></div><div class="df-risk-r"><span class="p" style="background:var(--cm-risk-low)">Low</span></div></div></dd>
+          </div>
+          <div class="df-term">
+            <dt>Gap</dt>
+            <dd>A shortfall between what an obligation calls for and current practice, recorded so it can be tracked and closed.</dd>
+          </div>
+          <div class="df-term">
+            <dt>Open Gap</dt>
+            <dd>A gap that has not yet been resolved.</dd>
+          </div>
+          <div class="df-term">
+            <dt>Flag</dt>
+            <dd>A request for the compliance office to review a function when something about its record looks incorrect, such as an incorrect owner, an outdated citation, or a changed deadline.</dd>
+          </div>
+        </dl>
+      </section>
+      </div>
+    </div>
+  </div>
+  </div>
+  <noscript><p style="font-family:var(--font-body);font-size:var(--text-base);padding:var(--s-7);color:var(--su-blue)">The Compliance Matrix needs JavaScript. Turn it on for this site.</p></noscript>
+</div>

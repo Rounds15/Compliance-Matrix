@@ -1,0 +1,85 @@
+<!-- Risk Dashboard: the page copy of the page "Risk Dashboard"
+     (/risk/dashboard/). Paste into Edit code > the page's
+     .webpage.copy.html, replacing the starter content.
+
+     Administrators only: the page's permissions keep everyone else out,
+     and Power Pages sends them to No Access. An administrator using View
+     as someone without administrator rights sees No access here too (the
+     script does that).
+
+     Liquid draws the frame of the page: the heading, the section names,
+     the legend, the names of the risk exposure signals and the note under
+     them. The page's custom JavaScript draws the figures: the four rating
+     totals, the heat map (select a cell to list its functions), high risk
+     by risk area, and the number beside each signal.
+
+     Edit the wording here. Keep the ids, the class names and the data-
+     attributes: the script reads them. Edit this page only with Edit code
+     (VS Code for the Web), and check it on the preview site. -->
+<div id="cm-root" class="cm-app" data-page="Risk Dashboard" data-liquid="1">
+  <div id="cm-sim"></div>
+  <div class="backbar"><div class="wrap">
+    <button class="backbtn" type="button" data-cm-back><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(180deg)" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg>Back</button>
+    <span class="sub">Risk and Reporting /</span>
+    <span class="sub" id="cm-title">Compliance Risk Dashboard</span>
+  </div></div>
+  <div id="cm-main" class="screen">
+  <div class="page wrap">
+    <div class="ph">
+      <div><div class="eyebrow">Risk and Reporting · Administrator</div><h1>Compliance Risk Dashboard</h1>
+        <p>The executive risk picture: where the institution's high-risk obligations sit, and how gaps and deadlines cluster against them.</p></div>
+    </div>
+
+    {% comment %} High risk, Moderate risk, Low risk, Unrated: drawn by the script {% endcomment %}
+    <div id="cm-rd-stats">
+      <div data-cm-liquid style="padding-top:calc(var(--s-1) * 15);padding-bottom:calc(var(--s-1) * 20);text-align:center">
+        <span class="cm-spin lg" aria-hidden="true"></span>
+        <h2 style="margin:var(--s-4) 0 calc(var(--s-1) * 1.5)">Loading the Compliance Matrix</h2>
+        <p class="sub">Reading from Dataverse.</p>
+      </div>
+    </div>
+
+    <div class="sec-h"><span class="lbl">Heat map, risk area by risk rating</span><span class="rule"></span>
+      <span style="font-size:var(--text-xs);font-weight:400;color:var(--su-gray-mid)">Select a cell to list the functions</span></div>
+    <div class="cm-panel" style="padding:var(--s-4);overflow-x:auto">
+      <div id="cm-rd-heat"></div>
+      <div class="legend">
+        <span><i style="background:var(--high)"></i>High</span>
+        <span><i style="background:var(--cm-risk-moderate)"></i>Moderate</span>
+        <span><i style="background:var(--cm-risk-low)"></i>Low</span>
+        <span><i style="background:var(--cm-neutral-270)"></i>Unrated</span>
+        <span style="margin-left:auto">Shade intensity = number of functions in the cell</span>
+      </div>
+    </div>
+
+    <div class="cm-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));margin-top:calc(var(--s-1) * 5.5)">
+      <div class="cm-panel" style="padding:var(--s-4)">
+        <div class="eyebrow" style="margin-bottom:var(--s-3)">High risk by risk area</div>
+        <div id="cm-rd-high"></div></div>
+      <div class="cm-panel" style="padding:var(--s-4)">
+        <div class="eyebrow" style="margin-bottom:var(--s-3)">Risk exposure signals</div>
+        {% comment %} The script puts the number in each data-signal; keep them {% endcomment %}
+        <dl class="kv signals" style="grid-template-columns:1fr auto;row-gap:calc(var(--s-1) * 2.75)">
+          <dt>Functions with an open gap</dt><dd data-signal="gap" style="font-weight:700;color:var(--su-blue);text-align:right"></dd>
+          <dt>High-risk functions with a gap</dt><dd data-signal="high-gap" style="font-weight:700;color:var(--crit);text-align:right"></dd>
+          <dt>Overdue deadlines</dt><dd data-signal="overdue" style="font-weight:700;color:var(--high);text-align:right"></dd>
+          <dt>Unassigned unit-owner roles</dt><dd data-signal="no-unit" style="font-weight:700;color:var(--su-gray-mid);text-align:right"></dd>
+          <dt>Functions with no risk rating</dt><dd data-signal="unrated" style="font-weight:700;color:var(--su-gray-mid);text-align:right"></dd>
+          <dt>Functions with no risk area</dt><dd data-signal="no-area" style="font-weight:700;color:var(--su-gray-mid);text-align:right"></dd>
+          <dt>Functions with no domain</dt><dd data-signal="no-domain" style="font-weight:700;color:var(--su-gray-mid);text-align:right"></dd>
+        </dl>
+        <div class="note" style="margin-top:calc(var(--s-1) * 3.5)">Percentages are of all <span data-signal="total"></span> functions in the matrix. Unrated functions carry no rating yet; they are counted, not assumed low.</div>
+      </div>
+    </div>
+
+    {% comment %} Words the script shows. Change the text; keep each data-word. {% endcomment %}
+    <div id="cm-rd-words" hidden>
+      <span data-word="no-high">No functions are rated high yet.</span>
+      <span data-word="no-area">No risk area</span>
+    </div>
+  </div>
+  {% comment %} No access, for an administrator using View as: drawn by the script {% endcomment %}
+  <div id="cm-noaccess"></div>
+  </div>
+  <noscript><p style="font-family:var(--font-body);font-size:var(--text-base);padding:var(--s-7);color:var(--su-blue)">The Compliance Matrix needs JavaScript. Turn it on for this site.</p></noscript>
+</div>

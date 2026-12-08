@@ -1,0 +1,107 @@
+<!-- Directory: the page copy of the page "Directory" (/browse/directory/).
+     Paste into Edit code > the page's .webpage.copy.html, replacing the
+     starter content.
+
+     Liquid draws the frame of the page: the heading, the Keywords box, the
+     Unit and Role in chain lists, Sort by, the list and card view buttons,
+     and the words the script uses for an empty list and the profile. The
+     filters in the address (?q=, unit=, role=, sort=, view=, person=) are
+     already set here, so Back from a function opens the page as you left
+     it, and a link to ?person=<id> opens that person's profile.
+
+     The page's custom JavaScript draws what comes from the data or the
+     viewer: the people, the count, the units in the Unit list, the profile
+     with its ownership portfolio, Add person, and the administrators' Edit,
+     Reassign and Remove.
+
+     Edit the wording here. Keep the ids, the class names, the data-
+     attributes and each option's value: the script reads them. Edit this
+     page only with Edit code (VS Code for the Web), and check it on the
+     preview site. -->
+{% comment %} ---- the filters in the address, as the script writes them ---- {% endcomment %}
+{% assign cm_q = request.params.q | default: "" %}
+{% assign cm_unit = request.params.unit | default: "All" %}
+{% assign cm_role = request.params.role | default: "All" %}
+{% assign cm_sort = request.params.sort | default: "az" %}
+{% assign cm_view = request.params.view | default: "list" %}
+<div id="cm-root" class="cm-app" data-page="Directory" data-liquid="1">
+  <div id="cm-sim"></div>
+  <div class="backbar"><div class="wrap">
+    <button class="backbtn" type="button" data-cm-back><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(180deg)" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg>Back</button>
+    <span class="sub">Browse /</span>
+    <span class="sub">Compliance Directory</span>
+  </div></div>
+  <div id="cm-main" class="screen">
+  <div class="page wrap dir-page">
+    <div class="ph">
+      <div><div class="eyebrow">Browse</div><h1>Compliance Directory</h1>
+        <p>The people layer of the matrix, every owner in an ownership chain, with title, unit, and contact information.</p></div>
+      {% comment %} Add person: administrators only; the script adds it {% endcomment %}
+      <div class="ph-r" id="cm-dir-add" hidden></div>
+    </div>
+
+    <div class="dir-filters">
+      <label><span>Keywords</span>
+        <div class="srch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M20.5 20.5 16 16"></path></svg>
+          <input id="cm-dir-q" placeholder="Search people, titles, units..." value="{{ cm_q | escape }}"></div></label>
+      {% comment %} Unit: the script lists the units in the directory, and hides the list when no one has a unit {% endcomment %}
+      <label id="cm-dir-unit-box" hidden><span>Unit</span>
+        <select class="fs" id="cm-dir-unit"><option value="All">All</option>{% if cm_unit != "All" %}<option value="{{ cm_unit | escape }}" selected>{{ cm_unit | escape }}</option>{% endif %}</select></label>
+      {% comment %} Role in chain: the script keeps the roles someone in the directory holds. Keep each value. {% endcomment %}
+      <label><span>Role in chain</span>
+        <select class="fs" id="cm-dir-role">
+          <option value="All"{% if cm_role == "All" %} selected{% endif %}>All</option>
+          <option value="Executive Owner"{% if cm_role == "Executive Owner" %} selected{% endif %}>Executive Owner</option>
+          <option value="Compliance Owner"{% if cm_role == "Compliance Owner" %} selected{% endif %}>Compliance Owner</option>
+          <option value="Unit Owner"{% if cm_role == "Unit Owner" %} selected{% endif %}>Unit Owner</option>
+          <option value="General Counsel"{% if cm_role == "General Counsel" %} selected{% endif %}>General Counsel</option>
+          <option value="Support"{% if cm_role == "Support" %} selected{% endif %}>Support</option>
+          <option value="Directory Contact"{% if cm_role == "Directory Contact" %} selected{% endif %}>Directory Contact</option>
+        </select></label>
+    </div>
+
+    <div class="dir-split">
+      <div class="dir-list-col">
+        <div class="dir-toolbar">
+          <span class="count" id="cm-dir-count"></span>
+          <div class="dir-sort"><span>Sort by:</span>
+            {% comment %} Unit is left out when no one has a unit {% endcomment %}
+            <select class="fs" id="cm-dir-sort" aria-label="Sort">
+              <option value="az"{% if cm_sort == "az" %} selected{% endif %}>Name A-Z</option>
+              <option value="za"{% if cm_sort == "za" %} selected{% endif %}>Name Z-A</option>
+              <option value="unit"{% if cm_sort == "unit" %} selected{% endif %}>Unit</option>
+              <option value="load"{% if cm_sort == "load" %} selected{% endif %}>Functions owned</option>
+            </select>
+            <div class="dir-vt">
+              <button type="button" data-view="list" class="{% if cm_view != 'grid' %}on{% endif %}" aria-label="List view" aria-pressed="{% if cm_view != 'grid' %}true{% else %}false{% endif %}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg></button>
+              <button type="button" data-view="grid" class="{% if cm_view == 'grid' %}on{% endif %}" aria-label="Card view" aria-pressed="{% if cm_view == 'grid' %}true{% else %}false{% endif %}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"></path></svg></button>
+            </div></div>
+        </div>
+        {% comment %} The people: drawn by the script once the directory loads {% endcomment %}
+        <div id="cm-dir-list">
+          <div data-cm-liquid style="padding-top:calc(var(--s-1) * 15);padding-bottom:calc(var(--s-1) * 20);text-align:center">
+            <span class="cm-spin lg" aria-hidden="true"></span>
+            <h2 style="margin:var(--s-4) 0 calc(var(--s-1) * 1.5)">Loading the Compliance Matrix</h2>
+            <p class="sub">Reading from Dataverse.</p>
+          </div>
+        </div>
+      </div>
+      {% comment %} The profile of the selected person (wide screens; a dialog on narrow ones) {% endcomment %}
+      <aside class="dir-rail" id="cm-dir-rail" hidden></aside>
+    </div>
+
+    {% comment %} Words the script shows. Change the text; keep each data-word. {% endcomment %}
+    <div id="cm-dir-words" hidden>
+      <span data-word="empty-title">No people match</span>
+      <span data-word="empty-sub">Clear the search, or check that the Compliance Directory list is connected.</span>
+      <span data-word="end">End of list</span>
+      <span data-word="rail-empty">Select a person to see contact details, unit, and their ownership portfolio.</span>
+      <span data-word="contact">Contact information</span>
+      <span data-word="portfolio">Ownership portfolio</span>
+      <span data-word="no-functions">No functions currently assigned.</span>
+      <span data-word="not-recorded">Not recorded</span>
+    </div>
+  </div>
+  </div>
+  <noscript><p style="font-family:var(--font-body);font-size:var(--text-base);padding:var(--s-7);color:var(--su-blue)">The Compliance Matrix needs JavaScript. Turn it on for this site.</p></noscript>
+</div>

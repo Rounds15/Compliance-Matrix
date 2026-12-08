@@ -564,6 +564,16 @@ export async function startPortal({ backend = "sharepoint", admin = true, user =
     if (folder === undefined) return undefined;
     /* every page but Home is restricted: Power Pages sends a signed-out visitor to sign in */
     if (!user && path !== "/") { res.writeHead(302, { Location: "/SignIn?returnUrl=" + encodeURIComponent(path + url.search) }); return res.end(); }
+    /* the Redirects (Power Pages Management > Redirects): Browse and Risk and
+       Reporting are menu headings with no content of their own */
+    const REDIRECTS = { "/browse/": "/browse/functions/", "/risk/": "/risk/gaps/" };
+    if (REDIRECTS[path]) { res.writeHead(302, { Location: REDIRECTS[path] }); return res.end(); }
+    /* a page the viewer's web roles cannot open: Power Pages sends them to the
+       page the Access Denied site marker points at, with where they were going */
+    if (MS_ADMIN_ONLY.includes(path) && !admin) {
+      res.writeHead(302, { Location: "/no-access/?ReturnUrl=" + encodeURIComponent(path + url.search) });
+      return res.end();
+    }
     /* a page of the list not written yet: a placeholder, as an empty page would be */
     if (folder && !existsSync(join(MS, "pages", folder))) {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
@@ -578,8 +588,7 @@ export async function startPortal({ backend = "sharepoint", admin = true, user =
     const ctx = { user: userCtx(), settings, weblinks: links, website: { id: "11111111-2222-4333-8444-555555555555", name: "Compliance Matrix Preview" },
       request: { path, path_and_query: path + url.search, params: Object.fromEntries(url.searchParams) }, __fetchxml: fetchxml };
     let main;
-    if (MS_ADMIN_ONLY.includes(path) && !admin) main = "<p>Access denied.</p>";
-    else if (folder === null) main = "<h1>Profile</h1>";
+    if (folder === null) main = "<h1>Profile</h1>";
     else {
       const dir = join(MS, "pages", folder);
       const copy = await liquid.parseAndRender(readFileSync(join(dir, "page-copy.html"), "utf8"), ctx);

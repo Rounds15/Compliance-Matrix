@@ -1,0 +1,55 @@
+<!-- Executive Team: the page copy of the page "Executive Team"
+     (/executive-team/). Paste into Edit code > the page's
+     .webpage.copy.html, replacing the starter content.
+
+     Liquid draws the frame of the page: the heading, Sort, and the words
+     the script uses when there are no executive owners and in a person's
+     portfolio dialog. The sort in the address (?sort=port) is already set
+     here, so Back from a function opens the page as you left it.
+
+     The page's custom JavaScript draws what comes from the data: the
+     count, a card for each executive owner (their functions and the
+     deadlines due in the next 90 days), and the portfolio dialog.
+
+     Edit the wording here. Keep the ids, the class names, the data-
+     attributes and each option's value: the script reads them. Edit this
+     page only with Edit code (VS Code for the Web), and check it on the
+     preview site. -->
+{% assign cm_sort = request.params.sort | default: "az" %}
+<div id="cm-root" class="cm-app" data-page="Executive Team" data-liquid="1">
+  <div id="cm-sim"></div>
+  <div class="backbar"><div class="wrap">
+    <button class="backbtn" type="button" data-cm-back><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(180deg)" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg>Back</button>
+    <span class="sub">Executive Team</span>
+  </div></div>
+  <div id="cm-main" class="screen">
+  <div class="page wrap">
+    <div class="ph">
+      <div><div class="eyebrow">Portfolio view</div><h1>Executive Team</h1>
+        <p>Executive owners sit at the top of every ownership chain, sorted by last name, with initials for each.</p></div>
+      <div class="ph-r"><span class="count" id="cm-et-count"></span>
+        <select class="fs" id="cm-et-sort" aria-label="Sort">
+          <option value="az"{% if cm_sort != "port" %} selected{% endif %}>Sort by name A-Z</option>
+          <option value="port"{% if cm_sort == "port" %} selected{% endif %}>Sort by portfolio size</option>
+        </select></div>
+    </div>
+
+    {% comment %} The cards: drawn by the script once the matrix loads {% endcomment %}
+    <div id="cm-et-body">
+      <div data-cm-liquid style="padding-top:calc(var(--s-1) * 15);padding-bottom:calc(var(--s-1) * 20);text-align:center">
+        <span class="cm-spin lg" aria-hidden="true"></span>
+        <h2 style="margin:var(--s-4) 0 calc(var(--s-1) * 1.5)">Loading the Compliance Matrix</h2>
+        <p class="sub">Reading from Dataverse.</p>
+      </div>
+    </div>
+
+    {% comment %} Words the script shows. Change the text; keep each data-word. {% endcomment %}
+    <div id="cm-et-words" hidden>
+      <span data-word="empty-title">No executive owners found</span>
+      <span data-word="empty-sub">Executive owners come from the Accountability Structure list. Assign an Executive Owner on a function and they appear here.</span>
+      <span data-word="nothing-due">Nothing due in the next 90 days.</span>
+    </div>
+  </div>
+  </div>
+  <noscript><p style="font-family:var(--font-body);font-size:var(--text-base);padding:var(--s-7);color:var(--su-blue)">The Compliance Matrix needs JavaScript. Turn it on for this site.</p></noscript>
+</div>

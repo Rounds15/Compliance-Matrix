@@ -33,16 +33,16 @@ manual-setup/
 | 2 | Browse | `/browse/` (`browse`), sent on to `/browse/functions/` by a Redirect | Main navigation | Home | Authenticated Users, Administrators | **ready** (no code) |
 | 3 | Compliance Functions | `/browse/functions/` (`functions`), `?q=&area=&domain=&risk=&status=&mine=1&lens=&page=` | Main navigation, under Browse | Browse | from Browse | **ready** (Liquid) |
 | 4 | Deadlines | `/browse/deadlines/` (`deadlines`), `?scope=&view=&month=&q=&sort=&all=1` | Main navigation, under Browse | Browse | from Browse | **ready** (Liquid) |
-| 5 | Directory | `/browse/directory/` (`directory`), `?person=` | Main navigation, under Browse | Browse | from Browse | to come |
-| 6 | Risk and Reporting | `/risk/` (`risk`) | Main navigation | Home | Authenticated Users, Administrators | to come |
-| 7 | Gap Tracker | `/risk/gaps/` (`gaps`) | Main navigation, under Risk and Reporting | Risk and Reporting | from Risk and Reporting | to come |
-| 8 | Compliance Risk Dashboard | `/risk/dashboard/` (`dashboard`) | Main navigation, under Risk and Reporting | Risk and Reporting | Administrators | to come |
-| 9 | Reporting | `/risk/reporting/` (`reporting`) | Main navigation, under Risk and Reporting | Risk and Reporting | Administrators | to come |
-| 10 | Flagged for Review | `/risk/flags/` (`flags`) | Main navigation, under Risk and Reporting | Risk and Reporting | Administrators | to come |
-| 11 | Executive Team | `/executive-team/` (`executive-team`) | Main navigation | Home | Authenticated Users, Administrators | to come |
+| 5 | Directory | `/browse/directory/` (`directory`), `?q=&unit=&role=&sort=&view=&person=` | Main navigation, under Browse | Browse | from Browse | **ready** (Liquid) |
+| 6 | Risk and Reporting | `/risk/` (`risk`) | Main navigation | Home | Authenticated Users, Administrators | **ready** (no code; a Redirect to Gap Tracker) |
+| 7 | Gap Tracker | `/risk/gaps/` (`gaps`), `?tab=closed&level=` | Main navigation, under Risk and Reporting | Risk and Reporting | from Risk and Reporting | **ready** (Liquid) |
+| 8 | Compliance Risk Dashboard | `/risk/dashboard/` (`dashboard`) | Main navigation, under Risk and Reporting | Risk and Reporting | Administrators | **ready** (Liquid) |
+| 9 | Reporting | `/risk/reporting/` (`reporting`), `?tab=data` or `?tab=export` | Main navigation, under Risk and Reporting | Risk and Reporting | Administrators | **ready** (Liquid) |
+| 10 | Flagged for Review | `/risk/flags/` (`flags`) | Main navigation, under Risk and Reporting | Risk and Reporting | Administrators | **ready** (Liquid); menu label Flagged Items |
+| 11 | Executive Team | `/executive-team/` (`executive-team`), `?sort=port` | Main navigation | Home | Authenticated Users, Administrators | **ready** (Liquid) |
 | 12 | Function Detail | `/function/?id=<function ID>` (`function`), `?new=1` for New function | Other pages | Home | Authenticated Users, Administrators | **ready** (Liquid) |
-| 13 | Definitions | `/definitions/` (`definitions`) | Other pages | Home | Authenticated Users, Administrators | to come |
-| 14 | No Access | `/no-access/` (`no-access`) | Other pages | Home | Authenticated Users | to come |
+| 13 | Definitions | `/definitions/` (`definitions`) | Other pages | Home | Authenticated Users, Administrators | **ready** (Liquid) |
+| 14 | No Access | `/no-access/` (`no-access`) | Other pages | Home | Authenticated Users | **ready** (Liquid) |
 
 The addresses are also in `PAGES` at the top of the page shell in
 `web-files/cm-ui.js`. Change both together.
@@ -698,6 +698,18 @@ administrator:
   `ComplianceMatrix/Flow/Calendar` is empty.
 - F12 > Console: no red errors.
 
+## Step 8. Pages 5 to 11, 13 and 14: the rest of the site
+
+Follow `DEPLOY-CHECKLIST.md`, one section per page, in its order: No
+Access and the Access Denied site marker first, then Directory,
+Executive Team, Definitions, Risk and Reporting with Gap Tracker and its
+Redirect, then the administrators' pages (Risk Dashboard, Reporting,
+Flagged for Review). Each section gives the page's name, parent, menu
+placement, Partial URL, permissions, files, and what to check.
+
+No web file changes, so `ComplianceMatrix/AssetVersion` stays as it is.
+No new site settings or table permissions.
+
 ---
 
 ## Differences from live
@@ -825,6 +837,76 @@ that need sign-off before live are marked.
 - **Type on the DDS scale** (see Site-wide): an owner's "Role · Primary"
   line can wrap onto two lines in a narrow card where live's fits on one.
 
+### Directory
+
+- **The filters and the selected person are in the address** (`q`,
+  `unit`, `role`, `sort`, `view`, `person`), so Back from a function, a
+  reload or a shared link opens the same view and profile. Live keeps
+  them only while the screen is open (its `?person=` link already opened
+  a profile). **Needs sign-off before live.**
+- **While the data loads**, the heading, Keywords, Role in chain and Sort
+  by are already on the page; Unit appears once the data shows someone
+  has a unit, and Role in chain then keeps only the roles someone holds,
+  as live.
+
+### Executive Team
+
+- **The sort is in the address** (`?sort=port`). Live keeps it only while
+  the screen is open. **Needs sign-off before live.**
+
+### Gap Tracker
+
+- **The tab and the risk level are in the address** (`?tab=closed`,
+  `level=`). Live keeps them only while the screen is open. **Needs
+  sign-off before live.**
+- **While the data loads**, the Open and Closed tabs and the risk level
+  list are already on the page, without their counts.
+
+### Risk Dashboard
+
+- **The heading, section names, legend and signal names are on the page
+  before the data loads**, with the figures added once it has. Live shows
+  its loading screen in place of the whole page.
+- The note under the signals and the percentages say "the matrix". Live
+  says "the sample" when it runs on sample data, which the preview site
+  never does.
+
+### Reporting
+
+- **The subtitle names the Dataverse tables**, and Datasets and
+  connection lists the Dataverse tables and connection steps. Live names
+  whichever backend its site uses (SharePoint lists on live today), so
+  this wording changes on live when live moves to Dataverse.
+- **The tab is in the address** (`?tab=data`, `?tab=export`). Live keeps
+  it only while the screen is open. **Needs sign-off before live.**
+- The Download buttons show as unavailable for a moment while the data
+  loads.
+
+### Flagged for Review
+
+- **The menu label is Flagged Items**, as live's menu; the page heading
+  and backbar say Flagged for Review, as live.
+
+### Restricted pages and No Access
+
+- **Someone who is not an administrator** never sees Risk Dashboard,
+  Reporting or Flagged for Review: Power Pages leaves them out of the
+  menu and sends a typed address to No Access (`/no-access/?ReturnUrl=`).
+  Live draws "Administrator access required" in place of the screen, with
+  the same words. **Needs sign-off before live** (see Site-wide).
+- **An administrator using View as** someone without administrator
+  rights sees "Administrator access required" in place of the page, as
+  live, and Switch to Admin view brings it back. On the No Access page
+  itself, Switch to Admin view also opens the page they were going to.
+- The No Access backbar shows "Risk and Reporting /" only when the page
+  they were going to is under `/risk/`, read from the address.
+
+### Definitions
+
+- **The terms are in the page copy**, so they show before the script
+  runs; the four figures appear once the data loads. Live shows its
+  loading screen until then.
+
 ### Deadlines
 
 - **The filters are in the address** (`scope`, `view`, `month`, `q`,
@@ -871,6 +953,15 @@ that need sign-off before live are marked.
   calendar, the side panel, the pills, the count, and the wording with
   numbers in it ("n overdue", "n deadlines this month", "The next n in
   this view").
+- **The other pages: what to edit where.** In each page copy: the
+  heading, eyebrow and subtitle, the filter labels and their options'
+  wording (keep each `value`), the tabs' names, fixed text such as
+  Reporting's report list, model notes and exports, Definitions' terms,
+  the Risk Dashboard's section and signal names, both No Access messages,
+  and the words in each `#cm-...-words` list (empty lists and similar).
+  In `custom.js`: anything with a number or a name from the data in it
+  (rows, cards, figures, counts, the heat map, the profile, dialogs, "n
+  flagged for review", "n upcoming").
 - **Write page copies to read easily by hand.** Put Liquid where it reads
   naturally, including inside tags: `data-id="{{ cm_id }}"`,
   `class="risk {{ cm_risk | escape }}"`, `<tr ...{% if forloop.index > 15 %}

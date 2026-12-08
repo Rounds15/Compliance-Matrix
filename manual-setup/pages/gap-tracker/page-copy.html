@@ -1,0 +1,78 @@
+<!-- Gap Tracker: the page copy of the page "Gap Tracker" (/risk/gaps/).
+     Paste into Edit code > the page's .webpage.copy.html, replacing the
+     starter content.
+
+     Liquid draws the frame of the page: the heading, both subtitles (the
+     script shows the one for the viewer), the Open and Closed tabs, the
+     risk level list, and the words the script uses when a tab is empty.
+     The filters in the address (?tab=closed, level=) are already set here,
+     so Back from a function opens the page as you left it.
+
+     The page's custom JavaScript draws what comes from the data or the
+     viewer: the figures, open gaps by risk area, the counts on the tabs, a
+     card for each function with its gaps, the gap dialog (Mark as closed,
+     and Reopen gap for administrators), and "n flagged for review".
+
+     Edit the wording here. Keep the ids, the class names, the data-
+     attributes and each option's value: the script reads them. Edit this
+     page only with Edit code (VS Code for the Web), and check it on the
+     preview site. -->
+{% assign cm_tab = request.params.tab | default: "open" %}
+{% assign cm_level = request.params.level | default: "" %}
+<div id="cm-root" class="cm-app" data-page="Gap Tracker" data-liquid="1">
+  <div id="cm-sim"></div>
+  <div class="backbar"><div class="wrap">
+    <button class="backbtn" type="button" data-cm-back><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(180deg)" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg>Back</button>
+    <span class="sub">Risk and Reporting /</span>
+    <span class="sub">Gap Tracker</span>
+  </div></div>
+  <div id="cm-main" class="screen">
+  <div class="page wrap">
+    <div class="ph">
+      {% comment %} The subtitle: the first part for administrators, the second for everyone else, then the line for both {% endcomment %}
+      <div><div class="eyebrow">Risk and Reporting</div><h1>Gap Tracker</h1>
+        <p><span data-cm-sub="all" hidden>Every open compliance gap across the institution, tied to the function it came from.</span><span data-cm-sub="mine">The compliance gaps on the functions you are in the Accountability Structure for.</span> Close a gap with documented notes and the count badge updates everywhere it appears.</p></div>
+      {% comment %} "n flagged for review": administrators only; the script adds it {% endcomment %}
+      <div class="ph-r" id="cm-gt-flags" hidden></div>
+    </div>
+
+    {% comment %} The figures and open gaps by risk area: drawn by the script once the gaps load {% endcomment %}
+    <div id="cm-gt-top">
+      <div data-cm-liquid style="padding-top:calc(var(--s-1) * 15);padding-bottom:calc(var(--s-1) * 20);text-align:center">
+        <span class="cm-spin lg" aria-hidden="true"></span>
+        <h2 style="margin:var(--s-4) 0 calc(var(--s-1) * 1.5)">Loading the Compliance Matrix</h2>
+        <p class="sub">Reading from Dataverse.</p>
+      </div>
+    </div>
+
+    {% comment %} The tabs; the script adds the count after each name {% endcomment %}
+    <div class="tabs" role="tablist" style="margin-top:calc(var(--s-1) * 5.5)">
+      <button type="button" role="tab" data-tab="open" aria-selected="{% if cm_tab != 'closed' %}true{% else %}false{% endif %}" class="tab{% if cm_tab != 'closed' %} on{% endif %}">Open<span data-n="open"></span></button>
+      <button type="button" role="tab" data-tab="closed" aria-selected="{% if cm_tab == 'closed' %}true{% else %}false{% endif %}" class="tab{% if cm_tab == 'closed' %} on{% endif %}">Closed<span data-n="closed"></span></button>
+    </div>
+    <div style="display:flex;gap:var(--s-2);margin-bottom:calc(var(--s-1) * 3.5);flex-wrap:wrap;align-items:center">
+      <select class="fs" id="cm-gt-level" aria-label="Function risk level">
+        <option value=""{% if cm_level == "" %} selected{% endif %}>All risk levels</option>
+        <option value="High"{% if cm_level == "High" %} selected{% endif %}>High</option>
+        <option value="Moderate"{% if cm_level == "Moderate" %} selected{% endif %}>Moderate</option>
+        <option value="Low"{% if cm_level == "Low" %} selected{% endif %}>Low</option>
+        <option value="Unrated"{% if cm_level == "Unrated" %} selected{% endif %}>Not rated</option>
+      </select>
+      <span class="count" id="cm-gt-count"></span></div>
+
+    {% comment %} A card for each function with its gaps: drawn by the script {% endcomment %}
+    <div id="cm-gt-body"></div>
+
+    {% comment %} Words the script shows. Change the text; keep each data-word. {% endcomment %}
+    <div id="cm-gt-words" hidden>
+      <span data-word="empty-open">No open gaps</span>
+      <span data-word="empty-closed">No closed gaps</span>
+      <span data-word="empty-level">No function at this risk level has gaps here.</span>
+      <span data-word="empty-sub">Nothing has been logged here yet.</span>
+      <span data-word="by-area">Open gaps by risk area</span>
+      <span data-word="no-function">Not linked to a function</span>
+    </div>
+  </div>
+  </div>
+  <noscript><p style="font-family:var(--font-body);font-size:var(--text-base);padding:var(--s-7);color:var(--su-blue)">The Compliance Matrix needs JavaScript. Turn it on for this site.</p></noscript>
+</div>
