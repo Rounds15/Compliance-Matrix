@@ -32,7 +32,8 @@ const browser = await chromium.launch();
 let passed = 0, failed = 0;
 
 async function session(name, opts, fn, { width = 1280, allow = null } = {}) {
-  const portal = await startPortal({ backend: "dataverse", pages: true, ...opts, settings: { ...PREVIEW, ...(opts.settings || {}) } });
+  /* governingBody: the preview's Web API setting lists su_governingbody (README, step 1) */
+  const portal = await startPortal({ backend: "dataverse", pages: true, governingBody: true, ...opts, settings: { ...PREVIEW, ...(opts.settings || {}) } });
   addFunctions(portal.dv);
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, javaScriptEnabled: opts.noScript ? false : true });
   const errors = [];
@@ -304,6 +305,50 @@ await session("Preview · each refused change says so and leaves the page as it 
   await page.waitForFunction(t => (document.querySelector(".cm-toast") || {}).innerText === t, NOT_SAVED, { timeout: 10000 });
   assert.match(page.url(), /\?new=1$/);
 }, { allow: /\/_api\// });
+
+/* ================= New feature: the governing body ================= */
+
+/* functions-data.mjs: G(2000) is Federal, G(2001) State, G(2002) none recorded */
+await session("New feature · governing body: Liquid draws the badge and the row, with Not recorded when blank", { admin: true }, async ({ portal }) => {
+  const body = async id => (await (await fetch(portal.base + "/function/?id=" + id)).text()).split('id="cm-root"')[1].replace(/<script[\s\S]*?<\/script>/g, "");
+  const fed = await body(G(2000));
+  assert.match(fed, /<span class="fd-chip fd-gov" id="cm-fd-govchip">Federal<\/span>/);
+  assert.match(fed, /<dt id="cm-fd-govdt">Governing body<\/dt><dd id="cm-fd-govdd">Federal<\/dd>/);
+  const blank = await body(G(2002));
+  assert.match(blank, /<span class="fd-chip fd-gov" id="cm-fd-govchip" hidden><\/span>/);
+  assert.match(blank, /<dd id="cm-fd-govdd"><span class="sub">Not recorded<\/span><\/dd>/);
+});
+
+await session("New feature · governing body: with the script, the badge and row stay; Edit offers Not recorded, Federal, State, Other", { admin: true, readOnly: true }, async ({ portal, open }) => {
+  const page = await openLiquid(open, portal, "?id=" + G(2001));
+  const chip = page.locator("#cm-fd-govchip");
+  assert.equal(await chip.innerText(), "State");
+  assert.equal(await page.locator("#cm-fd-govdd").innerText(), "State");
+  await page.locator(".fd button", { hasText: "Edit this record" }).first().click();
+  const sel = page.locator("#fd-governingbody");
+  assert.deepEqual(await sel.locator("option").allInnerTexts(), ["Not recorded", "Federal", "State", "Other"]);
+  assert.equal(await sel.inputValue(), "State");
+  await sel.selectOption("Other");
+  /* the header follows the edit before it is saved */
+  assert.equal(await page.locator(".fd-head .fd-gov").first().innerText(), "Other");
+  await page.locator(".fd button", { hasText: "Save changes" }).first().click();
+  await page.waitForFunction(t => (document.querySelector(".cm-toast") || {}).innerText === t, NOT_SAVED, { timeout: 10000 });
+  await page.locator(".fd button", { hasText: "Cancel" }).first().click();
+  await page.waitForTimeout(100);
+  assert.equal(await chip.innerText(), "State", "a refused save leaves the record as it was");
+  /* Not recorded hides the badge */
+  const blank = await openLiquid(open, portal, "?id=" + G(2002));
+  assert.equal(await blank.locator("#cm-fd-govchip").isHidden(), true);
+  assert.equal(await blank.locator("#cm-fd-govdd").innerText(), "Not recorded");
+}, { allow: /\/_api\// });
+
+await session("New feature · governing body: a site whose Web API setting leaves the column out keeps what Liquid drew", { admin: true, governingBody: false }, async ({ portal, open }) => {
+  const page = await openLiquid(open, portal, "?id=" + G(2000));
+  assert.equal(await page.locator("#cm-fd-govchip").innerText(), "Federal");
+  assert.equal(await page.locator("#cm-fd-govdd").innerText(), "Federal");
+  await page.locator(".fd button", { hasText: "Edit this record" }).first().click();
+  assert.equal(await page.locator("#fd-governingbody").count(), 0, "no dropdown when the column cannot be saved");
+});
 
 await browser.close();
 console.log(`\n${passed} passed, ${failed} failed`);

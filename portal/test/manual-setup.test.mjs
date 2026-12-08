@@ -116,7 +116,8 @@ test("roles: the site's own Authenticated Users and Administrators, no separate 
 });
 
 test("the README's Web API settings are exactly what the Dataverse adapter reads", () => {
-  for (const [t, fields] of Object.entries(WEBAPI_FIELDS)) {
+  /* su_governingbody exists now, so the preview lists it (WEBAPI_FIELDS_WITH_OPTIONAL) */
+  for (const [t, fields] of Object.entries(WEBAPI_FIELDS_WITH_OPTIONAL)) {
     assert.equal(settings[`Webapi/${t}/enabled`], "`true`", t);
     assert.equal(settings[`Webapi/${t}/fields`], "`" + fields + "`", t);
   }
@@ -237,7 +238,7 @@ test("DDS: page CSS takes its spacing from the tokens", () => {
       assert.ok(!/(?<![\w-])(?:[2-9]|\d{2,})(?:\.\d+)?(?:px|rem|em)\b/.test(m[2]), f + ": " + m[1] + ": " + m[2]);
 });
 
-test("governing body: the README gives the column's spec and the fields value to use once it exists", () => {
+test("governing body: the README gives the column's values, its spec and the fields value", () => {
   const sec = readme.split("### Governing body (su_governingbody)")[1].split("\n## ")[0];
   assert.ok(sec.includes("`" + WEBAPI_FIELDS_WITH_OPTIONAL.su_compliancefunction + "`"));
   for (const [v, label] of Object.entries(GOVERNING_BODY)) assert.ok(sec.includes(`| ${label} | \`${v}\` |`), label);

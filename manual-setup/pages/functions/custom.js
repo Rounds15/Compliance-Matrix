@@ -7,8 +7,11 @@
    without drawing its own copy of the rows:
    - search, the rail's filters and their counts, the filter chips and
      Clear all, the lens tabs, paging 15 at a time
-   - the filters kept in the address (?q=&area=&domain=&risk=&status=
-     &mine=1&lens=&page=), so Back and Home's figures open the same list
+   - the filters kept in the address (?q=&area=&domain=&risk=&gov=
+     &status=&mine=1&lens=&page=), so Back and Home's figures open the
+     same list. gov is the governing body: Federal, State, Other, or none
+     for functions with none recorded (a new feature; live has no such
+     filter)
    - the Risk Areas, Domains and Statutes lenses (their groups are drawn
      here, since they change with each filter)
    - "Assigned to" (?mine=1) and View as, from the data the shell loads
@@ -28,6 +31,8 @@
 
   const PER = 15;
   const RATINGS = [["High", "High"], ["Moderate", "Moderate"], ["Low", "Low"], ["Unrated", "Not rated"]];
+  /* the governing body facets: su_governingbody's labels, then none recorded */
+  const GOVS = ["Federal", "State", "Other", "none"];
   const RISK_COLOR = { High: "var(--high)", Moderate: "var(--cm-risk-moderate)", Low: "var(--cm-risk-low)", Unrated: "var(--cm-neutral-270)" };
   /* the avatar colours, as cm-ui.js picks them */
   const AV_BG = ["var(--su-blue)", "var(--su-blue-medium)", "var(--su-blue-light)", "var(--su-orange-dark)", "var(--su-gray-dark)", "var(--cm-violet-50)", "var(--cm-teal-50)", "var(--cm-rust-50)"];
@@ -44,7 +49,7 @@
         el, id: lc(d.id), name: text(td[0], ".fname"),
         topicId: lc(d.area), areaId: lc(d.domain), topic: text(td[1], ".mx-cell"), area: text(td[1], ".sub"),
         statute: text(td[2], ".mx-cell"), citation: text(td[2], ".sub"), statuteUrl: d.statuteUrl || "",
-        risk: d.risk || "Unrated", gaps: Number(d.gaps) || 0, flagged: d.flagged === "1",
+        risk: d.risk || "Unrated", gov: d.gov || "", gaps: Number(d.gaps) || 0, flagged: d.flagged === "1",
         owner: d.owner || "", search: lc(d.search)
       };
     });
@@ -132,7 +137,7 @@
     const [tax, setTax] = useState(false);
     const [taxVersion, setTaxVersion] = useState(0);
     const set = useCallback(patch => setFilter(f => ({ ...f, page: 0, ...(typeof patch === "function" ? patch(f) : patch) })), []);
-    const { q, area, domain, risk, status, lens, page } = filter;
+    const { q, area, domain, risk, gov, status, lens, page } = filter;
 
     /* the rail from the data, when it differs from what Liquid drew */
     useEffect(() => {
@@ -154,8 +159,9 @@
       return rows.filter(f => (!t || f.search.includes(t)) && (!mineSet || mineSet.has(f.id)));
     }, [rows, q, mineSet]);
     const inArea = f => (!area || f.topicId === lc(area)) && (!domain || f.areaId === lc(domain));
-    const list = useMemo(() => searched.filter(f => inArea(f) && (!risk || f.risk === risk) &&
-      (!status || (status === "gaps" ? f.gaps > 0 : f.flagged))).sort(byName), [searched, area, domain, risk, status]); // eslint-disable-line react-hooks/exhaustive-deps
+    const ofGov = (f, g) => (g === "none" ? !f.gov : f.gov === g);
+    const list = useMemo(() => searched.filter(f => inArea(f) && (!risk || f.risk === risk) && (!gov || ofGov(f, gov)) &&
+      (!status || (status === "gaps" ? f.gaps > 0 : f.flagged))).sort(byName), [searched, area, domain, risk, gov, status]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const groups = useMemo(() => {
       if (lens === "flat") return null;
@@ -179,10 +185,11 @@
       area && ["Risk area: " + nameOf(taxonomy, area), () => set({ area: "", domain: "" })],
       domain && ["Domain: " + nameOf(domainsAll, domain), () => set({ domain: "" })],
       risk && ["Risk: " + (RATINGS.find(r => r[0] === risk) || [0, risk])[1], () => set({ risk: "" })],
+      gov && ["Governing body: " + (gov === "none" ? "Not recorded" : gov), () => set({ gov: "" })],
       status && [status === "gaps" ? "Has an open gap" : "Flagged for review", () => set({ status: "" })],
       q.trim() && ['Search: "' + q.trim() + '"', () => set({ q: "" })]
     ].filter(Boolean);
-    const clearAll = useCallback(() => set({ q: "", area: "", domain: "", risk: "", status: "", mine: false }), [set]);
+    const clearAll = useCallback(() => set({ q: "", area: "", domain: "", risk: "", gov: "", status: "", mine: false }), [set]);
 
     /* ---- the markup follows the filter ---- */
     const order = useRef("");
@@ -242,6 +249,15 @@
         b.classList.toggle("on", risk === k);
         b.querySelector(".n").textContent = searched.filter(f => inArea(f) && f.risk === k).length;
       });
+      /* the governing body: counts follow the search, "Assigned to" and the risk area, as the ratings do */
+      const anyGov = facet("gov", "");
+      anyGov.classList.toggle("on", !gov);
+      anyGov.querySelector(".n").textContent = searched.filter(inArea).length;
+      GOVS.forEach(k => {
+        const b = facet("gov", k);
+        b.classList.toggle("on", gov === k);
+        b.querySelector(".n").textContent = searched.filter(f => inArea(f) && ofGov(f, k)).length;
+      });
       ["", "gaps", "flagged"].forEach(k => facet("status", k).classList.toggle("on", status === k));
       rail.classList.toggle("open", railOpen);
       const tog = $("cm-fn-railtog");
@@ -277,6 +293,7 @@
         if (b.dataset.facet === "area") set(f => (v ? { area: lc(f.area) === lc(v) && !f.domain ? "" : v, domain: "" } : { area: "", domain: "" }));
         else if (b.dataset.facet === "domain") set(f => ({ domain: v && lc(f.domain) !== lc(v) ? v : "" }));
         else if (b.dataset.facet === "risk") set(f => ({ risk: v && f.risk !== v ? v : "" }));
+        else if (b.dataset.facet === "gov") set(f => ({ gov: v && f.gov !== v ? v : "" }));
         else set({ status: v });
       };
       rail.addEventListener("click", onRail);

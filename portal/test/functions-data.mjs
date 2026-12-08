@@ -49,6 +49,8 @@ export function addFunctions(dv) {
     const f = { su_compliancefunctionid: id, su_name: name, su_functioncode: i % 7 === 3 ? null : "F-" + (100 + i),
       _su_riskarea_value: ra, _su_domain_value: dm, su_statute: statute, su_citation: citation, su_statuteurl: url,
       su_risk: RISK[i % 4], su_assessedrisk: i % 9 === 2 ? 100000001 : null,
+      /* the governing body: Federal, State, Other, or none recorded (a new feature on the preview) */
+      su_governingbody: [100000150, 100000151, null, 100000152, null][i % 5],
       _su_executiveowner_value: i % 5 === 0 ? G(101) : G(100), _su_unitowner_value: null, _su_complianceowner_value: null };
     dv.su_compliancefunctions.push(f);
     /* Compliance Owners: none, one, two (Primary first, then the other), or the fixed lookup only */

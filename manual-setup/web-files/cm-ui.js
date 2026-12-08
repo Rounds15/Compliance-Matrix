@@ -1164,7 +1164,10 @@ const PAGES = {
 
 /* Compliance Functions' filters travel in its address, so Back, a Home
    figure or a shared link opens the same filtered list. */
-const blankFilter = { q: "", area: "", domain: "", risk: "", status: "", mine: false, lens: "flat", page: 0 };
+const blankFilter = { q: "", area: "", domain: "", risk: "", gov: "", status: "", mine: false, lens: "flat", page: 0 };
+/* the governing body filter's values: a su_governingbody label, or "none"
+   for functions with none recorded */
+const GOV_VALUES = ["Federal", "State", "Other", "none"];
 function filterFromUrl(search) {
   const qs = new URLSearchParams(search == null ? window.location.search : search);
   return {
@@ -1173,6 +1176,7 @@ function filterFromUrl(search) {
     area: qs.get("area") || "",
     domain: qs.get("domain") || "",
     risk: qs.get("risk") || "",
+    gov: GOV_VALUES.includes(qs.get("gov")) ? qs.get("gov") : "",
     status: qs.get("status") || "",
     mine: qs.get("mine") === "1",
     lens: qs.get("lens") || "flat",
@@ -1185,6 +1189,7 @@ function filterQuery(f) {
   if (f.area) qs.set("area", f.area);
   if (f.domain) qs.set("domain", f.domain);
   if (f.risk) qs.set("risk", f.risk);
+  if (f.gov) qs.set("gov", f.gov);
   if (f.status) qs.set("status", f.status);
   if (f.mine) qs.set("mine", "1");
   if (f.lens && f.lens !== "flat") qs.set("lens", f.lens);
@@ -1211,6 +1216,24 @@ function pageUrl(screen, opts = {}) {
    to the new page. */
 const OLD = { definitions: "Definitions", functions: "Functions", deadlines: "Deadlines", directory: "Directory",
   executives: "Executive Team", gaps: "Gap Tracker", risk: "Risk Dashboard", reporting: "Reports", flags: "Flagged Items" };
+/* An old #/... link that arrives on a Matrix page opens the page it names.
+   Calendar invites link to the page they were sent from plus
+   #/functions/<id> (the CM - Add to calendar flow), so Deadlines and the
+   other pages forward them too, not only Home. Away from Home only "#/"
+   counts, so an ordinary #anchor (Definitions' sections) stays put.
+   Returns true when the browser is going to another address. */
+function forwardOldLink(screen) {
+  const hash = window.location.hash;
+  if (screen !== "Home" && !hash.startsWith("#/")) return false;
+  const to = oldHashUrl(hash);
+  if (!to) return false;
+  if (to === window.location.pathname + window.location.search) {
+    window.history.replaceState(window.history.state, "", to);
+    return false;
+  }
+  window.location.replace(to);
+  return true;
+}
 function oldHashUrl(hash) {
   const h = String(hash || "").replace(/^#\/?/, "");
   if (!h) return null;
@@ -1438,10 +1461,7 @@ function mountPage({ screen, Body, access, backbar = true, parentUrl }) {
     /* signed out (the Header writes #cm-config only for a signed-in user):
        go to sign in, and come back here, address and #... included */
     if (!document.getElementById("cm-config")) { window.location.replace(signInUrl()); return; }
-    if (screen === "Home") {
-      const to = oldHashUrl(window.location.hash);
-      if (to) { window.location.replace(to); return; }
-    }
+    if (forwardOldLink(screen)) return;
     root.classList.add("cm-app");
     const cfg = readConfig(configElement());
     setSiteTimeZone(cfg.timeZone);
@@ -1501,6 +1521,7 @@ function mountLiquidPage({ screen, Live, parentUrl }) {
     const root = document.getElementById("cm-root");
     if (!root) return;
     if (!document.getElementById("cm-config")) { window.location.replace(signInUrl()); return; }
+    if (forwardOldLink(screen)) return;
     root.classList.add("cm-app");
     const cfg = readConfig(configElement());
     setSiteTimeZone(cfg.timeZone);
@@ -1589,6 +1610,8 @@ export {
   filterQuery,
   pageUrl,
   oldHashUrl,
+  forwardOldLink,
+  GOV_VALUES,
   mountPage,
   mountLiquidPage,
   openSearch

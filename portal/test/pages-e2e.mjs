@@ -197,6 +197,41 @@ await session("Old addresses · /#/... (the old /compliance-matrix/#/... once li
   }
 });
 
+await session("Calendar invites · #/functions/<id> after any Matrix page's address opens the function", { admin: true }, async (page, portal) => {
+  const id = "00000000-0000-4000-8000-000000000201";
+  const go = async from => {
+    await page.goto("about:blank");
+    await page.goto(portal.base + from).catch(e => { if (!/interrupted/.test(e.message)) throw e; });
+    await page.waitForURL(u => u.pathname === "/function/", { timeout: 15000 });
+    await page.waitForSelector(".fd-head h1");
+    const u = new URL(page.url());
+    return u.pathname + u.search + u.hash;
+  };
+  /* the CM - Add to calendar flow links to the page it was sent from plus #/functions/<id> */
+  assert.equal(await go("/browse/deadlines/?scope=open&view=list#/functions/" + id), "/function/?id=" + id);
+  assert.equal(await go("/browse/functions/?risk=High#/functions/" + id), "/function/?id=" + id);
+  /* from Function Detail itself: the same record, the #/... part dropped without a second load */
+  assert.equal(await go("/function/?id=" + id + "#/functions/" + id), "/function/?id=" + id);
+  /* an ordinary #anchor stays where it is */
+  await page.goto(portal.base + "/definitions/#df-structure");
+  await page.waitForSelector("#df-structure");
+  await page.waitForTimeout(400);
+  const u = new URL(page.url());
+  assert.equal(u.pathname + u.hash, "/definitions/#df-structure");
+});
+
+await session("Promotion · /compliance-matrix/#/... (live's old links and calendar invites) reach the new page through the redirect", { admin: true, promoted: true }, async (page, portal) => {
+  const id = "00000000-0000-4000-8000-000000000101";
+  for (const [from, to] of [["/compliance-matrix/#/functions/" + id, "/function/?id=" + id], ["/compliance-matrix#/deadlines", "/browse/deadlines/"],
+    ["/compliance-matrix/#/reporting", "/risk/reports/"], ["/compliance-matrix/", "/"]]) {
+    await page.goto("about:blank");
+    await page.goto(portal.base + from).catch(e => { if (!/interrupted/.test(e.message)) throw e; });
+    await page.waitForURL(u => !u.pathname.startsWith("/compliance-matrix") && (to === "/" || u.pathname !== "/"), { timeout: 15000 });
+    const u = new URL(page.url());
+    assert.equal(u.pathname + u.search, to, from);
+  }
+});
+
 await session("Signed out · Home sends the visitor to sign in, keeping the address (old #/... included)", { user: null }, async (page, portal) => {
   await page.goto(portal.base + "/#/deadlines");
   await page.waitForURL(u => u.pathname === "/SignIn", { timeout: 15000 });

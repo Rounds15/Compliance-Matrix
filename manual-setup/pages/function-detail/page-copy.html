@@ -48,6 +48,7 @@
     <attribute name="su_resourceurl" />
     <attribute name="su_risk" />
     <attribute name="su_assessedrisk" />
+    <attribute name="su_governingbody" />
     <filter>
       <condition attribute="su_compliancefunctionid" operator="eq" value="{{ cm_fid }}" />
     </filter>
@@ -86,6 +87,8 @@
 {% assign cm_topic = cm_f.su_riskarea.name | default: "No risk area" %}
 {% assign cm_area = cm_f.su_domain.name | default: "No domain" %}
 {% assign cm_topicid = cm_f.su_riskarea.id | default: "" %}
+{% comment %} the governing body: Federal, State or Other; "" when none is recorded (a new feature) {% endcomment %}
+{% assign cm_gov = "" %}{% if cm_f.su_governingbody %}{% assign cm_gov = cm_f.su_governingbody.label %}{% endif %}
 {% assign cm_risk = "Unrated" %}{% if cm_f.su_assessedrisk %}{% assign cm_risk = cm_f.su_assessedrisk.label %}{% elsif cm_f.su_risk %}{% assign cm_risk = cm_f.su_risk.label %}{% endif %}
 {% assign cm_handrisk = "Unrated" %}{% if cm_f.su_risk %}{% assign cm_handrisk = cm_f.su_risk.label %}{% endif %}
 {% comment %} every function by name, for Previous / Next record and the related functions {% endcomment %}
@@ -216,7 +219,7 @@
         <div class="fd-tags" id="cm-fd-tags">
           {% comment %} the rating: the script shows it in Admin view and to the function's own people {% endcomment %}
           <span class="risk {{ cm_risk | escape }}" data-cm-risk hidden>{% if cm_risk == "Unrated" %}Not rated{% else %}{{ cm_risk | escape }}{% endif %}</span>
-          <span class="fd-chip fd-gov" id="cm-fd-govchip" hidden></span>
+          <span class="fd-chip fd-gov" id="cm-fd-govchip"{% if cm_gov == "" %} hidden{% endif %}>{{ cm_gov | escape }}</span>
           <span class="fd-chip" id="cm-fd-statchip"{% if cm_f.su_statute == nil or cm_f.su_statute == "" %} hidden{% endif %}>{{ cm_f.su_statute | escape }}</span>
           {% if cm_open > 0 %}<span class="gapbadge">{{ cm_open }} open {% if cm_open == 1 %}gap{% else %}gaps{% endif %}</span>{% endif %}
           {% if cm_flag %}<span class="flagb"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h9l-1 3h6l-1.5 5H21l-2 5H5"></path></svg>Flagged for review</span>{% endif %}
@@ -238,7 +241,7 @@
 
         <div class="fldg"><div class="lb">Governing statute<span class="rule"></span></div>
           <dl class="kv">
-            <dt id="cm-fd-govdt" hidden>Governing body</dt><dd id="cm-fd-govdd" hidden></dd>
+            <dt id="cm-fd-govdt">Governing body</dt><dd id="cm-fd-govdd">{% if cm_gov != "" %}{{ cm_gov | escape }}{% else %}<span class="sub">Not recorded</span>{% endif %}</dd>
             <dt>Statute</dt><dd>{% if cm_f.su_statute and cm_f.su_statute != "" %}{{ cm_f.su_statute | escape }}{% else %}<span class="sub">Not recorded</span>{% endif %}</dd>
             <dt>Citation</dt><dd>{% if cm_f.su_citation and cm_f.su_citation != "" %}{{ cm_f.su_citation | escape }}{% else %}<span class="sub">Not recorded</span>{% endif %}</dd>
             <dt>Reference</dt><dd>{% if cm_f.su_statuteurl and cm_f.su_statuteurl != "" %}<a href="{{ cm_f.su_statuteurl | escape }}" target="_blank" rel="noopener">{{ cm_f.su_statuteurl | remove_first: "https://" | remove_first: "http://" | escape }} <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px" aria-hidden="true"><path d="M14 4h6v6M20 4l-8.5 8.5M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg></a>{% else %}<span class="sub">No link recorded</span>{% endif %}</dd>

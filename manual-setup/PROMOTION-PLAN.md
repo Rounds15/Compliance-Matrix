@@ -11,8 +11,14 @@ in section 1 are made and the plan is approved.
 | Live today | Syracuse Compliance Matrix | syracuse-compliance-matrix.powerappsportals.com |
 | Replacement | Compliance Matrix Preview | the preview site's own address |
 
-Both sites are in the same Power Platform environment and read the same
-Dataverse tables.
+Both sites are in the same Power Platform environment, run on the
+Dataverse backend (`ComplianceMatrix/Backend` = `dataverse`), and read the
+same Dataverse tables. There is no data move: the switch changes the pages
+only.
+
+**Before launch:** the SharePoint dataflows are turned off, or being
+turned off now. Confirm they are off, since a dataflow that runs again
+would overwrite Dataverse with SharePoint's older copy.
 
 ---
 
@@ -21,10 +27,9 @@ Dataverse tables.
 | # | Decision | Recommendation |
 |---|---|---|
 | D1 | Which option: rebuild the pages on the live site (Option A), or make the preview the live site (Option B). See section 3. | **Option B**, if IT can update the sign-in settings in time (section 3). Otherwise Option A. |
-| D2 | **When the Matrix moves from SharePoint lists to Dataverse.** The new pages draw Compliance Functions and Function Detail straight from Dataverse, so they need Dataverse to be the system of record. Live reads the SharePoint lists today, and the preview reads a Dataverse copy that the dataflows refresh from SharePoint. | Do the Dataverse cutover (`docs/DATAVERSE-MIGRATION.md`, section 11) **one to two weeks before** the page switch, on the current live site, so the two changes are tested apart. |
-| D3 | The launch date, against the January rollout date. | Section 6. |
-| D4 | The sign-off items in section 2 (marked **Sign-off**). | Approve each, or ask for live's behavior to be kept. |
-| D5 | Who signs off on launch day, and who can call a rollback. | One person from the CFO's office and Ben. |
+| D2 | The launch date, against the January rollout date. | Section 6. |
+| D3 | The sign-off items in section 2 (marked **Sign-off**). | Approve each, or ask for live's behavior to be kept. |
+| D4 | Who signs off on launch day, and who can call a rollback. | One person from the CFO's office and Ben. |
 
 ---
 
@@ -96,10 +101,21 @@ before launch. The full list, page by page, is in `README.md` under
   Live's choice has no set order. **Sign-off.**
 - Function Detail reloads after Save changes, Create function, Flag for
   review, Log a gap and Clear flag. The confirmation stays on screen.
-- Reports names the Dataverse tables in its subtitle and in Datasets and
-  connection.
 
-### 2.5 What does not change
+### 2.5 New features
+
+Not on live today. Marked **New feature**.
+
+- **Governing body (Federal, State or Other).** Compliance Functions has a
+  Governing body filter in the side panel, after Risk rating, with a chip
+  and the choice kept in the address. Function Detail shows it as a badge
+  and under Governing statute, and administrators set it in Edit and New
+  function. A function with no governing body reads "Not recorded". Until
+  the values are filled in, each function reads "Not recorded". The Full
+  matrix download on Reports has a Governing Body column at the end.
+  **New feature.**
+
+### 2.6 What does not change
 
 - Sign-in with your Syracuse account, the data, who owns what, and what
   each role can change.
@@ -156,12 +172,12 @@ as live, so each needs only its site setting filled in and, for flows
 called through the site, the flow added to the site (Design Studio > Set
 up > Cloud flows) with live's web roles.
 
-With the Dataverse backend (decision D2):
+Live and the preview both use the Dataverse backend, so these are the flows the pages call:
 
 | Flow | Site setting | Value |
 |---|---|---|
-| CM - Process portal action | `ComplianceMatrix/Flow/Action` | the flow's address, as on the site that uses it today |
-| CM - Add to calendar | `ComplianceMatrix/Flow/Calendar` | the flow's address |
+| CM - Process portal action | `ComplianceMatrix/Flow/Action` | copy live's current value |
+| CM - Add to calendar | `ComplianceMatrix/Flow/Calendar` | copy live's current value |
 | CM - Read list, CM - Write (members), CM - Write (administrators), CM - Find person | `Flow/Read`, `Flow/Write`, `Flow/AdminWrite`, `Flow/FindPerson` | leave empty: SharePoint backend only |
 
 Flows no page calls, which run in Dataverse:
@@ -170,7 +186,7 @@ Flows no page calls, which run in Dataverse:
 |---|---|
 | CM - Directory Auto-Create (via CM - Link directory to contact, and CM - Link existing sign-ins) | `ComplianceMatrix/Flow/DirectoryCreate` holds its address. The link flows read the first setting with that name, on any site, so **keep exactly one copy**, on the site that is live. With Option B, create it on the preview and delete it from the old site in the same sitting. |
 | CM - Link contact to directory, CM - Directory profile sync, CM - Sync directory from M365 | Nothing: no site setting. |
-| Deadline Reminders (live, not in this repo) | Check its email links (section 5) and, with the Dataverse cutover, rebuild it on Dataverse. |
+| Deadline Reminders (live, not in this repo) | Nothing on the site. Check its email links open the right page after launch (section 5). |
 
 ### 4.2 Site settings and site records (Option B: on the preview)
 
@@ -201,8 +217,8 @@ redirects in section 5.
 |---|---|---|
 | `/compliance-matrix/` and `/compliance-matrix` | bookmarks, Teams and SharePoint links, emails | **New Redirects** on the live site (Power Pages Management > Redirects): each to the Home page, status 302 during the rollback window, then 301. |
 | `/compliance-matrix/#/functions/<id>`, `#/deadlines`, `#/directory?person=`, `#/functions?q=` and the other screens in section 2.1 | bookmarks, Deadline Reminders emails, shared links | The redirect keeps the `#/...` part, and the Home page then opens the matching new page. Covered by automated tests. |
-| Calendar invites sent from live | the CM - Add to calendar flow (Dataverse only) | They link to `<page>#/functions/<id>`. Those from live's `/compliance-matrix/` open the function through the redirect above. Live reads SharePoint today, so few or none are expected. Downloaded calendar files (ICS) carry no links. |
-| **Calendar invites sent from the new site** | the same flow, from Function Detail or Deadlines | **Fix before launch.** The link is the page's address plus `#/functions/<id>`. From Function Detail it opens the right function. From Deadlines it opens Deadlines, because only the Home page forwards `#/` links today. The fix is a small change to `cm-ui.js` so each Matrix page forwards them. No flow change is needed. |
+| **Calendar invites sent from live** | live's CM - Add to calendar flow, in use today | They link to `/compliance-matrix/#/functions/<id>`. **They need the `/compliance-matrix/` redirect above**: it keeps the `#/functions/<id>` part, and the Home page then opens that function. Downloaded calendar files (ICS) carry no links. |
+| Calendar invites sent from the new site | the same flow, from Function Detail or Deadlines | They link to the page's address plus `#/functions/<id>`. Each Matrix page now opens the function from that link (fixed on the preview, with tests). No flow change is needed. |
 | The canvas app's own links | Compliance Matrix 2.0 | Not affected: they open the canvas app. |
 | The preview's address | testers | Option B: it stops working once the preview takes live's address. Tell the testers. |
 
@@ -212,20 +228,15 @@ redirects in section 5.
 
 | When | What |
 |---|---|
-| Weeks of Dec 7 and Dec 14 | Review this plan with the CFO's office. Decide D1 to D5. Ask IT about the Entra sign-in change and the preview's site type, and check Power Pages capacity. Fix the calendar link forwarding (section 5) and test it on the preview. |
+| Weeks of Dec 7 and Dec 14 | Review this plan with the CFO's office. Decide D1 to D4. Ask IT about the Entra sign-in change and the preview's site type, and check Power Pages capacity. Confirm the SharePoint dataflows are off. |
 | Winter break | No changes on either site. |
-| Week of Jan 4 | Dataverse cutover rehearsal (migration guide, section 11, "Before"). Collect live's site settings, web role members and registered flows. Draft the launch-day announcement. |
-| Week of Jan 11 | **Dataverse cutover** on the current live site (migration guide, "Cutover day"). Watch it for a week. |
-| Week of Jan 18 | Prepare the preview's settings (section 4.2) while it stays private. Run the launch-day checks on the preview as far as they apply. Go or no-go meeting two working days before launch. |
-| **Launch: week of Jan 25**, early morning | Option B swap, or Option A switch-over, then the launch-day checklist (section 8). Announce. |
+| Week of Jan 4 | Collect live's site settings, web role members and registered flows. Prepare the preview's settings (section 4.2) while it stays private. Run the launch-day checks on the preview as far as they apply. Draft the announcement. |
+| Week of Jan 11 | Go or no-go meeting two working days before launch. |
+| **Launch: week of Jan 18**, early morning | Option B swap, or Option A switch-over, then the launch-day checklist (section 8). Announce. |
 | Launch to mid-February | Hypercare: daily checks of flow runs and reported issues. Rollback possible. Old site kept intact. |
 | Mid-February | Rollback window closes. Redirects move to 301. |
 | Late February to end of March | **Freeze for the March assessment cycle:** no site changes except urgent fixes agreed with the CFO's office. |
 | April | Retire the old site (after a final backup), and retire the canvas app or leave it read-only with a banner. |
-
-If the January rollout needs the new site earlier, the Dataverse cutover
-and the launch can be one week apart at the least. Doing both on the same
-day is possible but harder to roll back, so it is not recommended.
 
 ---
 
@@ -233,7 +244,7 @@ day is possible but harder to roll back, so it is not recommended.
 
 **When to roll back:** sign-in fails for more than a few people, a page
 does not load, changes fail to save, or data looks wrong, and it cannot be
-fixed within two hours. The person named in D5 decides.
+fixed within two hours. The person named in D4 decides.
 
 **Option B:**
 
@@ -255,10 +266,6 @@ fixed within two hours. The person named in D5 decides.
 
 **Data:** both sites read and write the same Dataverse tables, so changes
 made on the new site stay after a rollback and need no clean-up.
-
-**The Dataverse cutover** has its own rollback (turn the SharePoint side
-back on), covered in the migration guide. Rolling back the page switch
-does not undo it.
 
 ---
 
@@ -312,7 +319,7 @@ administrator. Note the time and result of each.
 
 **Close**
 
-19. Go or roll back, decided by the person named in D5, with the results
+19. Go or roll back, decided by the person named in D4, with the results
     above recorded.
 
 ---
@@ -321,5 +328,5 @@ administrator. Note the time and result of each.
 
 - The design token pass 2 (spacing), which is separate and can follow
   after the March freeze.
-- Rebuilding the Deadline Reminders flow, Power BI reports and intake
-  flows on Dataverse: these are part of the Dataverse cutover.
+- The other planned features (printable summaries, change history,
+  Getting started), each planned and approved on its own.

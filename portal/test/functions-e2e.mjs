@@ -84,7 +84,8 @@ const seen = page => page.evaluate(() => {
     chips: q(".mx-chip, .mx-clear").map(T),
     railtog: q(".mx-railtog").map(T),
     railadd: q(".mx-railadd").length,
-    rail: q(".mx-rail-h, .mx-facet, .mx-subf, .mx-sub-h, .mx-rail .sub").map(e => T(e) + (e.classList.contains("on") ? " [on]" : "") + (e.hasAttribute("aria-expanded") ? " " + e.getAttribute("aria-expanded") : "")),
+    /* the governing body section is the preview's alone (a new feature), so the comparison leaves it out */
+    rail: q(".mx-rail-h, .mx-facet, .mx-subf, .mx-sub-h, .mx-rail .sub").filter(e => !(e.closest(".mx-rail-sec") || { querySelector: () => null }).querySelector('[data-facet="gov"]')).map(e => T(e) + (e.classList.contains("on") ? " [on]" : "") + (e.hasAttribute("aria-expanded") ? " " + e.getAttribute("aria-expanded") : "")),
     rows: q(".mx-table tbody tr").map(tr => [...tr.children].map(T).join(" | ")),
     pager: q(".pager").map(p => T(p) + " " + [...p.querySelectorAll("button")].map(b => b.disabled).join(",")),
     empty: q(".mx-results .empty").map(T),
@@ -329,6 +330,85 @@ await session("Liquid · the rail is drawn again when the risk areas change afte
   assert.ok(s.rail.includes("First Domain 0"), s.rail.join(" / "));
   assert.ok(s.chips.includes("Risk area: Brand New Area ✕"), s.chips);
   assert.equal(s.empty.length, 1, "no functions there yet");
+});
+
+/* ================= New feature: the governing body facet ================= */
+
+const GOV_LABEL = { 100000150: "Federal", 100000151: "State", 100000152: "Other" };
+const govOf = f => GOV_LABEL[f.su_governingbody] || "";
+/* the governing body section, which seen() leaves out */
+const govRail = page => page.locator('.mx-facet[data-facet="gov"]').evaluateAll(bs => bs.map(b => b.innerText.replace(/\s+/g, " ").trim() + (b.classList.contains("on") ? " [on]" : "")));
+await session("New feature · governing body: Liquid's counts, the facet, its chip, and the address", { admin: true }, async ({ portal, open }) => {
+  const fns = portal.dv.su_compliancefunctions;
+  const n = g => fns.filter(f => govOf(f) === g).length;
+  assert.ok(n("Federal") && n("State") && n("Other") && n(""), "the test data has each value");
+  /* before any script: Liquid draws the section after Risk rating, with its counts */
+  const htmlText = await (await fetch(portal.base + "/browse/functions/")).text();
+  const heads = [...htmlText.matchAll(/<div class="mx-rail-h">([^<]+)/g)].map(m => m[1]);
+  assert.deepEqual(heads.slice(-3), ["Risk rating", "Governing body", "Record status"]);
+  for (const [v, label, count] of [["", "Any governing body", fns.length], ["Federal", "Federal", n("Federal")], ["State", "State", n("State")], ["Other", "Other", n("Other")], ["none", "Not recorded", n("")]])
+    assert.match(htmlText, new RegExp('data-facet="gov" data-value="' + v + '"><span>' + label + '</span><span class="n">' + count + "</span>"), label);
+  assert.match(await (await fetch(portal.base + "/browse/functions/?gov=State")).text(), /mx-results cm-pending/, "a filtered address waits for the script");
+
+  const page = await openLiquid(open, portal);
+  await facet("State")(page);
+  let s = await seen(page);
+  assert.equal(s.count[0], n("State") + " of " + fns.length + " functions");
+  assert.deepEqual(s.chips, ["Governing body: State ✕"]);
+  assert.ok((await govRail(page)).includes("State " + n("State") + " [on]"), await govRail(page));
+  assert.equal(new URL(page.url()).search, "?gov=State");
+  assert.deepEqual([...new Set(await page.locator(".mx-table tbody tr:not([hidden])").evaluateAll(trs => trs.map(t => t.dataset.gov)))], ["State"]);
+  /* the facet again clears it */
+  await facet("State")(page);
+  assert.equal((await seen(page)).count[0], fns.length + " functions");
+  await facet("Not recorded")(page);
+  s = await seen(page);
+  assert.equal(s.count[0], n("") + " of " + fns.length + " functions");
+  assert.deepEqual(s.chips, ["Governing body: Not recorded ✕"]);
+  assert.equal(new URL(page.url()).search, "?gov=none");
+  /* with a rating too, then Clear all */
+  await facet("High")(page);
+  assert.deepEqual((await seen(page)).chips, ["Risk: High ✕", "Governing body: Not recorded ✕", "Clear all"]);
+  await page.locator(".mx-clear").click();
+  await page.waitForTimeout(60);
+  assert.equal(new URL(page.url()).search, "");
+  /* the counts follow the risk area, as the ratings do */
+  await facet("Research Integrity")(page);
+  s = await seen(page);
+  const inArea = fns.filter(f => f._su_riskarea_value === G(4));
+  const g = await govRail(page);
+  assert.ok(g.includes("Any governing body " + inArea.length + " [on]"), g);
+  assert.ok(g.includes("Federal " + inArea.filter(f => govOf(f) === "Federal").length), g);
+  /* the lenses keep it */
+  await page.locator(".mx-chip").first().click();
+  await page.waitForTimeout(60);
+  await facet("Other")(page);
+  await page.waitForTimeout(60);
+  const flat = (await seen(page)).count[0];
+  await lens("Statutes")(page);
+  await page.waitForTimeout(60);
+  s = await seen(page);
+  assert.equal(flat, n("Other") + " of " + fns.length + " functions");
+  assert.match(s.groups[0], new RegExp("· " + n("Other") + " functions? "), s.groups[0] + " / " + flat + " / " + s.chips);
+});
+
+await session("New feature · governing body: a filtered address, a wrong value, and Back from a function", { admin: true }, async ({ portal, open }) => {
+  const fns = portal.dv.su_compliancefunctions;
+  const page = await openLiquid(open, portal, "?gov=Other");
+  let s = await seen(page);
+  assert.deepEqual(s.chips, ["Governing body: Other ✕"]);
+  assert.equal(s.count[0], fns.filter(f => govOf(f) === "Other").length + " of " + fns.length + " functions");
+  await page.locator(".mx-table tbody tr:not([hidden])").first().click();
+  await page.waitForURL(/\/function\/\?id=/);
+  await page.goBack();
+  await loaded(page);
+  assert.deepEqual((await seen(page)).chips, ["Governing body: Other ✕"]);
+  assert.equal(new URL(page.url()).search, "?gov=Other");
+  /* a value that is not one of the four is left out */
+  const wrong = await openLiquid(open, portal, "?gov=federal&risk=High");
+  s = await seen(wrong);
+  assert.deepEqual(s.chips, ["Risk: High ✕"]);
+  assert.equal(new URL(wrong.url()).search, "?risk=High");
 });
 
 await browser.close();

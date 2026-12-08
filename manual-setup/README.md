@@ -255,7 +255,7 @@ altogether; if one exists already, clear its value.
 | `Webapi/su_compliancedirectory/enabled` | `true` |
 | `Webapi/su_compliancedirectory/fields` | `su_compliancedirectoryid,su_name,su_email,su_jobtitle,su_unit,su_phone,su_location,su_netid,su_active,_su_contact_value,su_photo` |
 | `Webapi/su_compliancefunction/enabled` | `true` |
-| `Webapi/su_compliancefunction/fields` | `su_compliancefunctionid,su_name,su_functioncode,su_riskarea,_su_riskarea_value,su_domain,_su_domain_value,su_statute,su_citation,su_statuteurl,su_description,su_reporting,su_deadlinenarrative,su_resourcelabel,su_resourceurl,su_risk,su_assessedrisk,su_lastreviewed,su_executiveowner,_su_executiveowner_value,su_unitowner,_su_unitowner_value,su_complianceowner,_su_complianceowner_value` |
+| `Webapi/su_compliancefunction/fields` | `su_compliancefunctionid,su_name,su_functioncode,su_riskarea,_su_riskarea_value,su_domain,_su_domain_value,su_statute,su_citation,su_statuteurl,su_description,su_reporting,su_deadlinenarrative,su_resourcelabel,su_resourceurl,su_risk,su_assessedrisk,su_lastreviewed,su_executiveowner,_su_executiveowner_value,su_unitowner,_su_unitowner_value,su_complianceowner,_su_complianceowner_value,su_governingbody` |
 | `Webapi/su_functionownership/enabled` | `true` |
 | `Webapi/su_functionownership/fields` | `su_functionownershipid,_su_function_value,_su_person_value,su_role,su_subrole,su_name` |
 | `Webapi/su_compliancedeadline/enabled` | `true` |
@@ -280,34 +280,10 @@ no row has a value. Table permissions: open each one; only Read is ticked.
 
 ---
 
-### Governing body (su_governingbody): not created yet
+### Governing body (su_governingbody)
 
-The Function Detail page shows a governing body (Federal, State or Other)
-when the column exists. It does not exist in Dataverse yet, so it is not in
-the fields value above. Until it is, the page asks for it once per browser
-tab, Power Pages refuses that request, and the page loads without it: no
-Governing body row, no tag in the header, and no Governing body dropdown
-in Edit. You can see the refused request in F12 > Network; that one is
-expected.
-
-**Create the column** (a Dataverse change, so on the tables both sites
-share; the live page does not ask for it, so live is unaffected).
-make.powerapps.com > the environment > Solutions > **Compliance Matrix** >
-Tables > **Compliance Function** > Columns > **New column**:
-
-| Property | Value |
-|---|---|
-| Display name | `Governing Body` |
-| Schema name | `su_GoverningBody` (logical name `su_governingbody`) |
-| Description | `Federal, State or Other: who issues the obligation. Shown on Function Detail; set by administrators.` |
-| Data type | **Choice** (single choice) |
-| Sync this choice with | **New choice**: display name `Governing Body`, name `su_governingbody`, description `Who issues the obligation a compliance function carries.` |
-| Required | Optional |
-| Default choice | None |
-| Searchable | Yes |
-
-The choices, with these exact values (open each one's Advanced options
-to change its Value; the page reads the numbers, not the labels):
+The column exists on Compliance Function (a Choice, choice
+`su_governingbody`). The pages read these values, not the labels:
 
 | Label | Value |
 |---|---|
@@ -315,19 +291,31 @@ to change its Value; the page reads the numbers, not the labels):
 | State | `100000151` |
 | Other | `100000152` |
 
-Save, then **Publish all customizations**.
+Its spec, for reference: Display name `Governing Body`, schema name
+`su_GoverningBody` (logical name `su_governingbody`), optional, no default.
 
-**Then, on the preview:** set `Webapi/su_compliancefunction/fields` to
-the value above plus `,su_governingbody` at the end:
+**On the preview:** `Webapi/su_compliancefunction/fields` ends in
+`,su_governingbody` (the table above):
 `su_compliancefunctionid,su_name,su_functioncode,su_riskarea,_su_riskarea_value,su_domain,_su_domain_value,su_statute,su_citation,su_statuteurl,su_description,su_reporting,su_deadlinenarrative,su_resourcelabel,su_resourceurl,su_risk,su_assessedrisk,su_lastreviewed,su_executiveowner,_su_executiveowner_value,su_unitowner,_su_unitowner_value,su_complianceowner,_su_complianceowner_value,su_governingbody`.
-Clear the cache (`/_services/about`) and open the site in a new tab (a tab
-that already saw the refusal keeps leaving the column out). No file
-changes.
+Without it the pages still show what Liquid drew, but Edit has no
+Governing body dropdown, and a refused `su_governingbody` request shows
+in F12 > Network.
 
-**A blank governing body**, once the column exists: Function Detail shows
-"Governing body: Not recorded" and no tag in the header. In Edit the
-dropdown starts on "Not recorded"; choosing it saves the column empty.
-Existing functions start blank until someone sets them.
+**Where it shows (a new feature):** Compliance Functions' Governing body
+filter, Function Detail's badge and Governing body row, Edit and New
+function, and the Full matrix download's last column. A function with no
+governing body reads "Not recorded".
+
+**Filling it in for the functions** (a change to the shared data, made by
+you, not by the site): make.powerapps.com > Tables > Compliance Function >
+**Edit data in Excel**. Fill the Governing Body column and select
+Publish. This updates the rows in place, and the add-in accepts only the
+three choices. A proposed value from each citation (U.S.C. or C.F.R.:
+Federal; N.Y., NYCRR or New York: State; anything else left blank for a
+person) saves time: send an export of Function ID, name, statute and
+citation. Edit on Function Detail stays the way to correct one function
+later. Live does not read the column, so filling it in changes nothing on
+live.
 
 ---
 
@@ -795,6 +783,12 @@ that need sign-off before live are marked.
 
 ### Site-wide
 
+- **An old `#/...` link after any Matrix page's address** opens the page it
+  names: a calendar invite links to the page it was sent from plus
+  `#/functions/<id>`, so one sent from Deadlines opens the function.
+  Earlier, only Home forwarded these links. Live's single page reads its
+  own `#/...` part. An ordinary `#anchor`, such as a Definitions section,
+  stays where it is.
 - The Matrix home is the site's Home page (`/`), not `/compliance-matrix/`.
   Live needs a redirect when this goes there (Page list, above).
 - Risk Dashboard, Reports and Flagged for Review are restricted pages,
@@ -829,6 +823,14 @@ that need sign-off before live are marked.
 
 ### Compliance Functions
 
+- **New feature: Governing body filter.** The side panel has a Governing
+  body section after Risk rating (Any governing body, Federal, State,
+  Other, Not recorded, each with its count), a chip ("Governing body:
+  State"), and `gov=` in the address (`Federal`, `State`, `Other`, or
+  `none` for Not recorded). Its counts follow the search, "Assigned to"
+  and the risk area, as the ratings' do, and the lenses keep it. Live has
+  no such filter. The intro above the search box keeps live's wording.
+  **New feature.**
 - **First Compliance Owner:** when a function has more than one, the row
   shows the first Primary by name, else the first by name, then "+n".
   Live shows whichever the Web API returns first, which has no set order.
@@ -885,6 +887,11 @@ that need sign-off before live are marked.
 
 ### Function Detail
 
+- **New feature: governing body.** Liquid draws the badge in the navy
+  header (Federal, State or Other; none when blank) and the Governing body
+  row under Governing statute ("Not recorded" when blank). Administrators
+  set it in Edit and New function. Live's page does not read the column.
+  **New feature.**
 - **Previous and Next record** step through the functions in name order, as
   live does (live sorts all functions by name; the canvas app has only
   Back). They do not follow the filtered list on Compliance Functions.
@@ -948,15 +955,14 @@ that need sign-off before live are marked.
 
 ### Reports
 
+- **New feature: the Full matrix download ends with a Governing Body
+  column** (Federal, State, Other, or Not recorded). Live's file ends at
+  Additional Links. **New feature.**
 - **The page is Reports, not Reporting**: the menu label, the heading and
   the backbar say Reports, and its address is `/risk/reports/` (Partial
   URL `reports`). Live's screen is Reporting (`#/reporting`). Live's old
   address `#/reporting` opens `/risk/reports/`. The menu heading stays
   Risk and Reporting, as live.
-- **The subtitle names the Dataverse tables**, and Datasets and
-  connection lists the Dataverse tables and connection steps. Live names
-  whichever backend its site uses (SharePoint lists on live today), so
-  this wording changes on live when live moves to Dataverse.
 - **The tab is in the address** (`?tab=data`, `?tab=export`). Live keeps
   it only while the screen is open. **Needs sign-off before live.**
 - The Download buttons show as unavailable for a moment while the data

@@ -279,13 +279,16 @@
       document.querySelectorAll("[data-cm-risk]").forEach(el => { el.hidden = !showRisk; });
       const tag = document.querySelector("#cm-fd-tags [data-cm-risk]");
       if (tag) { tag.className = "risk " + (shownRisk || "Unrated"); tag.textContent = !shownRisk || shownRisk === "Unrated" ? "Not rated" : shownRisk; }
-      const gov = editing ? d.governingBody : f.governingBody;
-      $("cm-fd-govchip").hidden = !(adapter.governingBody && gov);
-      $("cm-fd-govchip").textContent = gov || "";
-      $("cm-fd-govdt").hidden = $("cm-fd-govdd").hidden = !adapter.governingBody;
-      $("cm-fd-govdd").innerHTML = "";
-      if (f.governingBody) $("cm-fd-govdd").textContent = f.governingBody;
-      else { const s = document.createElement("span"); s.className = "sub"; s.textContent = "Not recorded"; $("cm-fd-govdd").append(s); }
+      /* the governing body: Liquid draws it; this follows Edit and the data.
+         Without the column in the Web API setting, Liquid's stays as drawn. */
+      if (adapter.governingBody) {
+        const gov = editing ? d.governingBody : f.governingBody;
+        $("cm-fd-govchip").hidden = !gov;
+        $("cm-fd-govchip").textContent = gov || "";
+        $("cm-fd-govdd").innerHTML = "";
+        if (f.governingBody) $("cm-fd-govdd").textContent = f.governingBody;
+        else { const s = document.createElement("span"); s.className = "sub"; s.textContent = "Not recorded"; $("cm-fd-govdd").append(s); }
+      }
       const statute = editing ? d.statute : f.statute;
       $("cm-fd-statchip").hidden = !statute;
       $("cm-fd-statchip").textContent = statute || "";

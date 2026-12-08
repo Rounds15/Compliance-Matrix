@@ -108,7 +108,7 @@ liquid.registerTag("fetchxml", {
   }
 });
 
-export async function startPortal({ backend = "sharepoint", admin = true, user = { email: "cruiz@syr.edu", name: "Camila Ruiz" }, settings: extra = {}, formWithout = null, formDone = null, webApiOff = [], refuse = [], readOnly = false, assessments = false, tokenFail = false, webRoleMembers = null, pages = false, navWithoutHome = false, governingBody = !pages } = {}) {
+export async function startPortal({ backend = "sharepoint", admin = true, user = { email: "cruiz@syr.edu", name: "Camila Ruiz" }, settings: extra = {}, formWithout = null, formDone = null, webApiOff = [], refuse = [], readOnly = false, assessments = false, tokenFail = false, webRoleMembers = null, pages = false, navWithoutHome = false, governingBody = !pages, promoted = false } = {}) {
   /* Webapi/<table>/fields: governingBody false is a site without su_governingbody
      in it (the preview today), so the page has to ask again without it */
   const FIELDS = governingBody ? WEBAPI_FIELDS_WITH_OPTIONAL : WEBAPI_FIELDS;
@@ -562,6 +562,9 @@ export async function startPortal({ backend = "sharepoint", admin = true, user =
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       return res.end("<!DOCTYPE html><html><head><meta charset=utf-8><title>Sign in</title></head><body><p>Sign in.</p></body></html>");
     }
+    /* promoted: the redirects the promotion plan adds on the live site
+       (PROMOTION-PLAN.md, section 5). The browser keeps the #/... part. */
+    if (promoted && (path === "/compliance-matrix/" || path === "/compliance-matrix")) { res.writeHead(302, { Location: "/" }); return res.end(); }
     const folder = MS_PAGES[path];
     if (folder === undefined) return undefined;
     /* every page but Home is restricted: Power Pages sends a signed-out visitor to sign in */
