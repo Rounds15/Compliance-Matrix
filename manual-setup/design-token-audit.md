@@ -13,7 +13,7 @@ Rules applied: a size goes to the nearest token, a tie goes to the smaller one; 
 4. The `--cm-*` color tokens stay as they are.
 5. The DDS reset keeps its relative sizes for `h1` (2em), `small` (80%, 90%), `sub, sup` (75%), `code, kbd` (1em) and `code` (.88em); the font-size check allows exactly these.
 
-Pass 1 (applied): font sizes and colors, and the font-size check in `Check-ManualSetup.ps1` and the tests. Pass 2 (after review): spacing, and a spacing check.
+Pass 1 (applied): font sizes and colors, and the font-size check in `Check-ManualSetup.ps1` and the tests. Pass 2 (applied): spacing, and a spacing check (section 3).
 
 ## 1. Font sizes (267)
 
@@ -421,441 +421,151 @@ Labels and eyebrows may stay at 12px (`--text-xs`). The rest is body or table te
 | Done (pass 1) | `web-files/cm-matrix.css:812` | `.fd-panel-t` | `13px` | label (uppercase) | `var(--text-xs)` | Later pages (not built yet) |
 | Done (pass 1) | `web-files/cm-matrix.css:654` | `.mx-chip` | `13.5px` | label (label-like name) | `var(--text-sm)` | Compliance Functions |
 
-## 3. Spacing (431)
+## 3. Spacing (pass 2, applied)
 
-| Status | Where | Section | Rule | Property | Current | Proposed | Pages | Note |
-|---|---|---|---|---|---|---|---|---|
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `h1` | margin | `.67em 0` | `.67em? 0` | All pages (element rule) | em: relative, by hand |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `figure` | margin | `1em 40px` | `1em? var(--s-6)` | All pages (element rule) | em: relative, by hand |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `.rule` | margin | `15px 0` | `var(--s-4) 0` | Home, Header/footer, Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `h1` | margin-bottom | `32px` | `var(--s-6)` | All pages (element rule) |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `h2` | margin-bottom | `24px` | `var(--s-5)` | All pages (element rule) |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `h3` | margin-bottom | `16px` | `var(--s-4)` | All pages (element rule) |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `ul+h2,ul+h3` | padding-top | `8px` | `var(--s-2)` | All pages (element rule) |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `p+h2,p+h3` | padding-top | `8px` | `var(--s-2)` | All pages (element rule) |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `ul` | padding-left | `2.25rem` | `var(--s-6)` | All pages (element rule) |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `ul` | margin-top | `16px` | `var(--s-4)` | All pages (element rule) |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `ul` | margin-bottom | `16px` | `var(--s-4)` | All pages (element rule) |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `ul>li` | margin-bottom | `.75rem` | `var(--s-3)` | All pages (element rule) |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `td,th` | padding | `16px` | `var(--s-4)` | All pages (element rule) |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `.table-sortable__table-header` | padding | `16px` | `var(--s-4)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `.table-sortable__table-cell` | padding | `16px` | `var(--s-4)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `.table-sortable__table-cell-header` | padding | `8px 16px` | `var(--s-2) var(--s-4)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `.table-sortable__table-cell-content` | padding | `8px 16px` | `var(--s-2) var(--s-4)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `.table-sortable__button-group` | padding | `16px` | `var(--s-4)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `.table-sortable__mobile-button` | padding | `8px 16px` | `var(--s-2) var(--s-4)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `.table-sortable__mobile-button:not(:last-child)` | margin-right | `8px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `.table-sortable__mobile-button-group` | padding | `8px 16px` | `var(--s-2) var(--s-4)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `.table-sortable__mobile-button-group` | margin-bottom | `8px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `.margin` | margin | `16px !important` | `var(--s-4)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `.margin-top` | margin-top | `16px !important` | `var(--s-4)` | Compliance Functions, Header/footer |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `.margin-left` | margin-left | `16px !important` | `var(--s-4)` | Header/footer |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `.padding` | padding | `16px !important` | `var(--s-4)` | Home, Compliance Functions, Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `.button` | padding | `8px 16px` | `var(--s-2) var(--s-4)` | Home, Compliance Functions, Header/footer, Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `@media(min-width: 768px)` `.button` | padding | `8px 24px` | `var(--s-2) var(--s-5)` | Home, Compliance Functions, Header/footer, Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `.button-primary-outline-sm` | padding | `8px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `.button-primary-sm` | padding | `8px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `.button-secondary-outline-sm` | padding | `8px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `.button-secondary-sm` | padding | `8px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `.button-tertiary-sm` | padding | `8px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `.select` | padding | `8px` | `var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `.checkbox label` | padding-left | `24px` | `var(--s-5)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `.button-filter .filter-clear` | padding | `5px` | `var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `.nav li a` | padding | `1em` | `1em?` | Header/footer, Shared UI | em: relative, by hand |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `.search` | margin | `8px 0` | `var(--s-2) 0` | Home, Compliance Functions, Header/footer, Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `.loading` | padding | `16px` | `var(--s-4)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `.calendar` | padding | `36px 16px` | `var(--s-6) var(--s-4)` | Home, Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `@media(min-width: 768px)` `.calendar` | padding | `40px` | `var(--s-6)` | Home, Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `.information-banner__buttons>button` | margin-bottom | `16px` | `var(--s-4)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:241` | 3. dds | `@media(min-width: 768px)` `.information-banner__buttons>button` | margin-right | `16px` | `var(--s-4)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:260` | 4. app | `.button` | gap | `8px` | `var(--s-2)` | Home, Compliance Functions, Header/footer, Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:261` | 4. app | `.button-sm` | padding | `4px 12px` | `var(--s-1) var(--s-3)` | Compliance Functions, Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:263` | 4. app | `.button-danger-outline` | padding | `8px 24px` | `var(--s-2) var(--s-5)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:265` | 4. app | `.button-ghost` | padding | `8px 24px` | `var(--s-2) var(--s-5)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:277` | 4. app | `.util-role` | gap | `7px` | `var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:278` | 4. app | `.util-role select` | padding | `2px 4px` | `var(--s-1) var(--s-1)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:284` | 4. app | `.lockup` | gap | `14px` | `var(--s-3)` | Header/footer, Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:289` | 4. app | `.cm-nav` | gap | `2px` | `var(--s-1)` | Header/footer |  |
-| Pass 2 | `web-files/cm-matrix.css:290` | 4. app | `.navbtn` | gap | `7px` | `var(--s-2)` | Header/footer |  |
-| Pass 2 | `web-files/cm-matrix.css:290` | 4. app | `.navbtn` | padding | `10px 14px` | `var(--s-2) var(--s-3)` | Header/footer |  |
-| Pass 2 | `web-files/cm-matrix.css:295` | 4. app | `.mi` | gap | `10px` | `var(--s-2)` | Header/footer |  |
-| Pass 2 | `web-files/cm-matrix.css:295` | 4. app | `.mi` | padding | `12px` | `var(--s-3)` | Header/footer |  |
-| Pass 2 | `web-files/cm-matrix.css:296` | 4. app | `.mi svg` | margin-top | `3px` | `var(--s-1)` | Header/footer |  |
-| Pass 2 | `web-files/cm-matrix.css:298` | 4. app | `.mi .mi-sub` | margin-top | `2px` | `var(--s-1)` | Header/footer |  |
-| Pass 2 | `web-files/cm-matrix.css:301` | 4. app | `.hamb` | padding | `11px 13px` | `var(--s-3) var(--s-3)` | Header/footer |  |
-| Pass 2 | `web-files/cm-matrix.css:304` | 4. app | `.di` | gap | `14px` | `var(--s-3)` | Header/footer |  |
-| Pass 2 | `web-files/cm-matrix.css:304` | 4. app | `.di` | padding | `16px 2px` | `var(--s-4) var(--s-1)` | Header/footer |  |
-| Pass 2 | `web-files/cm-matrix.css:307` | 4. app | `@media(max-width:1140px) and (min-width:901px)` `.navbtn` | padding | `8px 9px` | `var(--s-2) var(--s-2)` | Header/footer |  |
-| Pass 2 | `web-files/cm-matrix.css:317` | 4. app | `.crumb` | gap | `8px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:346` | 4. app | `.owner` | gap | `10px` | `var(--s-2)` | Home, Compliance Functions, Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:360` | 4. app | `.risk` | padding | `0 10px` | `0 var(--s-2)` | Home, Compliance Functions, Header/footer, Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:365` | 4. app | `.pill` | gap | `6px` | `var(--s-1)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:365` | 4. app | `.pill` | padding | `4px 10px` | `var(--s-1) var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:368` | 4. app | `.chip` | gap | `6px` | `var(--s-1)` | Compliance Functions, Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:368` | 4. app | `.chip` | padding | `4px 10px` | `var(--s-1) var(--s-2)` | Compliance Functions, Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:369` | 4. app | `.gapbadge` | padding | `0 6px` | `0 var(--s-1)` | Home, Compliance Functions, Header/footer |  |
-| Pass 2 | `web-files/cm-matrix.css:370` | 4. app | `.flagb` | gap | `5px` | `var(--s-1)` | Home, Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:370` | 4. app | `.flagb` | padding | `4px 8px` | `var(--s-1) var(--s-2)` | Home, Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:378` | 4. app | `.srch input` | padding | `12px 14px 12px 40px` | `var(--s-3) var(--s-3) var(--s-3) var(--s-6)` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:380` | 4. app | `select.fs` | padding | `12px` | `var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:410` | 4. app | `.fldg>.lb` | gap | `10px` | `var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:418` | 4. app | `.kv` | gap | `8px var(--sp-3)` | `var(--s-2) var(--sp-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:421` | 4. app | `@media(max-width:560px)` `.kv` | gap | `2px 0` | `var(--s-1) 0` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:421` | 4. app | `@media(max-width:560px)` `.kv dd` | margin-bottom | `10px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:422` | 4. app | `input.ti,textarea.ti,select.ti` | padding | `11px 12px` | `var(--s-3) var(--s-3)` | Compliance Functions, Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:426` | 4. app | `.flab` | margin-bottom | `6px` | `var(--s-1)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:430` | 4. app | `.heat th` | padding | `6px` | `var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:432` | 4. app | `.heat td` | padding | `14px 4px` | `var(--s-3) var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:435` | 4. app | `@media(max-width:720px)` `.heat td` | padding | `10px 2px` | `var(--s-2) var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:437` | 4. app | `.legend i` | margin-right | `7px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:438` | 4. app | `.bars` | gap | `10px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:447` | 4. app | `.tabs` | gap | `2px` | `var(--s-1)` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:448` | 4. app | `.tab` | padding | `12px 18px` | `var(--s-3) var(--s-4)` | Compliance Functions, Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:472` | 4. app | `.ftr a` | margin-bottom | `8px` | `var(--s-2)` | Header/footer |  |
-| Pass 2 | `web-files/cm-matrix.css:476` | 4. app | `.home-hero .button-inverse-white` | padding | `8px 24px` | `var(--s-2) var(--s-5)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:490` | 4. app | `.hm-search` | gap | `10px` | `var(--s-2)` | Home |  |
-| Pass 2 | `web-files/cm-matrix.css:490` | 4. app | `.hm-search` | padding | `6px 6px 6px 16px` | `var(--s-1) var(--s-1) var(--s-1) var(--s-4)` | Home |  |
-| Pass 2 | `web-files/cm-matrix.css:491` | 4. app | `.hm-search input` | padding | `10px 0` | `var(--s-2) 0` | Home |  |
-| Pass 2 | `web-files/cm-matrix.css:492` | 4. app | `.hm-search .button-primary` | padding | `8px 24px` | `var(--s-2) var(--s-5)` | Home, Compliance Functions, Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:495` | 4. app | `.hm-link` | gap | `8px` | `var(--s-2)` | Home |  |
-| Pass 2 | `web-files/cm-matrix.css:499` | 4. app | `.hm-fig` | gap | `2px` | `var(--s-1)` | Home |  |
-| Pass 2 | `web-files/cm-matrix.css:504` | 4. app | `.hm-card` | gap | `8px` | `var(--s-2)` | Home |  |
-| Pass 2 | `web-files/cm-matrix.css:508` | 4. app | `.hm-cm` | gap | `8px` | `var(--s-2)` | Home |  |
-| Pass 2 | `web-files/cm-matrix.css:516` | 4. app | `@media(max-width:640px)` `.hm-search` | padding | `8px` | `var(--s-2)` | Home |  |
-| Pass 2 | `web-files/cm-matrix.css:516` | 4. app | `@media(max-width:640px)` `.hm-search input` | padding-left | `8px` | `var(--s-2)` | Home |  |
-| Pass 2 | `web-files/cm-matrix.css:519` | 4. app | `.calbar` | gap | `10px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:519` | 4. app | `.calbar` | margin-top | `14px` | `var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:520` | 4. app | `.calmo` | gap | `12px` | `var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:522` | 4. app | `.calgrid` | margin-top | `12px` | `var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:523` | 4. app | `.caldow` | padding | `8px 10px` | `var(--s-2) var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:524` | 4. app | `.calcell` | padding | `8px 8px 10px` | `var(--s-2) var(--s-2) var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:524` | 4. app | `.calcell` | gap | `3px` | `var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:530` | 4. app | `.cald` | padding | `1px 5px` | `1px var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:530` | 4. app | `.cald` | gap | `5px` | `var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:532` | 4. app | `.calfn` | padding | `2px 0 2px 5px` | `var(--s-1) 0 var(--s-1) var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:535` | 4. app | `.caldetail` | margin-top | `14px` | `var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:536` | 4. app | `.caldetail-h` | gap | `12px` | `var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:536` | 4. app | `.caldetail-h` | padding | `14px 16px` | `var(--s-3) var(--s-4)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:538` | 4. app | `.caldrow` | gap | `14px` | `var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:538` | 4. app | `.caldrow` | padding | `12px 16px` | `var(--s-3) var(--s-4)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:541` | 4. app | `@media(max-width:900px)` `.calcell` | padding | `6px` | `var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:544` | 4. app | `.gccard` | padding | `14px 15px 15px` | `var(--s-3) var(--s-4) var(--s-4)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:546` | 4. app | `.gccard .gc-esc` | margin-top | `12px` | `var(--s-3)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:546` | 4. app | `.gccard .gc-esc` | padding-top | `11px` | `var(--s-3)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:550` | 4. app | `.backbar .wrap` | gap | `12px` | `var(--s-3)` | Home, Compliance Functions, Header/footer, Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:551` | 4. app | `.backbar button` | gap | `7px` | `var(--s-2)` | Home, Compliance Functions, Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:560` | 4. app | `.endlist` | padding | `10px 12px` | `var(--s-2) var(--s-3)` | Home, Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:563` | 4. app | `.dlmini` | gap | `10px` | `var(--s-2)` | Home |  |
-| Pass 2 | `web-files/cm-matrix.css:563` | 4. app | `.dlmini` | padding | `9px 0` | `var(--s-2) 0` | Home |  |
-| Pass 2 | `web-files/cm-matrix.css:566` | 4. app | `.dlmini-fn` | margin-top | `2px` | `var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:571` | 4. app | `.dir-filters label` | gap | `6px` | `var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:575` | 4. app | `.dir-go` | padding | `0 22px` | `0 var(--s-5)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:584` | 4. app | `.dir-refine input` | padding | `10px 8px 10px 28px` | `var(--s-2) var(--s-2) var(--s-2) var(--s-5)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:586` | 4. app | `.dir-sort` | gap | `10px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:593` | 4. app | `.dir-table th` | padding | `12px 14px` | `var(--s-3) var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:594` | 4. app | `.dir-table td` | padding | `12px 14px` | `var(--s-3) var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:599` | 4. app | `.dir-who` | gap | `12px` | `var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:601` | 4. app | `.dir-who .ti` | margin-top | `2px` | `var(--s-1)` | Compliance Functions, Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:606` | 4. app | `.dir-role` | gap | `7px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:612` | 4. app | `.dir-end` | padding | `14px 2px` | `var(--s-3) var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:615` | 4. app | `.dir-card` | gap | `6px` | `var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:615` | 4. app | `.dir-card` | padding | `20px 14px` | `var(--s-4) var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:618` | 4. app | `.dir-card .nm` | margin-top | `6px` | `var(--s-1)` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:623` | 4. app | `.dir-rail-hd` | gap | `12px` | `var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:625` | 4. app | `.dir-rail-hd .ti` | margin | `4px 0 8px` | `var(--s-1) 0 var(--s-2)` | Compliance Functions, Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:627` | 4. app | `.dir-sect h3` | margin-bottom | `12px` | `var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:628` | 4. app | `.dir-kv` | gap | `8px 14px` | `var(--s-2) var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:631` | 4. app | `.dir-port` | gap | `10px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:631` | 4. app | `.dir-port` | padding | `10px 12px` | `var(--s-2) var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:631` | 4. app | `.dir-port` | margin-bottom | `8px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:643` | 4. app | `.mx-lens button` | gap | `7px` | `var(--s-2)` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:643` | 4. app | `.mx-lens button` | padding | `0 16px` | `0 var(--s-4)` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:654` | 4. app | `.mx-chip` | gap | `8px` | `var(--s-2)` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:654` | 4. app | `.mx-chip` | padding | `7px 12px` | `var(--s-2) var(--s-3)` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:657` | 4. app | `.mx-clear` | padding | `7px 4px` | `var(--s-2) var(--s-1)` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:659` | 4. app | `.mx-railtog` | gap | `8px` | `var(--s-2)` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:659` | 4. app | `.mx-railtog` | padding | `0 14px` | `0 var(--s-3)` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:667` | 4. app | `.mx-rail-h` | padding | `0 14px 8px` | `0 var(--s-3) var(--s-2)` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:668` | 4. app | `.mx-facet` | gap | `10px` | `var(--s-2)` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:668` | 4. app | `.mx-facet` | padding | `8px 14px 8px 11px` | `var(--s-2) var(--s-3) var(--s-2) var(--s-3)` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:669` | 4. app | `.mx-facet>span:first-child` | gap | `8px` | `var(--s-2)` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:675` | 4. app | `.mx-sub` | padding | `8px 0` | `var(--s-2) 0` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:676` | 4. app | `.mx-sub-h` | padding | `0 14px 4px 26px` | `0 var(--s-3) var(--s-1) var(--s-5)` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:677` | 4. app | `.mx-subf` | gap | `10px` | `var(--s-2)` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:677` | 4. app | `.mx-subf` | padding | `6px 14px 6px 26px` | `var(--s-1) var(--s-3) var(--s-1) var(--s-5)` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:684` | 4. app | `.mx-rowmeta` | gap | `8px` | `var(--s-2)` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:684` | 4. app | `.mx-rowmeta` | margin-top | `5px` | `var(--s-1)` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:687` | 4. app | `.mx-groups-h` | padding | `12px 16px` | `var(--s-3) var(--s-4)` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:691` | 4. app | `.mx-group-hd` | padding | `14px 16px 14px 13px` | `var(--s-3) var(--s-4) var(--s-3) var(--s-3)` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:699` | 4. app | `.mx-mix` | gap | `3px` | `var(--s-1)` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:700` | 4. app | `.mx-mix span` | padding | `0 4px` | `0 var(--s-1)` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:702` | 4. app | `.mx-group-bd` | padding | `6px 16px 14px 68px` | `var(--s-1) var(--s-4) var(--s-3) var(--s-8)` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:703` | 4. app | `@media(max-width:640px)` `.mx-group-bd` | padding-left | `16px` | `var(--s-4)` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:704` | 4. app | `.mx-statlink` | margin | `8px 0 4px` | `var(--s-2) 0 var(--s-1)` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:705` | 4. app | `.mx-grow` | gap | `10px` | `var(--s-2)` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:705` | 4. app | `.mx-grow` | padding | `11px 0` | `var(--s-3) 0` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:712` | 4. app | `body.dens-compact .table-simple td` | padding | `9px 12px` | `var(--s-2) var(--s-3)` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:713` | 4. app | `body.dens-compact .mx-group-hd` | padding-top | `9px` | `var(--s-2)` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:713` | 4. app | `body.dens-compact .mx-group-hd` | padding-bottom | `9px` | `var(--s-2)` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:714` | 4. app | `body.dens-compact .mx-grow` | padding | `8px 0` | `var(--s-2) 0` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:715` | 4. app | `body.dens-compact .mx-facet` | padding-top | `5px` | `var(--s-1)` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:715` | 4. app | `body.dens-compact .mx-facet` | padding-bottom | `5px` | `var(--s-1)` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:716` | 4. app | `body.dens-compact .mx-subf` | padding-top | `4px` | `var(--s-1)` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:716` | 4. app | `body.dens-compact .mx-subf` | padding-bottom | `4px` | `var(--s-1)` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:724` | 4. app | `.df-nav-h` | padding | `0 0 10px 14px` | `0 0 var(--s-2) var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:726` | 4. app | `.df-nav-i` | margin-left | `-2px` | `calc(-1 * var(--s-1))` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:726` | 4. app | `.df-nav-i` | padding | `8px 14px` | `var(--s-2) var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:729` | 4. app | `@media(max-width:940px)` `.df-nav-i` | padding | `8px 12px` | `var(--s-2) var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:741` | 4. app | `.df-stat` | padding | `18px 16px` | `var(--s-4) var(--s-4)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:741` | 4. app | `.df-stat` | gap | `4px` | `var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:746` | 4. app | `.df-why article` | padding | `18px` | `var(--s-4)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:747` | 4. app | `.df-why h3` | margin-bottom | `8px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:752` | 4. app | `.df-purpose p` | margin | `10px 0 var(--sp-4)` | `var(--s-2) 0 var(--sp-4)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:753` | 4. app | `.df-purpose-l` | gap | `12px` | `var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:754` | 4. app | `.df-purpose-l>div` | gap | `12px` | `var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:757` | 4. app | `.df-model` | gap | `12px` | `var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:758` | 4. app | `.df-node` | padding | `14px` | `var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:758` | 4. app | `.df-node` | gap | `5px` | `var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:764` | 4. app | `.df-layers h4` | margin-bottom | `6px` | `var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:770` | 4. app | `.df-term dt` | gap | `10px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:772` | 4. app | `.df-term dd` | margin | `7px 0 0` | `var(--s-2) 0 0` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:776` | 4. app | `.df-risk-r` | gap | `14px` | `var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:776` | 4. app | `.df-risk-r` | padding | `13px 14px` | `var(--s-3) var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:777` | 4. app | `.df-risk-r .p` | padding | `5px 8px` | `var(--s-1) var(--s-2)` | Home, Compliance Functions, Header/footer, Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:780` | 4. app | `.df-who>div` | padding | `18px` | `var(--s-4)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:781` | 4. app | `.df-who h4` | margin-bottom | `7px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:794` | 5. detail | `.fd-crumb-in` | gap | `8px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:795` | 5. detail | `.crumb-back,.crumb-link` | gap | `6px` | `var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:799` | 5. detail | `.fd-step` | gap | `6px` | `var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:800` | 5. detail | `.fd-head` | padding | `30px 0 26px` | `var(--s-6) 0 var(--s-5)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:801` | 5. detail | `.fd-head h1` | margin | `8px 0 0` | `var(--s-2) 0 0` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:802` | 5. detail | `.fd-tags` | gap | `8px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:802` | 5. detail | `.fd-tags` | margin-top | `14px` | `var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:803` | 5. detail | `.fd-chip` | padding | `3px 9px` | `var(--s-1) var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:805` | 5. detail | `.fd-tags .gapbadge` | padding | `3px 9px` | `var(--s-1) var(--s-2)` | Home, Compliance Functions, Header/footer |  |
-| Pass 2 | `web-files/cm-matrix.css:806` | 5. detail | `.fd-actions` | gap | `10px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:806` | 5. detail | `.fd-actions` | margin-top | `20px` | `var(--s-4)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:810` | 5. detail | `.fd-panel` | padding | `22px 0` | `var(--s-5) 0` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:812` | 5. detail | `.fd-panel-t` | gap | `8px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:812` | 5. detail | `.fd-panel-t` | margin-bottom | `12px` | `var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:813` | 5. detail | `.fd-panel-a` | gap | `10px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:813` | 5. detail | `.fd-panel-a` | margin-top | `14px` | `var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:814` | 5. detail | `.fd-body` | gap | `36px` | `var(--s-6)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:814` | 5. detail | `.fd-body` | padding-top | `28px` | `var(--s-5)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:814` | 5. detail | `.fd-body` | padding-bottom | `56px` | `var(--s-7)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:815` | 5. detail | `.fd-main` | padding | `26px 28px` | `var(--s-5) var(--s-5)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:816` | 5. detail | `.fd-flagnote` | margin-bottom | `20px` | `var(--s-4)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:817` | 5. detail | `.dlrow` | gap | `10px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:817` | 5. detail | `.dlrow` | padding | `9px 12px` | `var(--s-2) var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:817` | 5. detail | `.dlrow` | margin-bottom | `6px` | `var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:818` | 5. detail | `.gaprow` | padding | `10px 12px` | `var(--s-2) var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:818` | 5. detail | `.gaprow` | margin-bottom | `8px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:819` | 5. detail | `.fd-rail` | gap | `14px` | `var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:820` | 5. detail | `.rail-card` | padding | `16px 16px 18px` | `var(--s-4) var(--s-4) var(--s-4)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:822` | 5. detail | `.rail-t` | margin-bottom | `12px` | `var(--s-3)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:823` | 5. detail | `.rail-kv` | gap | `9px 12px` | `var(--s-2) var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:826` | 5. detail | `.rail-acts` | gap | `8px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:828` | 5. detail | `.rail-rel` | gap | `10px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:828` | 5. detail | `.rail-rel` | padding | `10px 0` | `var(--s-2) 0` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:831` | 5. detail | `.fd-toast` | gap | `9px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:831` | 5. detail | `.fd-toast` | padding | `12px 18px` | `var(--s-3) var(--s-4)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:833` | 5. detail | `@media(max-width:640px)` `.fd-main` | padding | `20px 18px` | `var(--s-4) var(--s-4)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:836` | 5. detail | `.gc-esc` | margin-top | `12px` | `var(--s-3)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:836` | 5. detail | `.gc-esc` | padding-top | `11px` | `var(--s-3)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:838` | 5. detail | `.fldg .lb .button` | margin-left | `10px` | `var(--s-2)` | Home, Compliance Functions, Header/footer, Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:839` | 5. detail | `.ochain` | gap | `14px` | `var(--s-3)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:840` | 5. detail | `.orole` | padding | `0 0 10px` | `0 0 var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:841` | 5. detail | `.orole-h` | gap | `8px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:841` | 5. detail | `.orole-h` | padding | `12px 14px 8px` | `var(--s-3) var(--s-3) var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:844` | 5. detail | `.orole-note` | padding | `2px 14px 10px` | `var(--s-1) var(--s-3) var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:845` | 5. detail | `.operson` | gap | `10px` | `var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:845` | 5. detail | `.operson` | padding | `11px 14px` | `var(--s-3) var(--s-3)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:848` | 5. detail | `.operson-t` | margin-top | `2px` | `var(--s-1)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:849` | 5. detail | `.operson-b a` | margin-top | `3px` | `var(--s-1)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:850` | 5. detail | `.osubpill` | padding | `3px 7px` | `var(--s-1) var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:854` | 5. detail | `.operson select.osub,.opick-r select.osub` | padding | `0 6px` | `0 var(--s-1)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:857` | 5. detail | `.oempty` | padding | `12px 14px` | `var(--s-3) var(--s-3)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:858` | 5. detail | `.oadd` | margin | `10px 14px 0` | `var(--s-2) var(--s-3) 0` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:858` | 5. detail | `.oadd` | padding | `9px 10px` | `var(--s-2) var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:860` | 5. detail | `.opick` | margin | `10px 14px 0` | `var(--s-2) var(--s-3) 0` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:860` | 5. detail | `.opick` | padding | `10px` | `var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:861` | 5. detail | `.opick-r` | gap | `6px` | `var(--s-1)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:862` | 5. detail | `.opick-s` | gap | `7px` | `var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:862` | 5. detail | `.opick-s` | padding | `0 9px` | `0 var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:864` | 5. detail | `.opick-l,.opick-ad` | margin-top | `9px` | `var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:864` | 5. detail | `.opick-l,.opick-ad` | padding-top | `9px` | `var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:865` | 5. detail | `.opick-lbl` | margin-bottom | `6px` | `var(--s-1)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:866` | 5. detail | `.opick-row` | gap | `9px` | `var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:866` | 5. detail | `.opick-row` | padding | `7px 9px` | `var(--s-2) var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:866` | 5. detail | `.opick-row` | margin-bottom | `5px` | `var(--s-1)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:900` | 6. portal | `.cm-toast` | padding | `12px 18px` | `var(--s-3) var(--s-4)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:913` | 6. portal | `@media (max-width:700px)` `.util-in` | row-gap | `4px` | `var(--s-1)` | Header/footer |  |
-| Pass 2 | `web-files/cm-matrix.css:919` | 6. portal | `@media (max-width:700px)` `.calbar` | row-gap | `8px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:935` | 7. extras | `.hdr-find` | gap | `8px` | `var(--s-2)` | Header/footer |  |
-| Pass 2 | `web-files/cm-matrix.css:935` | 7. extras | `.hdr-find` | padding | `0 10px 0 12px` | `0 var(--s-2) 0 var(--s-3)` | Header/footer |  |
-| Pass 2 | `web-files/cm-matrix.css:938` | 7. extras | `kbd` | padding | `1px 6px` | `1px var(--s-1)` | All pages (element rule) |  |
-| Pass 2 | `web-files/cm-matrix.css:943` | 7. extras | `.ftr-find` | gap | `8px` | `var(--s-2)` | Header/footer |  |
-| Pass 2 | `web-files/cm-matrix.css:943` | 7. extras | `.ftr-find` | margin-top | `16px` | `var(--s-4)` | Header/footer |  |
-| Pass 2 | `web-files/cm-matrix.css:943` | 7. extras | `.ftr-find` | padding | `7px 12px` | `var(--s-2) var(--s-3)` | Header/footer |  |
-| Pass 2 | `web-files/cm-matrix.css:952` | 7. extras | `.button-danger` | padding | `8px 24px` | `var(--s-2) var(--s-5)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:955` | 7. extras | `.button` | gap | `7px` | `var(--s-2)` | Home, Compliance Functions, Header/footer, Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:971` | 7. extras | `.hm-panel-h` | margin-bottom | `6px` | `var(--s-1)` | Home |  |
-| Pass 2 | `web-files/cm-matrix.css:975` | 7. extras | `.mx-rail-h` | gap | `8px` | `var(--s-2)` | Compliance Functions |  |
-| Pass 2 | `web-files/cm-matrix.css:980` | 7. extras | `.mx-chips .count` | margin-right | `4px` | `var(--s-1)` | Compliance Functions, Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:989` | 7. extras | `.rail-acts .button` | padding | `4px 12px` | `var(--s-1) var(--s-3)` | Home, Compliance Functions, Header/footer, Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1002` | 7. extras | `.opick-ad .cm-spin` | margin | `0 auto 6px` | `0 auto var(--s-1)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1005` | 7. extras | `.vt` | gap | `4px` | `var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1006` | 7. extras | `.dl-acts` | margin | `14px 0 8px` | `var(--s-3) 0 var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1011` | 7. extras | `.dir-stats` | gap | `8px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1011` | 7. extras | `.dir-stats` | margin | `14px 0 4px` | `var(--s-3) 0 var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1012` | 7. extras | `.dir-stats .stat` | padding | `10px 12px` | `var(--s-2) var(--s-3)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1014` | 7. extras | `.dir-portlist` | margin-right | `-6px` | `calc(-1 * var(--s-1))` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1014` | 7. extras | `.dir-portlist` | padding-right | `6px` | `var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1020` | 7. extras | `.rs-row` | gap | `12px` | `var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1020` | 7. extras | `.rs-row` | padding | `10px 12px` | `var(--s-2) var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1023` | 7. extras | `.rs-row input` | margin-top | `3px` | `var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1028` | 7. extras | `.et-t` | margin-top | `4px` | `var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1032` | 7. extras | `.et-row` | margin-bottom | `6px` | `var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1043` | 7. extras | `.gt-head` | gap | `12px` | `var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1043` | 7. extras | `.gt-head` | padding | `14px 16px 12px` | `var(--s-3) var(--s-4) var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1047` | 7. extras | `.gt-head .sub` | margin-top | `3px` | `var(--s-1)` | Home, Compliance Functions, Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1048` | 7. extras | `.gt-meta` | gap | `6px` | `var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1052` | 7. extras | `.gt-row` | gap | `6px` | `var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1052` | 7. extras | `.gt-row` | padding | `11px 16px` | `var(--s-3) var(--s-4)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1055` | 7. extras | `.gt-facts` | gap | `8px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1057` | 7. extras | `.gt-target` | padding | `2px 8px` | `var(--s-1) var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1058` | 7. extras | `.gt-foot` | gap | `12px` | `var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1058` | 7. extras | `.gt-foot` | padding | `10px 16px` | `var(--s-2) var(--s-4)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1060` | 7. extras | `.gt-dl` | gap | `8px 16px` | `var(--s-2) var(--s-4)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1061` | 7. extras | `.gt-dl dt` | padding-top | `2px` | `var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1063` | 7. extras | `@media (max-width: 480px)` `.gt-dl dd` | margin-bottom | `6px` | `var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1065` | 7. extras | `.heat td.z` | padding | `10px 2px` | `var(--s-2) var(--s-1)` | Compliance Functions, Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1074` | 7. extras | `ul.plain li` | padding | `4px 0` | `var(--s-1) 0` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1078` | 7. extras | `.fl-split` | margin-top | `22px` | `var(--s-5)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1081` | 7. extras | `.fl-h` | padding | `12px 14px` | `var(--s-3) var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1085` | 7. extras | `.fl-detail` | padding | `18px 18px 6px` | `var(--s-4) var(--s-4) var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1086` | 7. extras | `.fl-dh` | gap | `12px` | `var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1086` | 7. extras | `.fl-dh` | padding-bottom | `14px` | `var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1086` | 7. extras | `.fl-dh` | margin-bottom | `4px` | `var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1087` | 7. extras | `.fl-dh h2` | margin | `4px 0 2px` | `var(--s-1) 0 var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1088` | 7. extras | `.fl-entry` | gap | `12px` | `var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1088` | 7. extras | `.fl-entry` | padding | `14px 0` | `var(--s-3) 0` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1090` | 7. extras | `.fl-entry.late` | padding-left | `10px` | `var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1091` | 7. extras | `.fl-r` | margin | `0 0 4px` | `0 0 var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1100` | 7. extras | `.pal-scrim` | padding | `10vh 16px 16px` | `10vh var(--s-4) var(--s-4)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1103` | 7. extras | `.pal-in` | gap | `10px` | `var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1103` | 7. extras | `.pal-in` | padding | `12px 16px` | `var(--s-3) var(--s-4)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1104` | 7. extras | `.pal-in input` | padding | `6px 0` | `var(--s-1) 0` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1105` | 7. extras | `.pal-list` | padding | `6px 0` | `var(--s-1) 0` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1106` | 7. extras | `.pal-h` | padding | `10px 16px 4px` | `var(--s-2) var(--s-4) var(--s-1)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1107` | 7. extras | `.pal-i` | gap | `12px` | `var(--s-3)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1107` | 7. extras | `.pal-i` | padding | `9px 16px` | `var(--s-2) var(--s-4)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1114` | 7. extras | `.pal-empty` | padding | `18px 16px` | `var(--s-4) var(--s-4)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1115` | 7. extras | `.pal-ft` | gap | `16px` | `var(--s-4)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1115` | 7. extras | `.pal-ft` | padding | `8px 16px` | `var(--s-2) var(--s-4)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1116` | 7. extras | `.pal-ft kbd` | margin-right | `3px` | `var(--s-1)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1130` | 7. extras | `@media (max-width: 700px)` `.fd-crumb-in` | padding-top | `8px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1130` | 7. extras | `@media (max-width: 700px)` `.fd-crumb-in` | padding-bottom | `8px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1130` | 7. extras | `@media (max-width: 700px)` `.fd-crumb-in` | row-gap | `6px` | `var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1132` | 7. extras | `@media (max-width: 700px)` `.util-in` | padding-top | `5px` | `var(--s-1)` | Header/footer |  |
-| Pass 2 | `web-files/cm-matrix.css:1132` | 7. extras | `@media (max-width: 700px)` `.util-in` | padding-bottom | `5px` | `var(--s-1)` | Header/footer |  |
-| Pass 2 | `web-files/cm-matrix.css:1132` | 7. extras | `@media (max-width: 700px)` `.util-in` | row-gap | `2px` | `var(--s-1)` | Header/footer |  |
-| Pass 2 | `web-files/cm-matrix.css:1145` | 7. extras | `.orole.tier + .orole.tier` | margin-top | `22px` | `var(--s-5)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1148` | 7. extras | `.tier-h` | gap | `12px` | `var(--s-3)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1148` | 7. extras | `.tier-h` | padding | `14px 14px 14px 12px` | `var(--s-3) var(--s-3) var(--s-3) var(--s-3)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1150` | 7. extras | `.tier-ttl` | gap | `4px 10px` | `var(--s-1) var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1155` | 7. extras | `.tier .orole-note` | padding | `6px 0 0` | `var(--s-1) 0 0` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1156` | 7. extras | `.tier-people` | padding | `10px` | `var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1156` | 7. extras | `.tier-people` | gap | `10px` | `var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1158` | 7. extras | `.tier-people .operson` | padding | `12px 14px` | `var(--s-3) var(--s-3)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1158` | 7. extras | `.tier-people .operson` | gap | `10px 12px` | `var(--s-2) var(--s-3)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1161` | 7. extras | `.operson-r` | margin-top | `3px` | `var(--s-1)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1164` | 7. extras | `.operson-b a.operson-e` | margin-top | `4px` | `var(--s-1)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1166` | 7. extras | `.operson-m` | gap | `6px` | `var(--s-1)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1166` | 7. extras | `.operson-m` | padding-top | `8px` | `var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1167` | 7. extras | `.tier-people .oempty` | padding | `8px 4px` | `var(--s-2) var(--s-1)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1175` | 7. extras | `.rail-card.support` | padding | `13px 13px 14px` | `var(--s-3) var(--s-3) var(--s-3)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1176` | 7. extras | `.rail-card.support .rail-t` | margin-bottom | `6px` | `var(--s-1)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1178` | 7. extras | `.sup-people` | gap | `8px` | `var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1178` | 7. extras | `.sup-people` | margin-top | `10px` | `var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1179` | 7. extras | `.sup-people .operson` | padding | `9px 10px` | `var(--s-2) var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1179` | 7. extras | `.sup-people .operson` | gap | `8px 9px` | `var(--s-2) var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1182` | 7. extras | `.sup-people .oempty` | padding | `4px 0` | `var(--s-1) 0` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1184` | 7. extras | `.sup-save` | gap | `6px` | `var(--s-1)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1184` | 7. extras | `.sup-save` | margin-top | `10px` | `var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1188` | 7. extras | `.rail-card.gc .rail-t, .rail-card.support .rail-t` | gap | `8px` | `var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1189` | 7. extras | `.gc-edit` | gap | `5px` | `var(--s-1)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1189` | 7. extras | `.gc-edit` | padding | `3px 8px` | `var(--s-1) var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1191` | 7. extras | `.gc-pick` | margin-top | `12px` | `var(--s-3)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1193` | 7. extras | `.gc-rm` | margin-top | `8px` | `var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1198` | 7. extras | `.own-add` | gap | `10px` | `var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1200` | 7. extras | `.own-list` | margin-top | `12px` | `var(--s-3)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1201` | 7. extras | `.own-row` | gap | `10px` | `var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1201` | 7. extras | `.own-row` | padding | `9px 12px` | `var(--s-2) var(--s-3)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1208` | 7. extras | `.own-rm` | padding | `4px 12px !important` | `var(--s-1) var(--s-3)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1214` | 7. extras | `.rail-sep` | margin | `4px 0` | `var(--s-1) 0` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1226` | 7. extras | `.fd-cards` | gap | `8px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1249` | 7. extras | `.cal-split` | gap | `24px` | `var(--s-5)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1249` | 7. extras | `.cal-split` | margin-top | `14px` | `var(--s-3)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1253` | 7. extras | `.cal-side .caldetail-h` | row-gap | `4px` | `var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1276` | 7. extras | `@media (min-width: 901px)` `.calgrid` | margin-bottom | `4px` | `var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1281` | 7. extras | `.dl-all` | gap | `4px` | `var(--s-1)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1284` | 7. extras | `.fd-links` | gap | `6px` | `var(--s-1)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1285` | 7. extras | `.fd-links li` | gap | `4px 10px` | `var(--s-1) var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1288` | 7. extras | `.lk-edit` | gap | `10px` | `var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1288` | 7. extras | `.lk-edit` | margin-top | `10px` | `var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1289` | 7. extras | `.lk-row` | padding | `10px 12px` | `var(--s-2) var(--s-3)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1291` | 7. extras | `.lk-fields` | gap | `10px` | `var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1293` | 7. extras | `.lk-acts` | gap | `6px` | `var(--s-1)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1293` | 7. extras | `.lk-acts` | margin-top | `8px` | `var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1294` | 7. extras | `.lk-problem` | margin | `6px 0 0` | `var(--s-1) 0 0` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1297` | 7. extras | `.dl-addbar` | margin-bottom | `10px` | `var(--s-2)` | Later pages (not built yet) |  |
-| Pass 2 | `web-files/cm-matrix.css:1301` | 7. extras | `.dle` | gap | `12px` | `var(--s-3)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1302` | 7. extras | `.dle .frow` | gap | `12px` | `var(--s-3)` | Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1310` | 7. extras | `.sim-banner .wrap` | gap | `8px` | `var(--s-2)` | Home, Compliance Functions, Header/footer, Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1310` | 7. extras | `.sim-banner .wrap` | padding-top | `9px` | `var(--s-2)` | Home, Compliance Functions, Header/footer, Shared UI |  |
-| Pass 2 | `web-files/cm-matrix.css:1310` | 7. extras | `.sim-banner .wrap` | padding-bottom | `9px` | `var(--s-2)` | Home, Compliance Functions, Header/footer, Shared UI |  |
-| Pass 2 | `pages/home/custom.js:101` | inline | `style object` | padding | `16px` | `var(--s-4)` | Home | found while applying (written `${ { } }`) |
-| Pass 2 | `pages/home/custom.js:114` | inline | `style object` | margin-top | `14px` | `var(--s-3)` | Home | found while applying (written `${ { } }`) |
-| Pass 2 | `web-files/cm-ui.js:166` | inline | `style object` | margin-top | `4px` | `var(--s-1)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:419` | inline | `style object` | margin-bottom | `14px` | `var(--s-3)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:441` | inline | `style object` | padding | `2px 10px` | `var(--s-1) var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:710` | inline | `style object` | gap | `6px` | `var(--s-1)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:715` | inline | `style object` | margin-bottom | `10px` | `var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:755` | inline | `style object` | gap | `10px` | `var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:755` | inline | `style object` | margin-top | `12px` | `var(--s-3)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:759` | inline | `style object` | margin-top | `3px` | `var(--s-1)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:760` | inline | `style object` | margin-top | `2px` | `var(--s-1)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:761` | inline | `style object` | margin-top | `2px` | `var(--s-1)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:762` | inline | `style object` | margin-top | `5px` | `var(--s-1)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:763` | inline | `style object` | margin-top | `3px` | `var(--s-1)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:900` | inline | `style object` | gap | `6px` | `var(--s-1)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:924` | inline | `style object` | margin-top | `8px` | `var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:982` | inline | `style object` | margin-top | `6px` | `var(--s-1)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:1056` | inline | `style object` | padding | `14px` | `var(--s-3)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:1056` | inline | `style object` | margin-bottom | `18px` | `var(--s-4)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:1069` | inline | `style object` | margin-top | `8px` | `var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:1074` | inline | `style object` | padding | `12px 14px` | `var(--s-3) var(--s-3)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:1074` | inline | `style object` | margin-bottom | `8px` | `var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:1075` | inline | `style object` | gap | `10px` | `var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:1080` | inline | `style object` | gap | `6px` | `var(--s-1)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:1080` | inline | `style object` | margin-top | `10px` | `var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:1083` | inline | `style object` | gap | `6px` | `var(--s-1)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:1112` | inline | `style object` | padding | `48px 24px` | `var(--s-7) var(--s-5)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:1114` | inline | `style object` | margin-top | `12px` | `var(--s-3)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:1115` | inline | `style object` | margin | `6px 0 8px` | `var(--s-1) 0 var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:1119` | inline | `style object` | gap | `8px` | `var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:1119` | inline | `style object` | margin-top | `18px` | `var(--s-4)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:1268` | inline | `style object` | padding-top | `60px` | `var(--s-8)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:1268` | inline | `style object` | padding-bottom | `80px` | `var(--s-8)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:1270` | inline | `style object` | margin | `16px 0 6px` | `var(--s-4) 0 var(--s-1)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:1287` | inline | `style object` | padding-top | `48px` | `var(--s-7)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:1287` | inline | `style object` | padding-bottom | `80px` | `var(--s-8)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:1288` | inline | `style object` | padding | `36px 28px` | `var(--s-6) var(--s-5)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:1290` | inline | `style object` | margin | `12px 0 6px` | `var(--s-3) 0 var(--s-1)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:1292` | inline | `style object` | margin | `12px 0 0 18px` | `var(--s-3) 0 0 var(--s-4)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:1293` | inline | `style object` | gap | `8px` | `var(--s-2)` | Shared UI |  |
-| Pass 2 | `web-files/cm-ui.js:1293` | inline | `style object` | margin-top | `18px` | `var(--s-4)` | Shared UI |  |
+Applied in design token pass 2. Spacing (margin, padding, gap) in sections 3 to 7 of `cm-matrix.css` and in the inline styles of `cm-ui.js` and Home's `custom.js` now comes from the `--s-*` scale (4, 8, 12, 16, 24, 32, 48, 64, 96). Section 8, the pages' `custom.css`, and inline styles in page copy and templates were already on tokens after pass 1. `--sp-1` to `--sp-6` stay, as pointers to their `--s-*` twins.
+
+How it was done:
+
+- A value already on the scale became its token (`8px` to `var(--s-2)`): no change.
+- Of the 325 spacing values off the scale, 197 now use the nearest token and 128 keep their exact size as a calc() of tokens, with the pixel size in a comment. Values already on the scale became tokens with no change.
+- A value was snapped only if, on 43 page states on the mock site (each page, its panels and dialogs, as an administrator and as someone who is not one, at 1280px and on a phone), no element moved or changed size by more than 2px. Values more than 2px from a token, and the DDS reset's own sizes, were not snapped.
+- `em` sizes are relative and stay; `0`, `1px`, `auto` and percentages stay.
+
+The values that keep their exact size (128). Line numbers are after the change.
+
+| Where | Rule | Property | Size | Nearest token | Why it keeps its size |
+|---|---|---|---|---|---|
+| `web-files/cm-matrix.css:255` | `figure` | margin | 40px | 32px | more than 2px from a token |
+| `web-files/cm-matrix.css:255` | `.rule` | margin | 15px | 16px | DDS reset: kept as the DDS wrote it |
+| `web-files/cm-matrix.css:255` | `ul` | padding-left | 36px | 32px | more than 2px from a token |
+| `web-files/cm-matrix.css:255` | `.button-filter .filter-clear` | padding | 5px | 4px | DDS reset: kept as the DDS wrote it |
+| `web-files/cm-matrix.css:255` | `.calendar` | padding | 36px | 32px | more than 2px from a token |
+| `web-files/cm-matrix.css:255` | `.calendar` | padding | 40px | 32px | more than 2px from a token |
+| `web-files/cm-matrix.css:292` | `.util-role select` | padding | 2px | 4px | snapping moved home: span#cm-viewas.cmh-slot "Viewing asAdmin viewUser viewaaron lower" by 4px |
+| `web-files/cm-matrix.css:303` | `.cm-nav` | gap | 2px | 4px | snapping moved home: nav.cm-nav "Home Browse Compliance FunctionsEvery ob" by 6px |
+| `web-files/cm-matrix.css:304` | `.navbtn` | gap | 7px | 8px | snapping moved home: nav.cm-nav "Home Browse Compliance FunctionsEvery ob" by 6px |
+| `web-files/cm-matrix.css:304` | `.navbtn` | padding | 14px | 12px | snapping moved home: nav.cm-nav "Home Browse Compliance FunctionsEvery ob" by 16px |
+| `web-files/cm-matrix.css:379` | `.pill` | padding | 10px | 8px | snapping moved detail: div "Publish Annual Security ReportOct 1, 202" by 4px |
+| `web-files/cm-matrix.css:382` | `.chip` | padding | 10px | 8px | snapping moved deadlines-list: span.chip "Annually" by 4px |
+| `web-files/cm-matrix.css:383` | `.gapbadge` | padding | 6px | 4px | snapping moved home: div "Annual Fire Safety ReportSafety and Secu" by 4px |
+| `web-files/cm-matrix.css:384` | `.flagb` | gap | 5px | 4px | snapping moved phone-functions: div#mainContent.wrapper-body "/* Compliance Functions: the custom CSS " by 30px |
+| `web-files/cm-matrix.css:392` | `.srch input` | padding | 40px | 32px | more than 2px from a token |
+| `web-files/cm-matrix.css:424` | `.fldg>.lb` | gap | 10px | 8px | snapping moved detail: span.rule by 4px |
+| `web-files/cm-matrix.css:435` | `.kv` | gap | 2px | 4px | snapping moved phone-detail: div#mainContent.wrapper-body "/* Function Detail: the page's own style" by 18px |
+| `web-files/cm-matrix.css:435` | `.kv dd` | margin-bottom | 10px | 8px | snapping moved phone-detail: div#mainContent.wrapper-body "/* Function Detail: the page's own style" by 10px |
+| `web-files/cm-matrix.css:436` | `input.ti,textarea.ti,select.ti` | padding | 11px | 12px | snapping moved detail-edit: div#mainContent.wrapper-body "/* Function Detail: the page's own style" by 22px |
+| `web-files/cm-matrix.css:440` | `.flab` | margin-bottom | 6px | 4px | snapping moved detail-edit: div#mainContent.wrapper-body "/* Function Detail: the page's own style" by 24px |
+| `web-files/cm-matrix.css:444` | `.heat th` | padding | 6px | 4px | snapping moved risk-dashboard: div#mainContent.wrapper-body "/* Compliance Risk Dashboard: the custom" by 4px |
+| `web-files/cm-matrix.css:451` | `.legend i` | margin-right | 7px | 8px | snapping moved risk-dashboard: span "Unrated" by 3px |
+| `web-files/cm-matrix.css:452` | `.bars` | gap | 10px | 8px | snapping moved gap-tracker: div#mainContent.wrapper-body "/* Gap Tracker: the custom CSS of the Po" by 8px |
+| `web-files/cm-matrix.css:461` | `.tabs` | gap | 2px | 4px | snapping moved reports: button.tab "Exports" by 4px |
+| `web-files/cm-matrix.css:462` | `.tab` | padding | 18px | 16px | snapping moved gap-tracker: button.tab.on "Open (20)" by 4px |
+| `web-files/cm-matrix.css:504` | `.hm-search` | gap | 10px | 8px | snapping moved home: input by 4px |
+| `web-files/cm-matrix.css:504` | `.hm-search` | padding | 6px | 4px | snapping moved home: div#mainContent.wrapper-body "/* Compliance Matrix home: the custom CS" by 4px |
+| `web-files/cm-matrix.css:505` | `.hm-search input` | padding | 10px | 8px | snapping moved home: div#mainContent.wrapper-body "/* Compliance Matrix home: the custom CS" by 6px |
+| `web-files/cm-matrix.css:513` | `.hm-fig` | gap | 2px | 4px | snapping moved phone-home: div#mainContent.wrapper-body "/* Compliance Matrix home: the custom CS" by 4px |
+| `web-files/cm-matrix.css:533` | `.calbar` | gap | 10px | 8px | snapping moved deadlines-calendar: div.calmo "December 20260 deadlines this month" by 6px |
+| `web-files/cm-matrix.css:550` | `.caldetail-h` | padding | 14px | 12px | snapping moved deadlines-calendar: aside.cal-side "Nothing aheadNo deadlines on the selecte" by 4px |
+| `web-files/cm-matrix.css:574` | `.endlist` | padding | 10px | 8px | snapping moved home: div#mainContent.wrapper-body "/* Compliance Matrix home: the custom CS" by 4px |
+| `web-files/cm-matrix.css:585` | `.dir-filters label` | gap | 6px | 4px | snapping moved phone-directory: div#mainContent.wrapper-body "/* Directory: the custom CSS of the Powe" by 4px |
+| `web-files/cm-matrix.css:598` | `.dir-refine input` | padding | 28px | 24px | more than 2px from a token |
+| `web-files/cm-matrix.css:600` | `.dir-sort` | gap | 10px | 8px | snapping moved directory: div.dir-sort "Sort by: Name A-Z Name Z-A Unit Function" by 4px |
+| `web-files/cm-matrix.css:607` | `.dir-table th` | padding | 14px | 12px | snapping moved directory: th "Name" by 4.2999999999999545px |
+| `web-files/cm-matrix.css:608` | `.dir-table td` | padding | 14px | 12px | snapping moved directory: th "Unit" by 2.5px |
+| `web-files/cm-matrix.css:615` | `.dir-who .ti` | margin-top | 2px | 4px | snapping moved directory: div#mainContent.wrapper-body "/* Directory: the custom CSS of the Powe" by 3.699999999999818px |
+| `web-files/cm-matrix.css:626` | `.dir-end` | padding | 14px | 12px | snapping moved directory: div.dir-list-col "9 people Sort by: Name A-Z Name Z-A Unit" by 4px |
+| `web-files/cm-matrix.css:629` | `.dir-card` | gap | 6px | 4px | snapping moved phone-directory: div#mainContent.wrapper-body "/* Directory: the custom CSS of the Powe" by 72px |
+| `web-files/cm-matrix.css:629` | `.dir-card` | padding | 20px | 16px | more than 2px from a token |
+| `web-files/cm-matrix.css:632` | `.dir-card .nm` | margin-top | 6px | 4px | snapping moved phone-directory: div#mainContent.wrapper-body "/* Directory: the custom CSS of the Powe" by 18px |
+| `web-files/cm-matrix.css:645` | `.dir-port` | padding | 10px | 8px | snapping moved directory: div.dir-sect "Ownership portfolioConflict of Interest " by 12px |
+| `web-files/cm-matrix.css:657` | `.mx-lens button` | gap | 7px | 8px | snapping moved functions: div.srch by 4px |
+| `web-files/cm-matrix.css:698` | `.mx-rowmeta` | margin-top | 5px | 4px | snapping moved functions-area: div.mx-split "Risk Areas / Domains · Research Integrit" by 3px |
+| `web-files/cm-matrix.css:705` | `.mx-group-hd` | padding | 14px | 12px | snapping moved functions-topic: div#cm-fn-results.mx-results "No matching functions Clear a filter or " by 10px |
+| `web-files/cm-matrix.css:705` | `.mx-group-hd` | padding | 14px | 12px | snapping moved functions-topic: div#cm-fn-results.mx-results "No matching functions Clear a filter or " by 10px |
+| `web-files/cm-matrix.css:713` | `.mx-mix` | gap | 3px | 4px | snapping moved functions-topic: span.mx-mix "2322" by 3px |
+| `web-files/cm-matrix.css:716` | `.mx-group-bd` | padding | 68px | 64px | more than 2px from a token |
+| `web-files/cm-matrix.css:755` | `.df-stat` | padding | 18px | 16px | snapping moved definitions: div#mainContent.wrapper-body "/* Definitions: the custom CSS of the Po" by 8px |
+| `web-files/cm-matrix.css:786` | `.df-term dd` | margin | 7px | 8px | snapping moved definitions: div#mainContent.wrapper-body "/* Definitions: the custom CSS of the Po" by 17px |
+| `web-files/cm-matrix.css:790` | `.df-risk-r` | padding | 13px | 12px | snapping moved definitions: div#mainContent.wrapper-body "/* Definitions: the custom CSS of the Po" by 6px |
+| `web-files/cm-matrix.css:791` | `.df-risk-r .p` | padding | 5px | 4px | snapping moved definitions: div#mainContent.wrapper-body "/* Definitions: the custom CSS of the Po" by 6px |
+| `web-files/cm-matrix.css:816` | `.fd-tags` | margin-top | 14px | 12px | snapping moved detail-flag: div#mainContent.wrapper-body "/* Function Detail: the page's own style" by 4px |
+| `web-files/cm-matrix.css:820` | `.fd-actions` | margin-top | 20px | 16px | more than 2px from a token |
+| `web-files/cm-matrix.css:824` | `.fd-panel` | padding | 22px | 24px | snapping moved detail-flag: div#mainContent.wrapper-body "/* Function Detail: the page's own style" by 4px |
+| `web-files/cm-matrix.css:827` | `.fd-panel-a` | margin-top | 14px | 12px | snapping moved detail-flag: div.wrap "Flag this function for reviewWhy does th" by 4px |
+| `web-files/cm-matrix.css:828` | `.fd-body` | gap | 36px | 32px | more than 2px from a token |
+| `web-files/cm-matrix.css:828` | `.fd-body` | padding-top | 28px | 24px | more than 2px from a token |
+| `web-files/cm-matrix.css:828` | `.fd-body` | padding-bottom | 56px | 48px | more than 2px from a token |
+| `web-files/cm-matrix.css:829` | `.fd-main` | padding | 26px | 24px | snapping moved detail: div#mainContent.wrapper-body "/* Function Detail: the page's own style" by 6px |
+| `web-files/cm-matrix.css:829` | `.fd-main` | padding | 28px | 24px | more than 2px from a token |
+| `web-files/cm-matrix.css:830` | `.fd-flagnote` | margin-bottom | 20px | 16px | more than 2px from a token |
+| `web-files/cm-matrix.css:831` | `.dlrow` | gap | 10px | 8px | snapping moved detail: div#mainContent.wrapper-body "/* Function Detail: the page's own style" by 4px |
+| `web-files/cm-matrix.css:831` | `.dlrow` | padding | 9px | 8px | snapping moved detail: div#mainContent.wrapper-body "/* Function Detail: the page's own style" by 4px |
+| `web-files/cm-matrix.css:833` | `.fd-rail` | gap | 14px | 12px | snapping moved detail: aside.fd-rail "Record status Risk ratingHigh Open gapsN" by 8px |
+| `web-files/cm-matrix.css:834` | `.rail-card` | padding | 18px | 16px | snapping moved detail: aside.fd-rail "Record status Risk ratingHigh Open gapsN" by 8px |
+| `web-files/cm-matrix.css:837` | `.rail-kv` | gap | 9px | 8px | snapping moved detail: aside.fd-rail "Record status Risk ratingHigh Open gapsN" by 4px |
+| `web-files/cm-matrix.css:842` | `.rail-rel` | padding | 10px | 8px | snapping moved detail: aside.fd-rail "Record status Risk ratingHigh Open gapsN" by 20px |
+| `web-files/cm-matrix.css:847` | `.fd-main` | padding | 20px | 16px | more than 2px from a token |
+| `web-files/cm-matrix.css:847` | `.fd-main` | padding | 18px | 16px | snapping moved phone-detail: div#mainContent.wrapper-body "/* Function Detail: the page's own style" by 21px |
+| `web-files/cm-matrix.css:850` | `.gc-esc` | padding-top | 11px | 12px | snapping moved detail-flag: div#cm-fd-support-live "Support 0 peopleManageHelps the owners c" by 3px |
+| `web-files/cm-matrix.css:862` | `.operson-t` | margin-top | 2px | 4px | snapping moved detail: div.wrap.fd-body "Flagged for review by Dwight Ferrell on " by 4px |
+| `web-files/cm-matrix.css:952` | `kbd` | padding | 6px | 4px | snapping moved home: nav.cm-nav "Home Browse Compliance FunctionsEvery ob" by 6px |
+| `web-files/cm-matrix.css:957` | `.ftr-find` | padding | 7px | 8px | snapping moved functions-area: svg by 3px |
+| `web-files/cm-matrix.css:969` | `.button` | gap | 7px | 8px | snapping moved deadlines-list: th "Owner" by 2.3000000000000114px |
+| `web-files/cm-matrix.css:985` | `.hm-panel-h` | margin-bottom | 6px | 4px | snapping moved home: p.sub "Nothing due in the next 90 days." by 4px |
+| `web-files/cm-matrix.css:1025` | `.dir-stats` | margin | 14px | 12px | snapping moved directory: div.dir-stats "3Assigned functions2Risk areas" by 4px |
+| `web-files/cm-matrix.css:1026` | `.dir-stats .stat` | padding | 10px | 8px | snapping moved directory: div.n "3" by 4px |
+| `web-files/cm-matrix.css:1057` | `.gt-head` | padding | 14px | 12px | snapping moved gap-tracker: div#mainContent.wrapper-body "/* Gap Tracker: the custom CSS of the Po" by 12px |
+| `web-files/cm-matrix.css:1061` | `.gt-head .sub` | margin-top | 3px | 4px | snapping moved phone-gaps: div#mainContent.wrapper-body "/* Gap Tracker: the custom CSS of the Po" by 5px |
+| `web-files/cm-matrix.css:1062` | `.gt-meta` | gap | 6px | 4px | snapping moved gap-tracker: div#mainContent.wrapper-body "/* Gap Tracker: the custom CSS of the Po" by 12px |
+| `web-files/cm-matrix.css:1066` | `.gt-row` | gap | 6px | 4px | snapping moved gap-tracker: div#mainContent.wrapper-body "/* Gap Tracker: the custom CSS of the Po" by 18px |
+| `web-files/cm-matrix.css:1066` | `.gt-row` | padding | 11px | 12px | snapping moved gap-tracker: div#mainContent.wrapper-body "/* Gap Tracker: the custom CSS of the Po" by 18px |
+| `web-files/cm-matrix.css:1071` | `.gt-target` | padding | 2px | 4px | snapping moved gap-tracker: div#mainContent.wrapper-body "/* Gap Tracker: the custom CSS of the Po" by 36px |
+| `web-files/cm-matrix.css:1072` | `.gt-foot` | padding | 10px | 8px | snapping moved gap-tracker: div#mainContent.wrapper-body "/* Gap Tracker: the custom CSS of the Po" by 24px |
+| `web-files/cm-matrix.css:1099` | `.fl-detail` | padding | 18px | 16px | snapping moved flagged: div.fl-dh "Human ResourcesÉmigré Visa Tracking1 ope" by 4px |
+| `web-files/cm-matrix.css:1099` | `.fl-detail` | padding | 6px | 4px | snapping moved flagged: div.cm-panel.fl-detail "Human ResourcesÉmigré Visa Tracking1 ope" by 4px |
+| `web-files/cm-matrix.css:1100` | `.fl-dh` | padding-bottom | 14px | 12px | snapping moved flagged: div.cm-panel.fl-detail "Human ResourcesÉmigré Visa Tracking1 ope" by 4px |
+| `web-files/cm-matrix.css:1102` | `.fl-entry` | padding | 14px | 12px | snapping moved flagged: div.cm-panel.fl-detail "Human ResourcesÉmigré Visa Tracking1 ope" by 4px |
+| `web-files/cm-matrix.css:1117` | `.pal-in` | gap | 10px | 8px | snapping moved search: input by 4px |
+| `web-files/cm-matrix.css:1118` | `.pal-in input` | padding | 6px | 4px | snapping moved search: div.pal-in "Esc" by 4px |
+| `web-files/cm-matrix.css:1120` | `.pal-h` | padding | 10px | 8px | snapping moved search: li#pal-0.pal-i.on "Clery Act Annual Security ReportSafety a" by 4px |
+| `web-files/cm-matrix.css:1121` | `.pal-i` | padding | 9px | 8px | snapping moved search: span.pal-ic by 3px |
+| `web-files/cm-matrix.css:1130` | `.pal-ft kbd` | margin-right | 3px | 4px | snapping moved search: span "Esc to close" by 3px |
+| `web-files/cm-matrix.css:1144` | `.fd-crumb-in` | row-gap | 6px | 4px | snapping moved phone-detail: div#mainContent.wrapper-body "/* Function Detail: the page's own style" by 4px |
+| `web-files/cm-matrix.css:1146` | `.util-in` | padding-top | 5px | 4px | snapping moved phone-home: p.sub "Nothing due in the next 90 days." by 3px |
+| `web-files/cm-matrix.css:1146` | `.util-in` | padding-bottom | 5px | 4px | snapping moved phone-home: p.sub "Nothing due in the next 90 days." by 3px |
+| `web-files/cm-matrix.css:1146` | `.util-in` | row-gap | 2px | 4px | snapping moved phone-home: div#cmh.util "Portal Home Compliance Home Page Policie" by 4px |
+| `web-files/cm-matrix.css:1159` | `.orole.tier + .orole.tier` | margin-top | 22px | 24px | snapping moved detail: div.wrap.fd-body "Flagged for review by Dwight Ferrell on " by 4px |
+| `web-files/cm-matrix.css:1162` | `.tier-h` | padding | 14px | 12px | snapping moved detail: div#mainContent.wrapper-body "/* Function Detail: the page's own style" by 4px |
+| `web-files/cm-matrix.css:1162` | `.tier-h` | padding | 14px | 12px | snapping moved detail: div#mainContent.wrapper-body "/* Function Detail: the page's own style" by 4px |
+| `web-files/cm-matrix.css:1169` | `.tier .orole-note` | padding | 6px | 4px | snapping moved detail: div#mainContent.wrapper-body "/* Function Detail: the page's own style" by 4px |
+| `web-files/cm-matrix.css:1170` | `.tier-people` | padding | 10px | 8px | snapping moved detail: div#mainContent.wrapper-body "/* Function Detail: the page's own style" by 10px |
+| `web-files/cm-matrix.css:1172` | `.tier-people .operson` | padding | 14px | 12px | snapping moved detail: div.operson-b "Marcus DelgadoExecutive Owner · PrimaryS" by 5px |
+| `web-files/cm-matrix.css:1175` | `.operson-r` | margin-top | 3px | 4px | snapping moved detail-flag: div#mainContent.wrapper-body "/* Function Detail: the page's own style" by 4px |
+| `web-files/cm-matrix.css:1189` | `.rail-card.support` | padding | 13px | 12px | snapping moved phone-detail: div#mainContent.wrapper-body "/* Function Detail: the page's own style" by 3px |
+| `web-files/cm-matrix.css:1189` | `.rail-card.support` | padding | 14px | 12px | snapping moved detail: div#cm-fd-support-live "Support 0 peopleManageHelps the owners c" by 3px |
+| `web-files/cm-matrix.css:1190` | `.rail-card.support .rail-t` | margin-bottom | 6px | 4px | snapping moved detail: div#cm-fd-support-live "Support 0 peopleManageHelps the owners c" by 3px |
+| `web-files/cm-matrix.css:1192` | `.sup-people` | margin-top | 10px | 8px | snapping moved detail: div#cm-fd-support-live "Support 0 peopleManageHelps the owners c" by 3px |
+| `web-files/cm-matrix.css:1203` | `.gc-edit` | padding | 3px | 4px | snapping moved detail: aside.fd-rail "Record status Risk ratingHigh Open gapsN" by 4px |
+| `web-files/cm-matrix.css:1212` | `.own-add` | gap | 10px | 8px | snapping moved detail-edit: div.own-person "PersonSelect a personaaron lowercaseAndr" by 2.3999999999999773px |
+| `web-files/cm-matrix.css:1215` | `.own-row` | gap | 10px | 8px | snapping moved detail-edit: div.own-row-b "Marcus DelgadoExecutive Owner · Primary" by 4px |
+| `web-files/cm-matrix.css:1215` | `.own-row` | padding | 9px | 8px | snapping moved detail-edit: div#mainContent.wrapper-body "/* Function Detail: the page's own style" by 6px |
+| `web-files/cm-matrix.css:1263` | `.cal-split` | margin-top | 14px | 12px | snapping moved deadlines-calendar: div#mainContent.wrapper-body "/* Deadlines: the custom CSS of the Powe" by 4px |
+| `web-files/cm-matrix.css:1298` | `.fd-links` | gap | 6px | 4px | snapping moved detail: li "20 U.S.C. § 1092(f) Statute" by 4px |
+| `web-files/cm-matrix.css:1302` | `.lk-edit` | gap | 10px | 8px | snapping moved detail-edit: div#mainContent.wrapper-body "/* Function Detail: the page's own style" by 10px |
+| `web-files/cm-matrix.css:1303` | `.lk-row` | padding | 10px | 8px | snapping moved detail-edit: div#mainContent.wrapper-body "/* Function Detail: the page's own style" by 14px |
+| `web-files/cm-matrix.css:1307` | `.lk-acts` | gap | 6px | 4px | snapping moved detail-edit: button.button.button-ghost.button-sm "Remove" by 4px |
+| `web-files/cm-matrix.css:1311` | `.dl-addbar` | margin-bottom | 10px | 8px | snapping moved detail: p#cm-fd-narrative "No deadline narrative recorded." by 4px |
+| `web-files/cm-ui.js:444` | `inline style` | padding | 10px | 8px | snapping moved detail: button.button.button-sm.button-secondary-outline "Complete?" by 3px |
+| `web-files/cm-ui.js:765` | `inline style` | marginTop | 5px | 4px | snapping moved detail: a "gwhitfield@syr.edu" by 3px |
+| `web-files/cm-ui.js:985` | `inline style` | marginTop | 6px | 4px | snapping moved detail-edit: div#mainContent.wrapper-body "/* Function Detail: the page's own style" by 6px |
+| `web-files/cm-ui.js:1299` | `inline style` | paddingTop | 60px | 64px | more than 2px from a token |
+| `web-files/cm-ui.js:1299` | `inline style` | paddingBottom | 80px | 64px | more than 2px from a token |
+| `web-files/cm-ui.js:1318` | `inline style` | paddingBottom | 80px | 64px | more than 2px from a token |
+| `web-files/cm-ui.js:1319` | `inline style` | padding | 36px | 32px | more than 2px from a token |
+| `web-files/cm-ui.js:1319` | `inline style` | padding | 28px | 24px | more than 2px from a token |
+
+The check in `Check-ManualSetup.ps1` and the tests now covers these layers too: a spacing value there is a token or a `calc()` of tokens.
 
 ## 4. Colors written as literals (185)
 

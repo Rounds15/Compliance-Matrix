@@ -102,7 +102,7 @@
             ${!!mine.length && me.id != null && !me.none && html`<a className="srow hm-more" href=${printUrl("person", me.id)}><${Icon} n="print" s=${14} />Print my functions</a>`}
             ${!!mine.length && html`<div className="endlist">End of list</div>`}
           </div>
-          <div className="cm-panel" style=${ { padding: 16 } }>
+          <div className="cm-panel" style=${ { padding: "var(--s-4)" } }>
             <div className="hm-panel-h">Your next deadlines</div>
             ${upcoming.length ? upcoming.map(d => {
               const fn = ds.fnById.get(String(d.functionId));
@@ -115,7 +115,7 @@
                 <${CompleteButton} dl=${d} />
               </div>`;
             }) : html`<p className="sub">Nothing due in the next 90 days.</p>`}
-            <div className="note" style=${ { marginTop: 14 } }><b>Reminders</b> are sent automatically at 90 days, 30 days, on the due date, and weekly once overdue.</div>
+            <div className="note" style=${ { marginTop: "var(--s-3)" } }><b>Reminders</b> are sent automatically at 90 days, 30 days, on the due date, and weekly once overdue.</div>
           </div>
         </div>
 

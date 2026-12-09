@@ -174,6 +174,23 @@ foreach ($p in $pageCss) {
   }
 }
 
+# design token pass 2: sections 3 to 7 of cm-matrix.css, and inline style objects in the scripts
+$spacingLiteral = '(?<![\w.-])(?:[2-9]|\d{2,})(?:\.\d+)?(?:px|rem)\b'
+foreach ($name in @("3. dds", "4. app", "5. detail", "6. portal", "7. extras")) {
+  $css = [regex]::Replace($sections[$name], '/\*[\s\S]*?\*/', '')
+  foreach ($m in [regex]::Matches($css, '(?:^|[;{\s])((?:margin|padding|gap|row-gap|column-gap)(?:-[a-z]+)?)\s*:\s*([^;}]*)')) {
+    if ($m.Groups[2].Value -match $spacingLiteral) { $problems.Add("cm-matrix.css section ${name}: $($m.Groups[1].Value): $($m.Groups[2].Value.Trim()); use a spacing token, or a calc() of tokens") }
+  }
+}
+foreach ($f in $js) {
+  foreach ($st in [regex]::Matches([System.IO.File]::ReadAllText($f.FullName), 'style=\$\{\s*\{([^}]*)\}\s*\}')) {
+    foreach ($m in [regex]::Matches($st.Groups[1].Value, '\b((?:margin|padding)(?:Top|Right|Bottom|Left)?|gap|rowGap|columnGap)\s*:\s*("[^"]*"|[\d.]+)')) {
+      $v = $m.Groups[2].Value
+      if ($v -ne "0" -and (-not $v.StartsWith('"') -or $v -match $spacingLiteral)) { $problems.Add("$($f.Name): $($m.Groups[1].Value): $v; use a spacing token") }
+    }
+  }
+}
+
 if ($problems.Count) {
   Write-Host "FAILED: $($problems.Count) problem(s)" -ForegroundColor Red
   $problems | ForEach-Object { Write-Host "  $_" }

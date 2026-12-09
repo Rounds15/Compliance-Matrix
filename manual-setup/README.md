@@ -168,14 +168,18 @@ approve, each `--cm-*` token can point at its brand color.
 | `--cm-neutral-heat-head` | `#F1F3F6` | DDS `#F7F7F8` |
 | `--cm-ink-on-heat` | `#3D2B1F` | `--su-gray-dark` (`#404040`) |
 
-### Spacing waiting for sign-off
+### Spacing (design token pass 2, applied)
 
-The older style layers (sections 4 to 7 of `cm-matrix.css`) and the
-screens' inline styles still use about 360 spacing values off the 8-point
-scale (for example 10px, 14px, 9px). Moving them onto the `--s-*` tokens
-shifts layouts by a few pixels, so it waits for your sign-off. The check
-covers spacing in the separate-pages CSS (section 8, each page's
-`custom.css`, and inline styles in page copy and templates) from now on.
+Spacing in each layer of `cm-matrix.css` and in the shared scripts' inline
+styles comes from the `--s-*` scale (4, 8, 12, 16, 24, 32, 48, 64, 96). A
+size the scale does not have is written as a `calc()` of tokens with its
+pixel size in a comment, for example `calc(var(--s-4) + var(--s-1)) /* 20px */`.
+These kept their size because the nearest token moved something on the
+page by more than 2px; `design-token-audit.md` (section 3) lists each one
+and why. `--sp-1` to `--sp-6` are the app's older names for the same scale
+and point at their `--s-*` twins (`--sp-3` is `--s-4`, 16px). The check
+covers each layer, each page's `custom.css`, and inline styles in page
+copy, templates and scripts.
 
 ---
 
@@ -843,8 +847,10 @@ that need sign-off before live are marked.
   `--dds-gray-70` and `--dds-highlight` hold its greys), with the same
   values, so colors look the same. `Check-ManualSetup.ps1` and the tests
   fail on a font size that is not a token. The rule by rule list is in
-  `design-token-audit.md`. Spacing is pass 2. **Needs sign-off before
-  live.**
+  `design-token-audit.md`. Spacing (pass 2) is on the `--s-*` scale too,
+  with no element moving more than 2px against live's sizes; a size the
+  scale does not have keeps its exact value as a `calc()` of tokens.
+  **Needs sign-off before live.**
 - **The navy strip at 1000px and narrower** wraps onto a second line when
   View as and your name do not fit, and your name's menu opens from the
   strip's right edge. Live's strip scrolls sideways inside itself at
@@ -1131,6 +1137,11 @@ that need sign-off before live are marked.
   Use the element's ID, for example
   `#cm-fn-rail { position: static; max-height: none; overflow: visible }`.
   `position: sticky` does not work on Power Pages, so do not rely on it.
+- **Spacing comes from the `--s-*` tokens.** Write `var(--s-3)`, not
+  `12px`. For a size between two tokens, write a `calc()` of tokens with
+  the pixel size in a comment, for example
+  `calc(var(--s-4) + var(--s-1)) /* 20px */`. `Check-ManualSetup.ps1`
+  flags any other spacing value.
 - **Hand edits on the site:** if you change a page's code or a web file on
   the site, say so (or send the edited file) before the next change to
   that file, so it is merged rather than overwritten.

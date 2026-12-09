@@ -164,7 +164,7 @@ const ModalHead = ({ eyebrow, title, sub, onClose, children }) => html`<div clas
   ${children}
   <div>${eyebrow && html`<div className="eyebrow" style=${{ color: "var(--su-orange-light)" }}>${eyebrow}</div>`}
     <h2 style=${eyebrow ? { marginTop: 5 } : null}>${title}</h2>
-    ${sub && html`<div style=${{ fontSize: "var(--text-sm)", color: "var(--cm-blue-on-navy)", marginTop: 4 }}>${sub}</div>`}</div>
+    ${sub && html`<div style=${{ fontSize: "var(--text-sm)", color: "var(--cm-blue-on-navy)", marginTop: "var(--s-1)" }}>${sub}</div>`}</div>
   <button className="cl" onClick=${onClose} aria-label="Close">${"✕"}</button>
 </div>`;
 
@@ -419,7 +419,7 @@ function CompletionDialog({ dl, onClose }) {
   return html`<${Modal} onClose=${onClose} size="sm" label=${reversing ? "Reverse completion" : "Mark deadline complete"}>
     <${ModalHead} onClose=${onClose} eyebrow=${reversing ? "Reverse completion" : "Mark deadline complete"} title=${dl.functionName} sub=${dl.title + (dl.due ? " · " + fmtDate(dl.due) : "") + " · " + dl.cadence} />
     <div className="mbd">
-      <p className="sub" style=${{ marginBottom: 14 }}>${reversing
+      <p className="sub" style=${{ marginBottom: "var(--s-3)" }}>${reversing
         ? "This reopens the deadline for its current cycle and notifies the compliance office."
         : "This records the completion for the current cycle and notifies the compliance office."}</p>
       <label className="flab" htmlFor="cm-reason">${reversing ? "Why are you reversing this?" : "Why are you marking this complete?"}</label>
@@ -441,7 +441,7 @@ function CompleteButton({ dl }) {
   if (!dl.due) return null;
   const done = dl.status === "Completed";
   return html`<span onClick=${e => e.stopPropagation()} onKeyDown=${e => { if (e.key === "Enter" || e.key === " ") e.stopPropagation(); }} style=${{ display: "contents" }}>
-    <button className=${"button button-sm " + (done ? "button-ghost" : "button-secondary-outline")} style=${{ minHeight: 30, padding: "2px 10px", fontSize: "var(--text-sm)" }} onClick=${() => setOpen(true)}><${Icon} n=${done ? "undo" : "check"} s=${13} />${done ? "Reverse" : "Complete?"}</button>
+    <button className=${"button button-sm " + (done ? "button-ghost" : "button-secondary-outline")} style=${{ minHeight: 30, padding: "var(--s-1) calc(var(--s-2) + var(--s-1) / 2)" /* 10px */, fontSize: "var(--text-sm)" }} onClick=${() => setOpen(true)}><${Icon} n=${done ? "undo" : "check"} s=${13} />${done ? "Reverse" : "Complete?"}</button>
     ${open && html`<${CompletionDialog} dl=${dl} onClose=${() => setOpen(false)} />`}
   </span>`;
 }
@@ -710,12 +710,12 @@ function OwnershipChain({ f, admin }) {
     .filter(([, n]) => n > 1).map(([r, n]) => r.role + " has " + n + " Primaries");
 
   return html`<${Field} label="Accountability structure" right=${admin && (manage
-    ? html`<span style=${{ display: "flex", gap: 6 }}>
+    ? html`<span style=${{ display: "flex", gap: "var(--s-1)" }}>
       <${Busy} busyKey="own" className="button button-primary button-sm" disabled=${!dirty} onClick=${save}><${Icon} n="check" s=${13} />Save chain<//>
       <button className="button button-secondary-outline button-sm" onClick=${cancel}>Cancel</button></span>`
     : html`<button className="button button-secondary-outline button-sm" onClick=${() => { setManage(true); setAddTo(null); }}>
       <${Icon} n="edit" s=${13} />Manage people</button>`)}>
-    ${manage && warn.length > 0 && html`<div className="note" style=${{ marginBottom: 10 }}>A role usually has one Primary: ${warn.join("; ")}.</div>`}
+    ${manage && warn.length > 0 && html`<div className="note" style=${{ marginBottom: "var(--s-2)" }}>A role usually has one Primary: ${warn.join("; ")}.</div>`}
     <div className="ochain tiers">
       ${roles.map(r => {
         const list = chain[r.k];
@@ -755,15 +755,15 @@ function CounselCard({ f, locked }) {
         <${Icon} n="edit" s=${12} />${counsel ? "Change" : "Assign"}</button>`}</div>
     ${counsel ? html`<${Fragment}>
       <div className="gc-lede">General Counsel (Advisory) for ${adapter.counselPerFunction ? "this function" : f.topic}. Reach out before responding to a regulator, signing an agreement, or interpreting the statute.</div>
-      <div style=${{ display: "flex", gap: 10, alignItems: "flex-start", marginTop: 12 }}>
+      <div style=${{ display: "flex", gap: "var(--s-2)", alignItems: "flex-start", marginTop: "var(--s-3)" }}>
         <${Avatar} person=${counsel} size=${40} />
         <div style=${{ minWidth: 0 }}>
           <div style=${{ fontWeight: 700, color: "var(--su-blue)", fontSize: "var(--text-sm)", lineHeight: 1.3 }}>${counsel.n}</div>
-          ${counsel.t && html`<div style=${{ fontSize: "var(--text-sm)", color: "var(--cm-neutral-280)", marginTop: 3, lineHeight: 1.35 }}>${counsel.t}</div>`}
-          ${counsel.u && html`<div style=${{ fontSize: "var(--text-sm)", color: "var(--cm-neutral-280)", marginTop: 2, lineHeight: 1.35 }}>${counsel.u}</div>`}
-          ${counsel.l && html`<div style=${{ fontSize: "var(--text-sm)", color: "var(--cm-neutral-280)", marginTop: 2, lineHeight: 1.35 }}>${counsel.l}</div>`}
-          ${counsel.e && html`<a href=${"mailto:" + counsel.e} style=${{ fontSize: "var(--text-sm)", display: "block", marginTop: 5, wordBreak: "break-all" }}>${counsel.e}</a>`}
-          ${counsel.ph && html`<a href=${"tel:" + counsel.ph.replace(/[^\d+]/g, "")} style=${{ fontSize: "var(--text-sm)", display: "block", marginTop: 3 }}>${counsel.ph}</a>`}
+          ${counsel.t && html`<div style=${{ fontSize: "var(--text-sm)", color: "var(--cm-neutral-280)", marginTop: "var(--s-1)", lineHeight: 1.35 }}>${counsel.t}</div>`}
+          ${counsel.u && html`<div style=${{ fontSize: "var(--text-sm)", color: "var(--cm-neutral-280)", marginTop: "var(--s-1)", lineHeight: 1.35 }}>${counsel.u}</div>`}
+          ${counsel.l && html`<div style=${{ fontSize: "var(--text-sm)", color: "var(--cm-neutral-280)", marginTop: "var(--s-1)", lineHeight: 1.35 }}>${counsel.l}</div>`}
+          ${counsel.e && html`<a href=${"mailto:" + counsel.e} style=${{ fontSize: "var(--text-sm)", display: "block", marginTop: "calc(var(--s-1) + var(--s-1) / 4)" /* 5px */, wordBreak: "break-all" }}>${counsel.e}</a>`}
+          ${counsel.ph && html`<a href=${"tel:" + counsel.ph.replace(/[^\d+]/g, "")} style=${{ fontSize: "var(--text-sm)", display: "block", marginTop: "var(--s-1)" }}>${counsel.ph}</a>`}
         </div></div>
       ${counsel.e && !pick && html`<a className="gc-esc" href=${"mailto:" + counsel.e + "?subject=" + encodeURIComponent("Legal question: " + f.name)}>Email a question about this function</a>`}
     <//>` : html`<div className="gc-lede">No General Counsel is assigned to this function yet.</div>`}
@@ -900,7 +900,7 @@ function PersonPicker({ exclude, onPick, onCancel, counsel, subPicker = true, ac
 
     ${q.trim().length >= 2 && state === "idle" && html`<div className="opick-ad">
       ${!dir.length && html`<div className="sub">No one in the Compliance Directory matches "${q.trim()}".</div>`}
-      <div style=${{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "center" }}>
+      <div style=${{ display: "flex", gap: "var(--s-1)", flexWrap: "wrap", justifyContent: "center" }}>
         ${adapter.canSearchPeople && html`<button className="button button-secondary-outline button-sm" onClick=${lookup}>Search the university directory</button>`}
         <button className="button button-ghost button-sm" onClick=${() => { setManual({ name: /@/.test(q) ? "" : q.trim(), email: /@/.test(q) ? q.trim() : "" }); setState("manual"); }}>Enter name and email</button>
       </div>
@@ -924,7 +924,7 @@ function PersonPicker({ exclude, onPick, onCancel, counsel, subPicker = true, ac
         </div>
         <button className="button button-primary button-sm" disabled=${adding || !h.email} onClick=${() => addNew(h)}>${adding ? "Adding..." : "Add"}</button>
       </div>`)}
-      <div className="sub" style=${{ marginTop: 8 }}>Adding someone creates their Compliance Directory record${counsel ? " and assigns them as counsel" : html`<${Fragment}> and assigns them as <b>${sub}</b><//>`}.</div>
+      <div className="sub" style=${{ marginTop: "var(--s-2)" }}>Adding someone creates their Compliance Directory record${counsel ? " and assigns them as counsel" : html`<${Fragment}> and assigns them as <b>${sub}</b><//>`}.</div>
     </div>`}
 
     ${state === "manual" && html`<div className="opick-ad ok">
@@ -982,7 +982,7 @@ function LinksEditor({ all, onChange, types, tried, idPrefix }) {
   };
   const add = () => onChange([...all, { key: "k" + (keySeq++), id: null, label: "", url: "", type: types[0], source: "" }]);
   return html`<div className="lk-edit">
-    <div className="flab" style=${{ marginTop: 6 }}>Additional links</div>
+    <div className="flab" style=${{ marginTop: "calc(var(--s-1) + var(--s-1) / 2)" /* 6px */ }}>Additional links</div>
     ${mine.map((l, i) => {
       const problem = linkProblem(l);
       const show = problem && (tried || l.label || l.url);
@@ -1056,7 +1056,7 @@ function TaxonomyManager({ onClose }) {
   return html`<${Modal} onClose=${onClose} label="Risk areas and domains">
     <${ModalHead} onClose=${onClose} eyebrow="Administrator" title="Manage risk areas and domains" sub=${areas.length + " risk areas · " + ds.domains.length + " domains"} />
     <div className="mbd">
-      <div className="cm-panel" style=${{ padding: 14, marginBottom: 18 }}>
+      <div className="cm-panel" style=${{ padding: "var(--s-3)", marginBottom: "var(--s-4)" }}>
         <div className="frow" style=${{ alignItems: "flex-end", marginBottom: 0 }}>
           <div style=${{ flex: "0 0 160px" }}><label className="flab" htmlFor="tax-kind">Add a</label>
             <select id="tax-kind" className="ti" value=${kind} onChange=${e => setKind(e.target.value)}><option>Risk area</option><option>Domain</option></select></div>
@@ -1069,21 +1069,21 @@ function TaxonomyManager({ onClose }) {
           <div style=${{ flex: "0 0 auto" }}><${Busy} busyKey="tax" className="button button-primary" disabled=${!n || !!hint} onClick=${add}>
             <${Icon} n="plus" s=${15} />${kind === "Domain" ? "Add domain" : "Add risk area"}<//></div>
         </div>
-        ${hint && html`<p className="sub" style=${{ marginTop: 8, color: "var(--med)" }}>${hint}</p>`}
+        ${hint && html`<p className="sub" style=${{ marginTop: "var(--s-2)", color: "var(--med)" }}>${hint}</p>`}
       </div>
       ${areas.map(t => {
         const fnN = fnCount("topicId", t.id), doms = domainsOf(t);
         const why = fnN || doms.length ? `Cannot delete ${t.name}. ${fnN ? fnN + " function(s). " : ""}${doms.length ? doms.length + " domain(s). " : ""}Reassign the children first.` : "Delete " + t.name;
-        return html`<div key=${t.id} className="cm-panel tax-area" style=${{ padding: "12px 14px", marginBottom: 8 }}>
-          <div style=${{ display: "flex", alignItems: "center", gap: 10 }}>
+        return html`<div key=${t.id} className="cm-panel tax-area" style=${{ padding: "var(--s-3) var(--s-3)", marginBottom: "var(--s-2)" }}>
+          <div style=${{ display: "flex", alignItems: "center", gap: "var(--s-2)" }}>
             <div style=${{ flex: 1, minWidth: 0 }}><div className="fname">${t.name}</div>
               <div className="sub">${fnN} function${fnN === 1 ? "" : "s"} ${"·"} ${doms.length} domain${doms.length === 1 ? "" : "s"}</div></div>
             <button className="button button-ghost button-sm" disabled=${fnN > 0 || doms.length > 0} title=${why} onClick=${() => setConfirm({ kind: "ra", item: t })}><${Icon} n="trash" s=${13} />Delete</button>
           </div>
-          ${!!doms.length && html`<div style=${{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 10 }}>
+          ${!!doms.length && html`<div style=${{ display: "flex", flexWrap: "wrap", gap: "var(--s-1)", marginTop: "var(--s-2)" }}>
             ${doms.map(d => {
               const dn = fnCount("areaId", d.id);
-              return html`<span key=${d.id} className="chip" style=${{ gap: 6 }} title=${dn ? `Cannot delete ${d.name}. ${dn} function(s) under ${t.name} still use it. Reassign them first.` : undefined}>
+              return html`<span key=${d.id} className="chip" style=${{ gap: "var(--s-1)" }} title=${dn ? `Cannot delete ${d.name}. ${dn} function(s) under ${t.name} still use it. Reassign them first.` : undefined}>
                 ${d.name} <span className="sub">(${dn})</span>
                 ${dn === 0 && html`<button className="orm" style=${{ width: 18, height: 18, fontSize: "var(--text-sm)" }} aria-label=${"Delete " + d.name} title=${"Delete " + d.name} onClick=${() => setConfirm({ kind: "dm", item: d })}>${"✕"}</button>`}</span>`;
             })}
@@ -1112,14 +1112,14 @@ function TaxonomyManager({ onClose }) {
 
 function NoAccess() {
   const { go, realAdmin, setViewAs } = useApp();
-  return html`<div className="page wrap"><div className="cm-panel" style=${{ padding: "48px 24px", textAlign: "center", maxWidth: 720, margin: "0 auto" }}>
+  return html`<div className="page wrap"><div className="cm-panel" style=${{ padding: "var(--s-7) var(--s-5)", textAlign: "center", maxWidth: 720, margin: "0 auto" }}>
     <${Icon} n="shield" s=${38} style=${{ color: "var(--su-gray-light)" }} />
-    <div className="eyebrow" style=${{ marginTop: 12 }}>Restricted</div>
-    <h2 style=${{ fontFamily: "var(--font-display)", color: "var(--su-blue)", margin: "6px 0 8px" }}>Administrator access required</h2>
+    <div className="eyebrow" style=${{ marginTop: "var(--s-3)" }}>Restricted</div>
+    <h2 style=${{ fontFamily: "var(--font-display)", color: "var(--su-blue)", margin: "var(--s-1) 0 var(--s-2)" }}>Administrator access required</h2>
     <p className="sub" style=${{ maxWidth: "52ch", margin: "0 auto" }}>${realAdmin
       ? "You are previewing the matrix as someone without administrator rights. Switch Viewing as back to Admin view to see this screen."
       : "Risk and Reporting is limited to compliance office staff. If you need access, contact the Office of Compliance and Enterprise Risk Management."}</p>
-    <div style=${{ display: "flex", gap: 8, justifyContent: "center", marginTop: 18, flexWrap: "wrap" }}>
+    <div style=${{ display: "flex", gap: "var(--s-2)", justifyContent: "center", marginTop: "var(--s-4)", flexWrap: "wrap" }}>
       ${realAdmin && html`<button className="button button-primary" onClick=${() => setViewAs({ mode: "Admin" })}>Switch to Admin view</button>`}
       <button className="button button-secondary-outline" onClick=${() => go("Home")}>Back to Home</button>
     </div>
@@ -1296,9 +1296,9 @@ function useShell(store, parentUrl) {
 }
 
 function Loading({ store }) {
-  return html`<div className="page wrap" style=${{ paddingTop: 60, paddingBottom: 80, textAlign: "center" }}>
+  return html`<div className="page wrap" style=${{ paddingTop: "calc(var(--s-7) + var(--s-3))" /* 60px */, paddingBottom: "calc(var(--s-8) + var(--s-4))" /* 80px */, textAlign: "center" }}>
     <span className="cm-spin lg" aria-hidden="true"></span>
-    <h2 style=${{ margin: "16px 0 6px" }}>Loading the Compliance Matrix</h2>
+    <h2 style=${{ margin: "var(--s-4) 0 var(--s-1)" }}>Loading the Compliance Matrix</h2>
     <p className="sub">Reading from ${store.adapter.label}${store.adapter.name === "sharepoint" ? " through Power Automate. The first load takes a few seconds." : "."}</p>
   </div>`;
 }
@@ -1315,13 +1315,13 @@ function LoadError({ store }) {
     hints.push(`The Web API is not turned on for ${t}. Add the site settings Webapi/${t}/enabled = true and Webapi/${t}/fields = ${e.fields || "the list in the migration guide, section 5"}, then clear the site cache.`);
     if (e.renamed) hints.push(`The site setting ComplianceMatrix/Dataverse/EntitySets names ${t}'s entity set ${e.entitySet}. Delete that setting unless this environment's entity set names differ from the solution's.`);
   } else if (e.status === 404) hints.push("The flow trigger URL in ComplianceMatrix/Flow/Read does not exist.");
-  return html`<div className="page wrap" style=${{ paddingTop: 48, paddingBottom: 80 }}>
-    <div className="cm-panel" style=${{ padding: "36px 28px", maxWidth: 760, margin: "0 auto" }}>
+  return html`<div className="page wrap" style=${{ paddingTop: "var(--s-7)", paddingBottom: "calc(var(--s-8) + var(--s-4))" /* 80px */ }}>
+    <div className="cm-panel" style=${{ padding: "calc(var(--s-6) + var(--s-1)) calc(var(--s-5) + var(--s-1))" /* 36px 28px */, maxWidth: 760, margin: "0 auto" }}>
       <${Icon} n="alert" s=${34} style=${{ color: "var(--high)" }} />
-      <h2 style=${{ margin: "12px 0 6px" }}>The matrix could not be loaded</h2>
+      <h2 style=${{ margin: "var(--s-3) 0 var(--s-1)" }}>The matrix could not be loaded</h2>
       <p>${e.message || String(e)}</p>
-      ${!!hints.length && html`<ul style=${{ margin: "12px 0 0 18px", fontSize: "var(--text-sm)", lineHeight: 1.6 }}>${hints.map(h => html`<li key=${h}>${h}</li>`)}</ul>`}
-      <div style=${{ display: "flex", gap: 8, marginTop: 18 }}>
+      ${!!hints.length && html`<ul style=${{ margin: "var(--s-3) 0 0 var(--s-4)", fontSize: "var(--text-sm)", lineHeight: 1.6 }}>${hints.map(h => html`<li key=${h}>${h}</li>`)}</ul>`}
+      <div style=${{ display: "flex", gap: "var(--s-2)", marginTop: "var(--s-4)" }}>
         <button className="button button-primary" onClick=${store.retry}>Try again</button>
         <a className="button button-secondary-outline" href="?backend=sample">Preview with sample data</a>
       </div>

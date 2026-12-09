@@ -238,6 +238,30 @@ test("DDS: page CSS takes its spacing from the tokens", () => {
       assert.ok(!/(?<![\w-])(?:[2-9]|\d{2,})(?:\.\d+)?(?:px|rem|em)\b/.test(m[2]), f + ": " + m[1] + ": " + m[2]);
 });
 
+/* design token pass 2: the older layers of cm-matrix.css (sections 3 to 7)
+   and the shared scripts' inline styles take their spacing from the tokens
+   too. A size off the scale is written as a calc() of tokens, with its
+   pixel size in a comment. em sizes are relative, so they stay. */
+const SPACING_LITERAL = /(?<![\w.-])(?:[2-9]|\d{2,})(?:\.\d+)?(?:px|rem)\b/;
+test("DDS: cm-matrix.css sections 3 to 7 take their spacing from the tokens", () => {
+  const secs = cssSections();
+  for (const name of ["3. dds", "4. app", "5. detail", "6. portal", "7. extras"]) {
+    const css = secs[name].replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const m of css.matchAll(/(?:^|[;{\s])((?:margin|padding|gap|row-gap|column-gap)(?:-[a-z]+)?)\s*:\s*([^;}]*)/g))
+      assert.ok(!SPACING_LITERAL.test(m[2]), name + ": " + m[1] + ": " + m[2]);
+  }
+});
+test("DDS: inline styles in the scripts take their spacing from the tokens", () => {
+  for (const f of jsFiles)
+    for (const st of read(f).matchAll(/style=\$\{\s*\{([^}]*)\}\s*\}/g))
+      for (const m of st[1].matchAll(/\b((?:margin|padding)(?:Top|Right|Bottom|Left)?|gap|rowGap|columnGap)\s*:\s*("[^"]*"|[\d.]+)/g))
+        assert.ok(m[2] === "0" || (m[2].startsWith('"') && !SPACING_LITERAL.test(m[2])), f + ": " + m[1] + ": " + m[2]);
+});
+test("DDS: the app's --sp-* spacing tokens point at the --s-* scale", () => {
+  const t = cssSections()["2. tokens"];
+  for (const [k, v] of [["1", "1"], ["2", "2"], ["3", "4"], ["4", "5"], ["5", "6"], ["6", "7"]]) assert.ok(t.includes(`--sp-${k}:var(--s-${v})`), "--sp-" + k);
+});
+
 test("governing body: the README gives the column's values, its spec and the fields value", () => {
   const sec = readme.split("### Governing body (su_governingbody)")[1].split("\n## ")[0];
   assert.ok(sec.includes("`" + WEBAPI_FIELDS_WITH_OPTIONAL.su_compliancefunction + "`"));
