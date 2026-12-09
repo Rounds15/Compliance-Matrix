@@ -96,15 +96,18 @@ const seen = page => page.evaluate(() => {
   const parts = [document.querySelector(".backbar"), root, ...dialogs].filter(Boolean);
   /* hidden with a style for the moment, not emptied: React owns those nodes */
   const hide = document.createElement("style");
-  hide.textContent = ".av { display: none !important }";
+  /* and the links to the printable summaries, the preview's alone (a new
+     feature; print-e2e.mjs checks them) */
+  hide.textContent = '.av, a[href^="/print/"] { display: none !important }';
   document.head.appendChild(hide);
   const lines = parts.map(el => el.innerText.replace(/\u00a0/g, " ").split("\n").map(s => s.trim()).filter(Boolean));
+  const buttons = parts.flatMap(p => [...p.querySelectorAll("button, a.button")]).filter(vis);
   hide.remove();
   return {
     lines,
     controls: parts.flatMap(p => [...p.querySelectorAll("input, select, textarea")]).filter(vis).map(c => (c.getAttribute("aria-label") || c.placeholder || "") + "=" + c.value
       + (c.tagName === "SELECT" ? " [" + [...c.options].map(o => o.value + ":" + o.textContent).join("|") + "]" : "")),
-    buttons: parts.flatMap(p => [...p.querySelectorAll("button, a.button")]).filter(vis).map(b => (b.innerText.trim() || b.getAttribute("aria-label") || "") + (b.disabled ? " [off]" : "")
+    buttons: buttons.map(b => (b.innerText.trim() || b.getAttribute("aria-label") || "") + (b.disabled ? " [off]" : "")
       + (b.getAttribute("aria-pressed") === "true" || b.getAttribute("aria-selected") === "true" || b.classList.contains("on") ? " [on]" : "")),
     pills: root ? [...root.querySelectorAll(".pill, .chip, .stat")].filter(vis).map(p => p.className + " " + p.innerText.trim()) : []
   };
