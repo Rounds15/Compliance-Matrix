@@ -271,6 +271,49 @@ script's page name, changed.
 
 ---
 
+## 9. Printable summary (a new feature)
+
+| | |
+|---|---|
+| Page name | **Printable summary** |
+| Parent | Home |
+| Menu | **Other pages** (no menu link: the summaries open from buttons on other pages) |
+| Partial URL | `print` (address `/print/`) |
+| Permissions | Restricted to **Authenticated Users** and **Administrators** |
+| Files | `pages/print/` |
+| Redirect | none |
+
+**Before the page:** replace the web files `cm-ui.js` (under Home) and
+`cm-matrix.css` (under CM Assets) with the ones in `web-files/`, and the
+custom JavaScript of Function Detail, Directory, Home, Compliance
+Functions and the Risk Dashboard with their `custom.js`, and Compliance
+Functions' custom CSS with its `custom.css`. Raise
+`ComplianceMatrix/AssetVersion` by one and clear the cache.
+
+**Checks:**
+
+1. Function Detail > Take action > **Print summary** opens
+   `/print/?fn=<ID>`: the Syracuse University heading, "Function summary",
+   "Printed <date> by <your name>", then the record, and the footer.
+2. **Print or save as PDF** opens the browser's print dialog. In the
+   preview: no header, menus, footer or buttons; the footer and "Page n of
+   m" at the foot of each page (Chrome and Edge). Save as PDF works.
+3. Directory > a person > **Print functions**, and Home > Assigned to you
+   > **Print my functions**: the figures match Home's for that person;
+   **Include each function's details** adds each function, each on a new
+   page.
+4. Compliance Functions with a risk area picked > **Print this risk
+   area**, and Risk Dashboard > a heat map row's total > **Print this risk
+   area**: the risk area by domain, with its rating counts.
+5. As someone who is not an administrator (or with View as someone who is
+   not): a function they are not on shows no rating, as on Function
+   Detail; a risk area shows no rating counts.
+6. `/print/?fn=nonsense` says "That function is not in the matrix".
+7. Ctrl P on any other Matrix page prints without the header, menus and
+   footer.
+
+---
+
 ## After the last page
 
 - Menu order under Risk and Reporting: Gap Tracker, Risk Dashboard,

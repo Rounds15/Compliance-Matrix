@@ -1417,3 +1417,14 @@ a.di { color: var(--navy) }
    the hero and the figures band run edge to edge as they did */
 #mainContent, .wrapper-body { padding: 0; margin: 0; max-width: none; width: auto }
 #cm-root { display: block; width: 100%; min-height: 60vh }
+
+/* printing any Matrix page (a new feature): the page content alone. The
+   site's own parts (the preview banner, the navy strip, the masthead and
+   its menus, the phone menu, the footer) and the Matrix's floating parts
+   (Back to top, toasts, the Back bar) are left off paper. The Printable
+   summary page (/print/) is laid out for paper; other pages print as they
+   are, without these. */
+@media print {
+  .cm-preview-banner, .cmh-skip, .util, .hdr, .drawer, .ftr, .totop, .cm-toast, .backbar { display: none !important }
+  body { padding-top: 0; background: var(--su-white) }
+}

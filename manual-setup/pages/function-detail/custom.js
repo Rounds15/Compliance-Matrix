@@ -12,7 +12,8 @@
      Admin view), their dates, due pills and roll-forward, Next deadline,
      and the dates on the flag, the gaps and Last reviewed
    - what you click: Take action (Flag for review, Log a gap, See all
-     deadlines, Add to my calendar, Mark complete for this cycle), Complete?
+     deadlines, Add to my calendar, Mark complete for this cycle, and Print
+     summary, which opens the printable summary: a new feature), Complete?
      and Reverse, Previous and Next record, the breadcrumb, a person's name
      (their Directory entry) and the related functions
    - Edit this record, and the whole New function form (?new=1)
@@ -30,7 +31,7 @@
   const { functionsFor, allRows, fmtDate, fiscalQ, riskRank, RISK_CHOICES, STATUTE_TYPES, RESOURCE_TYPES, linkProblem, linksKey } = await import("/cm-core.js");
   const { Icon, Risk, Field, Busy, Modal, ModalHead, DuePill, dueState, initials, NoAccess, useApp, useVisibleDeadlines,
     CompletionDialog, CompleteButton, DeadlineEditor, ownersOf, ownerRows, ownerKey, OwnersEditor, OwnershipChain, CounselCard, SupportCard,
-    LinksEditor, editableLinks, useAddToCalendar, mountLiquidPage } = await import("/cm-ui.js");
+    LinksEditor, editableLinks, useAddToCalendar, mountLiquidPage, printUrl } = await import("/cm-ui.js");
 
   /* su_governingbody's options */
   const GOVERNING_BODIES = ["Federal", "State", "Other"];
@@ -387,6 +388,7 @@
       <button className="button button-info-outline button-sm" onClick=${() => go("Deadlines")}><${Icon} n="calendar" s=${14} />See all deadlines</button>
       <${Busy} busyKey="cal" className="button button-secondary-outline button-sm" disabled=${!nextDue} onClick=${addToCalendar} title=${!nextDue ? "No deadlines to add" : calendar.viaFlow ? undefined : "Download the deadlines as a calendar file"}><${Icon} n="plus" s=${14} />Add to my calendar<//>
       <button className="button button-warn-outline button-sm" disabled=${!dls.length} onClick=${() => setCompleting(nextDue || dls[0])}><${Icon} n="check" s=${14} />Mark complete for this cycle</button>
+      ${!editing && html`<a className="button button-secondary-outline button-sm" href=${printUrl("fn", f.id)}><${Icon} n="print" s=${14} />Print summary</a>`}
       ${adminUi && !editing && html`<button className="button button-danger-outline button-sm" onClick=${() => setConfirmDel(true)}><${Icon} n="trash" s=${14} />Delete this function</button>`}
     <//>`;
 

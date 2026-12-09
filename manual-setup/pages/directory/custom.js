@@ -11,7 +11,8 @@
      in chain; Unit and its sort are left out when no one has a unit
    - the profile of the selected person: in the rail on wide screens, in a
      dialog on narrow ones (contact, assigned functions, risk areas, the
-     ownership portfolio, Email)
+     ownership portfolio, Email, and Print functions, which opens that
+     person's printable summary: a new feature)
    - for administrators in Admin view: Add person, and Edit, Reassign and
      Remove on the profile
    - the filters in the address (?q=, unit=, role=, sort=, view=, person=),
@@ -26,7 +27,7 @@
   "use strict";
   const { React, html, createPortal, useState, useEffect, useMemo } = await import("/cm-vendor.js");
   const { allRows, functionsFor, roleOn, samePerson, ROLE_EXEC, ROLE_UNIT, ROLE_COMPLIANCE, ROLE_COUNSEL, ROLE_SUPPORT } = await import("/cm-core.js");
-  const { Icon, Avatar, Risk, Empty, Modal, ModalHead, Busy, useMedia, useApp, PersonPicker, mountLiquidPage } = await import("/cm-ui.js");
+  const { Icon, Avatar, Risk, Empty, Modal, ModalHead, Busy, useMedia, useApp, PersonPicker, mountLiquidPage, printUrl } = await import("/cm-ui.js");
   const Fragment = React.Fragment;
 
   const $ = id => document.getElementById(id);
@@ -223,6 +224,7 @@
       </div>
       <div className="dir-rail-ft" style=${ { display: "flex", gap: "var(--s-2)", flexWrap: "wrap" } }>
         ${p.e && html`<a className="button button-primary" href=${"mailto:" + p.e}><${Icon} n="mail" s=${15} />Email ${p.n.split(" ")[0]}</a>`}
+        <a className="button button-secondary-outline button-sm" href=${printUrl("person", p.id)}><${Icon} n="print" s=${13} />Print functions</a>
         ${adminUi && html`<${Fragment}>
           <button className="button button-secondary-outline button-sm" onClick=${() => onDialog("edit")}><${Icon} n="edit" s=${13} />Edit</button>
           <button className="button button-secondary-outline button-sm" disabled=${!owned.length} onClick=${() => onDialog("reassign")}><${Icon} n="swap" s=${13} />Reassign</button>

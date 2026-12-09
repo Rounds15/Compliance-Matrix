@@ -8,7 +8,8 @@
    - High risk, Moderate risk, Low risk and Unrated, each with its share of
      the matrix
    - the heat map, risk area by risk rating, shaded by count; a cell lists
-     its functions in a dialog
+     its functions in a dialog, with "Print this risk area" (the risk
+     area's printable summary: a new feature)
    - high risk by risk area, and the number beside each risk exposure signal
    - No access, in place of the page, for an administrator using View as
      someone without administrator rights (Switch to Admin view brings the
@@ -22,7 +23,7 @@
   "use strict";
   const { React, html, createPortal, useState, useEffect, useMemo } = await import("/cm-vendor.js");
   const { RISK_COLOR } = await import("/cm-core.js");
-  const { Risk, Modal, ModalHead, Stat, NoAccess, useApp, mountLiquidPage } = await import("/cm-ui.js");
+  const { Icon, Risk, Modal, ModalHead, Stat, NoAccess, useApp, mountLiquidPage, printUrl } = await import("/cm-ui.js");
   const Fragment = React.Fragment;
 
   const $ = id => document.getElementById(id);
@@ -121,7 +122,9 @@
         <div className="mbd">${pickedFns.map(f => html`<button key=${f.id} className="srow et-row" onClick=${() => { setCell(null); openFn(f); } }>
           <div style=${ { flex: 1, minWidth: 0 } }><div className="fname" style=${ { fontSize: "var(--text-sm)" } }>${f.name}</div>
             <div className="sub">${f.area} · ${f.owner.n}</div></div><${Risk} r=${f.displayRisk} /></button>`)}</div>
-        <div className="mft"><button className="button button-secondary-outline" style=${ { marginLeft: "auto" } } onClick=${() => setCell(null)}>Close</button></div>
+        <div className="mft">
+          ${picked.id !== "none" && html`<a className="button button-secondary-outline" href=${printUrl("area", picked.id)}><${Icon} n="print" s=${14} />Print this risk area</a>`}
+          <button className="button button-secondary-outline" style=${ { marginLeft: "auto" } } onClick=${() => setCell(null)}>Close</button></div>
       <//>`}
     <//>`;
   }

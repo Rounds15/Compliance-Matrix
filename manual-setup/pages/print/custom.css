@@ -1,0 +1,72 @@
+/* Printable summary: the custom CSS of the page "Printable summary"
+   (/print/). Paste into the page's Edit code > CSS. A new feature.
+
+   On screen the summary shows as a white sheet, with Back and "Print or
+   save as PDF" above it. On paper only the sheet prints: the site's header,
+   footer and menus, and the buttons, are left off (cm-matrix.css hides the
+   site's own parts on any printed page). Colours, fonts and spacing are
+   tokens; the paper margins are the one length that only applies to paper,
+   in inches. The footer and page numbers on each printed page are set by
+   the page's script, from the wording in the page copy. */
+
+#cm-root .pr-page { max-width: calc(var(--s-9) * 9); margin: 0 auto; padding: var(--s-5) var(--s-4) var(--s-8) }
+#cm-root .pr-bar { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; margin-bottom: var(--s-4) }
+#cm-root .pr-sp { flex: 1 }
+#cm-root .pr-tick { display: inline-flex; align-items: center; gap: var(--s-2); font-size: var(--text-sm); color: var(--su-blue); cursor: pointer }
+#cm-root .pr-sheet { background: var(--su-white); border: 1px solid var(--line); padding: var(--s-6) var(--s-6) var(--s-5); color: var(--su-black) }
+
+/* the heading: the Block S, Syracuse University and Compliance Matrix, then what this is and when it was printed */
+#cm-root .pr-head { display: flex; align-items: center; gap: var(--s-3); padding-bottom: var(--s-3); border-bottom: 3px solid var(--su-orange); margin-bottom: var(--s-5) }
+#cm-root .pr-s { width: calc(var(--s-1) * 9); height: auto; display: block }
+#cm-root .pr-lock { line-height: 1.15 }
+#cm-root .pr-su { font-size: var(--text-md); font-weight: 700; color: var(--su-blue) }
+#cm-root .pr-app { font-size: var(--text-xs); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--su-blue) }
+#cm-root .pr-meta { margin-left: auto; text-align: right }
+#cm-root .pr-kind { font-size: var(--text-sm); font-weight: 700; color: var(--orange-link) }
+#cm-root .pr-when { font-size: var(--text-xs); color: var(--muted) }
+
+#cm-root .pr-title { font-size: var(--text-xl); line-height: 1.15; margin: 0 0 var(--s-1); color: var(--su-blue) }
+#cm-root .pr-where { font-size: var(--text-sm); color: var(--muted) }
+#cm-root .pr-tags { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-3) }
+#cm-root .pr-tag { font-size: var(--text-xs); font-weight: 700; color: var(--su-blue); border: 1px solid var(--line); padding: var(--s-1) var(--s-2) }
+#cm-root .pr-note { font-size: var(--text-sm); margin: var(--s-3) 0 0; padding: var(--s-2) var(--s-3); border-left: 4px solid var(--cm-amber-60); background: var(--cm-neutral-140) }
+#cm-root .pr-figs { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: var(--s-4) 0 var(--s-2) }
+#cm-root .pr-fig { flex: 1 1 calc(var(--s-9) + var(--s-5)); border: 1px solid var(--line); border-top: 4px solid var(--su-orange); padding: var(--s-2) var(--s-3) }
+#cm-root .pr-n { display: block; font-size: var(--text-lg); font-weight: 700; color: var(--su-blue); line-height: 1.1 }
+#cm-root .pr-fl { display: block; font-size: var(--text-xs); color: var(--muted) }
+
+#cm-root .pr-sec { margin-top: var(--s-5) }
+#cm-root .pr-h { font-size: var(--text-xs); letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: var(--orange-link); margin: 0 0 var(--s-2); padding-bottom: var(--s-1); border-bottom: 1px solid var(--line) }
+#cm-root .pr-sec p { font-size: var(--text-sm); line-height: 1.5; margin: 0 0 var(--s-2) }
+#cm-root .pr-kv { display: grid; grid-template-columns: max-content 1fr; gap: var(--s-1) var(--s-4); margin: 0; font-size: var(--text-sm) }
+#cm-root .pr-kv dt { font-weight: 700; color: var(--su-blue) }
+#cm-root .pr-kv dd { margin: 0; overflow-wrap: anywhere }
+#cm-root .pr-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm) }
+#cm-root .pr-table th { text-align: left; font-size: var(--text-xs); font-weight: 700; color: var(--su-blue); padding: var(--s-1) var(--s-2); border-bottom: 2px solid var(--line) }
+#cm-root .pr-table td { padding: var(--s-1) var(--s-2); border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere }
+#cm-root .pr-table tr { border: 0 }
+#cm-root .pr-fname { font-weight: 700; color: var(--su-blue) }
+#cm-root .pr-table .risk { min-width: 0; height: auto; padding: 0 var(--s-1) }
+#cm-root .pr-over { color: var(--high) }
+#cm-root .pr-links { margin: 0; padding-left: var(--s-5); font-size: var(--text-sm) }
+#cm-root .pr-links li { margin: 0 0 var(--s-1) }
+#cm-root .pr-fn.pr-break { margin-top: var(--s-7); padding-top: var(--s-5); border-top: 3px solid var(--su-orange) }
+#cm-root .pr-foot { margin-top: var(--s-6); padding-top: var(--s-2); border-top: 1px solid var(--line); font-size: var(--text-xs); color: var(--muted) }
+#cm-root .pr-missing { text-align: center; padding: var(--s-6) var(--s-4) }
+
+/* on paper: the sheet alone, full width, colours kept; tables keep their
+   heading on each page, rows stay whole, and each function's details in a
+   person's summary start a new page */
+@page { size: letter; margin: 0.6in 0.6in 0.75in }
+@media print {
+  #cm-root .pr-page { max-width: none; padding: 0 }
+  #cm-root .pr-bar { display: none }
+  #cm-root .pr-sheet { border: 0; padding: 0 }
+  #cm-root .pr-sheet, #cm-root .pr-sheet * { print-color-adjust: exact; -webkit-print-color-adjust: exact }
+  #cm-root .pr-table thead { display: table-header-group }
+  #cm-root .pr-table tr, #cm-root .pr-fig, #cm-root .pr-kv { break-inside: avoid }
+  #cm-root .pr-h { break-after: avoid }
+  #cm-root .pr-fn.pr-break { break-before: page; margin-top: 0; padding-top: 0; border-top: 0 }
+  /* the footer prints in the page margin instead (Chrome and Edge) */
+  #cm-root .pr-foot { display: none }
+}

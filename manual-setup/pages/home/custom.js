@@ -12,7 +12,7 @@
   "use strict";
   const { React, html, Fragment, useState, useMemo } = await import("/cm-vendor.js");
   const { MONTHS, addDays, fiscalQ, fmtDate, functionsFor, roleOn } = await import("/cm-core.js");
-  const { CompleteButton, DuePill, Icon, Risk, mountPage, useApp } = await import("/cm-ui.js");
+  const { CompleteButton, DuePill, Icon, Risk, mountPage, printUrl, useApp } = await import("/cm-ui.js");
 
   const blockS = "/cm-block-s.png";
 
@@ -96,6 +96,7 @@
               </button>`;
             }) : html`<div className="empty" style=${ { border: 0 } }><h3>Nothing assigned</h3><p className="sub">No functions list ${me.n} in the Accountability Structure.</p></div>`}
             ${mine.length > SHOW && html`<button className="srow hm-more" onClick=${() => go("Functions", { filter: { mine: true } })}>View all ${mine.length} assigned functions <${Icon} n="arrow-right" s=${14} /></button>`}
+            ${!!mine.length && me.id != null && !me.none && html`<a className="srow hm-more" href=${printUrl("person", me.id)}><${Icon} n="print" s=${14} />Print my functions</a>`}
             ${!!mine.length && html`<div className="endlist">End of list</div>`}
           </div>
           <div className="cm-panel" style=${ { padding: 16 } }>

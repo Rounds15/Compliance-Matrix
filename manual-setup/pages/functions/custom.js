@@ -18,6 +18,8 @@
    - administrators: "Risk areas and domains", "Add new function" and the
      rail's + button
    - photos in the avatars, and a click on a row opening the function
+   - "Print this risk area" beside the chips while a risk area is picked
+     (the printable summaries, a new feature)
    - the rail's sections folding open and closed (a new feature): each
      viewer's choice is kept in this browser, a section opens when its
      filter is set, and a closed heading shows its active filter
@@ -30,7 +32,7 @@
   "use strict";
   const { React, html, createPortal, useState, useEffect, useMemo, useRef, useCallback } = await import("/cm-vendor.js");
   const { functionsFor } = await import("/cm-core.js");
-  const { Icon, Risk, TaxonomyManager, filterFromUrl, filterQuery, initials, mountLiquidPage, useApp } = await import("/cm-ui.js");
+  const { Icon, Risk, TaxonomyManager, filterFromUrl, filterQuery, initials, mountLiquidPage, printUrl, useApp } = await import("/cm-ui.js");
 
   const PER = 15;
   const RATINGS = [["High", "High"], ["Moderate", "Moderate"], ["Low", "Low"], ["Unrated", "Not rated"]];
@@ -424,6 +426,7 @@
       ${createPortal(html`<${React.Fragment}>
         ${chips.map(([l, clear]) => html`<button key=${l} className="mx-chip" onClick=${clear} aria-label=${"Clear " + l}>${l}<span aria-hidden="true">✕</span></button>`)}
         ${chips.length > 1 && html`<button className="mx-clear" onClick=${clearAll}>Clear all</button>`}
+        ${area && nameOf(taxonomy, area) && html`<a className="button button-secondary-outline button-sm mx-print" href=${printUrl("area", area)}><${Icon} n="print" s=${13} />Print this risk area</a>`}
       <//>`, chipHost)}
       ${groupsHost && createPortal(Groups || null, groupsHost)}
       ${actions && adminUi && createPortal(html`<${React.Fragment}>

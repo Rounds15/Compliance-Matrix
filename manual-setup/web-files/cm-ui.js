@@ -45,6 +45,7 @@ const IP = {
   plus: "M12 5v14M5 12h14",
   book: "M4 5.5A2 2 0 0 1 6 4h13v16H6a2 2 0 0 0-2 2zM19 16.5H6",
   mail: "M3.5 6h17v12h-17zM3.5 6.5 12 13l8.5-6.5",
+  print: "M7 9V3.5h10V9M7 17H4.5V9h15v8H17M7 14h10v6.5H7z",
   trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13",
   undo: "M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3",
   swap: "M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7",
@@ -1159,8 +1160,12 @@ const PAGES = {
   Reports: "/risk/reports/",
   "Flagged Items": "/risk/flags/",
   Definitions: "/definitions/",
-  Function: "/function/"
+  Function: "/function/",
+  /* the printable summaries (a new feature): ?fn=, ?person= or ?area= */
+  Print: "/print/"
 };
+/* the address of a printable summary: kind is "fn", "person" or "area" */
+const printUrl = (kind, id) => PAGES.Print + "?" + kind + "=" + encodeURIComponent(String(id == null ? "" : id));
 
 /* Compliance Functions' filters travel in its address, so Back, a Home
    figure or a shared link opens the same filtered list. */
@@ -1559,6 +1564,7 @@ function openSearch() {
 }
 
 export {
+  printUrl,
   AppCtx,
   useApp,
   Icon,

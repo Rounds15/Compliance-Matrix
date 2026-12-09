@@ -38,6 +38,9 @@
 #cm-fn-rail details[data-sec="areas"] > summary { min-height: calc(var(--s-1) * 6) }
 #cm-fn-rail:has(.mx-railadd) details[data-sec="areas"] > summary .mx-rail-t { padding-right: calc(var(--s-1) * 6 + var(--sp-2)) }
 
+/* "Print this risk area", at the end of the chips row (a new feature) */
+#cm-fn-chips .mx-print { margin-left: auto; text-decoration: none }
+
 /* a filtered address: the results wait for the script to apply the filter */
 #cm-fn-results.cm-pending { visibility: hidden }
 

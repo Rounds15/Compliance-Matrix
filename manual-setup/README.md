@@ -42,6 +42,7 @@ manual-setup/
 | 11 | Executive Team | `/executive-team/` (`executive-team`), `?sort=port` | Main navigation | Home | Authenticated Users, Administrators | **ready** (Liquid) |
 | 12 | Function Detail | `/function/?id=<function ID>` (`function`), `?new=1` for New function | Other pages | Home | Authenticated Users, Administrators | **ready** (Liquid) |
 | 13 | Definitions | `/definitions/` (`definitions`) | Other pages | Home | Authenticated Users, Administrators | **ready** (Liquid) |
+| 14 | Printable summary | `/print/` (`print`), `?fn=<function ID>`, `?person=<person ID>&details=1` or `?area=<risk area ID>` | Other pages | Home | Authenticated Users, Administrators | **ready** (new feature) |
 
 The addresses are also in `PAGES` at the top of the page shell in
 `web-files/cm-ui.js`. Change both together.
@@ -685,12 +686,12 @@ administrator:
   `ComplianceMatrix/Flow/Calendar` is empty.
 - F12 > Console: no red errors.
 
-## Step 8. Pages 5 to 11 and 13: the rest of the site
+## Step 8. Pages 5 to 11, 13 and 14: the rest of the site
 
 Follow `DEPLOY-CHECKLIST.md`, one section per page, in its order:
 Directory, Executive Team, Definitions, Risk and Reporting with Gap Tracker and its
 Redirect, then the administrators' pages (Risk Dashboard, Reports,
-Flagged for Review). Each section gives the page's name, parent, menu
+Flagged for Review), then the Printable summary (a new feature). Each section gives the page's name, parent, menu
 placement, Partial URL, permissions, files, and what to check.
 
 First, `cm-ui.js` (it drops the unused `/no-access/` address and names
@@ -783,6 +784,29 @@ that need sign-off before live are marked.
 
 ### Site-wide
 
+- **New feature: printable summaries.** A new page, Printable summary
+  (`/print/`), lays out one of three summaries for paper or PDF with the
+  browser's own print (no extra libraries): one function
+  (`?fn=<ID>`), one person's functions (`?person=<ID>`, with "Include each
+  function's details", `&details=1`, adding each function on a new page)
+  and one risk area (`?area=<ID>`). Each has the Syracuse University
+  heading, the date printed and by whom ("Viewing as" too while an
+  administrator uses View as), and on each printed page the footer
+  ("Syracuse University Office of Compliance and Enterprise Risk
+  Management. Internal use. Printed copies may be out of date; see the
+  Compliance Matrix for current information.") and "Page n of m" (page
+  margin text, which Chrome and Edge print; other browsers may leave it
+  off). On screen it shows the paper version with Back and "Print or save
+  as PDF"; the dialog does not open by itself. Who sees what follows the
+  screens: the rating in Admin view or to the function's own people (View
+  as follows it, as Function Detail), the deadlines Function Detail shows
+  the same viewer (one function: overdue and the next 12 months; a
+  person: Home's 90-day figures), and a risk area's rating counts for
+  administrators only. The fixed wording is in the page copy. Live has no
+  printable summaries. **New feature.**
+- **New feature: printing any page.** Ctrl P on any Matrix page leaves the
+  preview banner, the navy strip, the header and its menus, the footer,
+  the Back bar and Back to top off paper. **New feature.**
 - **An old `#/...` link after any Matrix page's address** opens the page it
   names: a calendar invite links to the page it was sent from plus
   `#/functions/<id>`, so one sent from Deadlines opens the function.
@@ -818,8 +842,10 @@ that need sign-off before live are marked.
 
 ### Home
 
-- Drawn by JavaScript, as live. No differences recorded beyond the
-  site-wide ones.
+- Drawn by JavaScript, as live.
+- **New feature: "Print my functions"** at the end of Assigned to you
+  opens the viewer's printable summary (the person View as shows, while
+  an administrator uses it). **New feature.**
 
 ### Compliance Functions
 
@@ -831,6 +857,9 @@ that need sign-off before live are marked.
   and the risk area, as the ratings' do, and the lenses keep it. Live has
   no such filter. The intro above the search box keeps live's wording.
   **New feature.**
+- **New feature: "Print this risk area"** at the end of the chips row,
+  while a risk area is picked, opens its printable summary. **New
+  feature.**
 - **New feature: the side panel's sections fold.** Risk Areas / Domains,
   Risk rating, Governing body and Record status each open and close from
   their heading (a chevron that turns; Enter or Space from the keyboard).
@@ -898,6 +927,8 @@ that need sign-off before live are marked.
 
 ### Function Detail
 
+- **New feature: "Print summary"** in Take action opens the function's
+  printable summary. Hidden while editing. **New feature.**
 - **New feature: governing body.** Liquid draws the badge in the navy
   header (Federal, State or Other; none when blank) and the Governing body
   row under Governing statute ("Not recorded" when blank). Administrators
@@ -932,6 +963,8 @@ that need sign-off before live are marked.
 
 ### Directory
 
+- **New feature: "Print functions"** on a person's profile opens their
+  printable summary. **New feature.**
 - **The filters and the selected person are in the address** (`q`,
   `unit`, `role`, `sort`, `view`, `person`), so Back from a function, a
   reload or a shared link opens the same view and profile. Live keeps
@@ -957,6 +990,9 @@ that need sign-off before live are marked.
 
 ### Risk Dashboard
 
+- **New feature: "Print this risk area"** in the dialog a heat map cell
+  opens (not for "No risk area") opens that risk area's printable summary.
+  **New feature.**
 - **The heading, section names, legend and signal names are on the page
   before the data loads**, with the figures added once it has. Live shows
   its loading screen in place of the whole page.
