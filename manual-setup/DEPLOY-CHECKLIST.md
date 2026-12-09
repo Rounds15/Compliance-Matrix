@@ -312,6 +312,35 @@ Functions' custom CSS with its `custom.css`. Raise
 7. Ctrl P on any other Matrix page prints without the header, menus and
    footer.
 
+## 10. Getting started (a new feature)
+
+| | |
+|---|---|
+| Page name | **Getting started** |
+| Parent | Home |
+| Menu | **Other pages** (no menu link: Home and the footer link to it) |
+| Partial URL | `getting-started` (address `/getting-started/`) |
+| Permissions | Restricted to **Authenticated Users** and **Administrators** |
+| Files | `pages/getting-started/` |
+| Redirect | none |
+
+**Before the page:** replace the web file `cm-ui.js` (under Home) with
+the one in `web-files/` (it adds the page to quick search), Home's custom
+JavaScript with `pages/home/custom.js`, and the built-in **Footer** web
+template's Source with `web-templates/footer.liquid`. Raise
+`ComplianceMatrix/AssetVersion` by one and clear the cache.
+
+**Checks:**
+
+1. `/getting-started/` shows the heading, On this page and eight
+   sections; each On this page link jumps to its section.
+2. The links in the page open their pages; Compliance Home Page and
+   Report a Concern open the same addresses as the footer's.
+3. Home shows five Start here cards ("Five ways into the matrix"); the
+   Getting started card and **Open Getting started** open the page.
+4. The footer's This site column lists Getting started.
+5. Ctrl K, then "getting": Getting started is in the list.
+
 ---
 
 ## After the last page

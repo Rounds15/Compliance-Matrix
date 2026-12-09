@@ -11,11 +11,11 @@
   The Compliance Matrix's navy footer, with the live Matrix's columns.
   From the site's Main navigation (web link set "Default"): Browse lists
   its subpages, then Executive Team and Definitions; Risk and Reporting
-  lists its subpages; This site lists Home ("/", the Matrix home) and the
+  lists its subpages; This site lists Home ("/", the Matrix home), Getting started, and the
   site's top-level pages outside the Matrix. Power Pages leaves out pages
   the viewer cannot open. On a Matrix page, the script fills the
   "Live data from ..." line (#cm-footer-status).
-{% endcomment %}{% assign cmf_set = settings['ComplianceMatrix/SiteNavigation'] | default: 'Default' %}{% assign cmf_nav = weblinks[cmf_set] %}{% assign cmf_home = '/' %}{% assign cmf_matrix = '/,/browse/,/risk/,/executive-team/,/definitions/' | split: ',' %}
+{% endcomment %}{% assign cmf_set = settings['ComplianceMatrix/SiteNavigation'] | default: 'Default' %}{% assign cmf_nav = weblinks[cmf_set] %}{% assign cmf_home = '/' %}{% assign cmf_matrix = '/,/browse/,/risk/,/executive-team/,/definitions/,/getting-started/' | split: ',' %}
 <footer class="ftr" role="contentinfo">
   <div class="wrap cols">
     <div style="min-width:230px;flex:1 1 260px">
@@ -23,11 +23,12 @@
       <div class="fh" style="margin-top:var(--s-4)">Compliance and Enterprise Risk Management</div>
       <button type="button" class="ftr-find" data-cmh-find><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M20.5 20.5 16 16"/></svg>Search the matrix<kbd>Ctrl K</kbd></button>
     </div>
-    {% comment %} the columns of the live Matrix's footer: Browse (its pages, then Executive Team and Definitions), Risk and Reporting (the pages the viewer can open), This site (Home and the site's pages outside the Matrix), Resources {% endcomment %}{% if cmf_nav %}{% for link in cmf_nav.weblinks %}{% assign cmf_url = link.url | downcase %}{% if link.weblinks.size > 0 %}<div><div class="fh">{{ link.name | escape }}</div>
+    {% comment %} the columns of the live Matrix's footer: Browse (its pages, then Executive Team and Definitions), Risk and Reporting (the pages the viewer can open), This site (Home, Getting started and the site's pages outside the Matrix), Resources {% endcomment %}{% if cmf_nav %}{% for link in cmf_nav.weblinks %}{% assign cmf_url = link.url | downcase %}{% if link.weblinks.size > 0 %}<div><div class="fh">{{ link.name | escape }}</div>
       {% for kid in link.weblinks %}<a href="{{ kid.url | escape }}"{% if kid.open_in_new_window %} target="_blank" rel="noopener"{% endif %}>{{ kid.name | escape }}</a>{% endfor %}{% if cmf_url == '/browse/' %}{% for top in cmf_nav.weblinks %}{% assign cmf_t = top.url | downcase %}{% if cmf_t == '/executive-team/' %}<a href="{{ top.url | escape }}">{{ top.name | escape }}</a>{% endif %}{% endfor %}<a href="/definitions/">Definitions</a>{% endif %}</div>
     {% endif %}{% endfor %}{% endif %}
     <div><div class="fh">This site</div>
       <a href="{{ cmf_home }}">Home</a>
+      <a href="/getting-started/">Getting started</a>
       {% if cmf_nav %}{% for link in cmf_nav.weblinks %}{% assign cmf_url = link.url | downcase %}{% unless cmf_matrix contains cmf_url %}<a href="{{ link.url | escape }}"{% if link.open_in_new_window %} target="_blank" rel="noopener"{% endif %}>{{ link.name | escape }}</a>{% endunless %}{% endfor %}{% endif %}
     </div>
     <div><div class="fh">Resources</div>

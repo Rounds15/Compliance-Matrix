@@ -43,6 +43,7 @@ manual-setup/
 | 12 | Function Detail | `/function/?id=<function ID>` (`function`), `?new=1` for New function | Other pages | Home | Authenticated Users, Administrators | **ready** (Liquid) |
 | 13 | Definitions | `/definitions/` (`definitions`) | Other pages | Home | Authenticated Users, Administrators | **ready** (Liquid) |
 | 14 | Printable summary | `/print/` (`print`), `?fn=<function ID>`, `?person=<person ID>&details=1` or `?area=<risk area ID>` | Other pages | Home | Authenticated Users, Administrators | **ready** (new feature) |
+| 15 | Getting started | `/getting-started/` (`getting-started`) | Other pages; linked from Home and the footer | Home | Authenticated Users, Administrators | **ready** (new feature) |
 
 The addresses are also in `PAGES` at the top of the page shell in
 `web-files/cm-ui.js`. Change both together.
@@ -686,12 +687,12 @@ administrator:
   `ComplianceMatrix/Flow/Calendar` is empty.
 - F12 > Console: no red errors.
 
-## Step 8. Pages 5 to 11, 13 and 14: the rest of the site
+## Step 8. Pages 5 to 11, 13 to 15: the rest of the site
 
 Follow `DEPLOY-CHECKLIST.md`, one section per page, in its order:
 Directory, Executive Team, Definitions, Risk and Reporting with Gap Tracker and its
 Redirect, then the administrators' pages (Risk Dashboard, Reports,
-Flagged for Review), then the Printable summary (a new feature). Each section gives the page's name, parent, menu
+Flagged for Review), then the Printable summary and Getting started (new features). Each section gives the page's name, parent, menu
 placement, Partial URL, permissions, files, and what to check.
 
 First, `cm-ui.js` (it drops the unused `/no-access/` address and names
@@ -804,6 +805,15 @@ that need sign-off before live are marked.
   person: Home's 90-day figures), and a risk area's rating counts for
   administrators only. The fixed wording is in the page copy. Live has no
   printable summaries. **New feature.**
+- **New feature: Getting started.** A new page, Getting started
+  (`/getting-started/`), explains the matrix for owners and other
+  signed-in staff: what the matrix is, the roles, finding your functions,
+  deadlines and reminders, flags and gaps, the risk ratings, printing a
+  summary, and who to contact. Its wording is plain HTML in the page copy
+  (no wording in its script), and its pictures are drawn from the site's
+  own styles, not images. It appears in quick search, on a fifth Home
+  card and in the footer's This site column. Live has no such page.
+  **New feature.**
 - **New feature: printing any page.** Ctrl P on any Matrix page leaves the
   preview banner, the navy strip, the header and its menus, the footer,
   the Back bar and Back to top off paper. **New feature.**
@@ -846,6 +856,9 @@ that need sign-off before live are marked.
 - **New feature: "Print my functions"** at the end of Assigned to you
   opens the viewer's printable summary (the person View as shows, while
   an administrator uses it). **New feature.**
+- **New feature: a fifth Start here card, Getting started** ("Five ways
+  into the matrix"), and the "New to the matrix?" box's button, now **Open
+  Getting started** (live: Open the directory). **New feature.**
 
 ### Compliance Functions
 

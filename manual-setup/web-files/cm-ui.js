@@ -308,7 +308,9 @@ const SCREENS = [
   ...BROWSE,
   { screen: "Executive Team", title: "Executive Team", desc: "Executive owners and their portfolios", icon: "users" },
   ...RISK,
-  { screen: "Definitions", title: "Definitions", desc: "The vocabulary of the matrix", icon: "book" }
+  { screen: "Definitions", title: "Definitions", desc: "The vocabulary of the matrix", icon: "book" },
+  /* a new feature, not on live */
+  { screen: "Getting Started", title: "Getting started", desc: "How to use the matrix", icon: "info" }
 ];
 
 function Palette({ onClose }) {
@@ -1160,6 +1162,8 @@ const PAGES = {
   Reports: "/risk/reports/",
   "Flagged Items": "/risk/flags/",
   Definitions: "/definitions/",
+  /* the Getting started guide (a new feature) */
+  "Getting Started": "/getting-started/",
   Function: "/function/",
   /* the printable summaries (a new feature): ?fn=, ?person= or ?area= */
   Print: "/print/"

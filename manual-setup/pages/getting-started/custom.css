@@ -1,0 +1,26 @@
+/* Getting started: the custom CSS of the Power Pages page "Getting started"
+   (/getting-started/). Paste into the page's Edit code > CSS.
+
+   The page uses the Definitions layout from the shared stylesheet
+   (cm-matrix.css). These rules add the small pictures and lists, with DDS
+   tokens. cm-matrix.css loads after this file, so each rule starts with
+   the page's ID (#cm-root) to win. */
+
+/* On this page: the links look like Definitions' buttons */
+#cm-root .gs-page .df-nav-i { text-decoration: none }
+/* a section a link jumps to clears the header */
+#cm-root .gs-page .df-sect { scroll-margin-top: calc(var(--hdr) + var(--sp-4)) }
+#cm-root .gs-page .df-sect a { color: var(--orange-link); font-weight: 700 }
+#cm-root .gs-page .df-term dt a { color: var(--navy) }
+
+/* the small pictures: drawn from the site's own styles, not images */
+#cm-root .gs-fig { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); background: var(--wash); border: 1px solid var(--line); padding: var(--sp-3); margin: 0 0 var(--sp-3); pointer-events: none }
+#cm-root .gs-fig .button { cursor: default }
+#cm-root .gs-lvl { display: inline-flex; flex-direction: column; gap: var(--s-1); background: var(--surface); border: 1px solid var(--line); border-top: var(--s-1) solid var(--navy-mid); padding: var(--sp-2) var(--sp-3); font-size: var(--text-sm); font-weight: 700; color: var(--navy) }
+#cm-root .gs-lvl-on { border-top-color: var(--orange) }
+#cm-root .gs-n { font-size: var(--text-xs); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted) }
+#cm-root .gs-arrow { font-size: var(--text-lg); color: var(--muted) }
+
+#cm-root .gs-list { margin: 0 0 var(--sp-3); padding-left: var(--sp-4); font-size: var(--text-base); line-height: 1.65; color: var(--ink-soft) }
+#cm-root .gs-list li { margin-bottom: var(--s-1) }
+#cm-root .gs-kbd { font-family: var(--sans); font-size: var(--text-xs); font-weight: 700; background: var(--wash); border: 1px solid var(--line); padding: 0 var(--s-1); color: var(--navy) }

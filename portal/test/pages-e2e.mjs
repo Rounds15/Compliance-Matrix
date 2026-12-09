@@ -181,7 +181,8 @@ await session("Home · figures and buttons go to the other pages' addresses", { 
   assert.equal(await target(() => page.locator(".hm-search button").click()), "/browse/functions/?q=title+ix");
   assert.equal(await target(() => page.locator(".hm-link", { hasText: "Open gaps" }).click()), "/risk/gaps/");
   assert.equal(await target(() => page.locator(".hm-card", { hasText: "Risk Dashboard" }).click()), "/risk/dashboard/");
-  assert.equal(await target(() => page.locator(".hm-help button", { hasText: "Open the directory" }).click()), "/browse/directory/");
+  assert.equal(await target(() => page.locator(".hm-card", { hasText: "Getting started" }).click()), "/getting-started/");
+  assert.equal(await target(() => page.locator(".hm-help button", { hasText: "Open Getting started" }).click()), "/getting-started/");
   const row = page.locator(".hm-assigned .srow").first();
   assert.match(await target(() => row.click()), /^\/function\/\?id=[0-9a-f-]{36}$/);
 });
@@ -250,7 +251,7 @@ await session("Footer · the live Matrix's columns, Home at /", { admin: true },
   assert.deepEqual(cols.slice(1), [
     ["Browse", ["Compliance Functions /browse/functions/", "Deadlines /browse/deadlines/", "Directory /browse/directory/", "Executive Team /executive-team/", "Definitions /definitions/"]],
     ["Risk and Reporting", ["Gap Tracker /risk/gaps/", "Risk Dashboard /risk/dashboard/", "Reports /risk/reports/", "Flagged Items /risk/flags/"]],
-    ["This site", ["Home /"]],
+    ["This site", ["Home /", "Getting started /getting-started/"]],
     ["Resources", ["Compliance Home Page https://finance.syr.edu/office-of-compliance/", "University Policies https://policies.syr.edu/policies/", "Report a Concern https://finance.syr.edu/office-of-compliance/confidential-hotline/", "Power BI Reports https://app.powerbi.com"]]
   ]);
   assert.equal(await page.locator(".hdr .lockup").getAttribute("href"), "/");

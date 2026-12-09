@@ -63,7 +63,7 @@ const MS_PAGES = {
   "/": "home", "/browse/": "browse", "/browse/functions/": "functions", "/browse/deadlines/": "deadlines",
   "/browse/directory/": "directory", "/risk/": "risk-and-reporting", "/risk/gaps/": "gap-tracker", "/risk/dashboard/": "risk-dashboard",
   "/risk/reports/": "reports", "/risk/flags/": "flagged-for-review", "/executive-team/": "executive-team", "/function/": "function-detail",
-  "/definitions/": "definitions", "/print/": "print",
+  "/definitions/": "definitions", "/print/": "print", "/getting-started/": "getting-started",
   /* pages of the site that are not Matrix pages (null: a stand-in body):
      Profile, and the starter site's default Access Denied page, which the
      Access Denied site marker points at */

@@ -18,7 +18,8 @@
 
   /* Home: the Claude design's layout (navy hero with the Block S, orange
      figures band, Assigned to you and your next deadlines, Start here cards,
-     help). The figures and
+     help; the fifth card and the help box's second button open Getting
+     started, a new feature). The figures and
      lists follow the canvas app: they are the viewer's own, the functions
      where they appear anywhere in the Accountability Structure, in every view
      mode (whether Admin view should show the whole matrix is an open
@@ -44,7 +45,9 @@
       { t: "Compliance Functions", d: "Every obligation in the matrix with statute, owner, requirement, and risk rating.", s: mine.length + " records", to: () => go("Functions") },
       { t: "Deadlines", d: "Filings, certifications, and reports on the calendar, with automatic reminders.", s: upcoming.length + " in 90 days", to: () => go("Deadlines") },
       { t: "Owner Directory", d: "Every compliance owner, unit owner, and executive sponsor in the matrix.", s: "Contacts", to: () => go("Directory") },
-      { t: "Risk Dashboard", d: "Risk concentration by topic and unit, gap trends, and executive reporting.", s: fullAccess ? "Administrator" : "Restricted", to: () => go("Risk Dashboard") }
+      { t: "Risk Dashboard", d: "Risk concentration by topic and unit, gap trends, and executive reporting.", s: fullAccess ? "Administrator" : "Restricted", to: () => go("Risk Dashboard") },
+      /* a new feature, not on live: the Getting started guide */
+      { t: "Getting started", d: "How to find your functions, keep track of deadlines, and flag a record or log a gap.", s: "Guide", to: () => go("Getting Started") }
     ];
     const SHOW = 6;
 
@@ -116,7 +119,7 @@
           </div>
         </div>
 
-        <div className="sec-h"><span className="lbl">Start here</span><span className="rule"></span><span>Four ways into the matrix</span></div>
+        <div className="sec-h"><span className="lbl">Start here</span><span className="rule"></span><span>Five ways into the matrix</span></div>
         <div className="hm-dest">
           ${dest.map(d => html`<button key=${d.t} className="hm-card" onClick=${d.to}>
             <span className="hm-ct">${d.t}</span>
@@ -135,7 +138,7 @@
         <div>
           <h3>New to the matrix?</h3>
           <p>Start with the topic view to see how obligations are organized, then check the directory for the owner of a given area.</p>
-          <button className="button button-secondary-outline" onClick=${() => go("Directory")}>Open the directory</button>
+          <button className="button button-secondary-outline" onClick=${() => go("Getting Started")}>Open Getting started</button>
         </div>
       </section>
     <//>`;
