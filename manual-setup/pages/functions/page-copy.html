@@ -207,8 +207,10 @@
 
     <div class="mx-split">
       <div class="mx-rail" id="cm-fn-rail">
-        <div class="mx-rail-sec">
-          <div class="mx-rail-h">Risk Areas / Domains<span id="cm-fn-railadd"></span></div>
+        {% comment %} Each section folds open or closed (a new feature). Risk Areas / Domains starts open and the others closed; a section with a filter in the address starts open. The script then keeps each viewer's choice and opens a section when its filter is set. {% endcomment %}
+        <span class="mx-rail-add" id="cm-fn-railadd"></span>
+        <details class="mx-rail-sec" data-sec="areas" open>
+          <summary class="mx-rail-h"><span class="mx-rail-t">Risk Areas / Domains<span class="mx-rail-val"></span></span><svg class="mx-rail-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></summary>
           <button type="button" class="mx-facet on" data-facet="area" data-value=""><span>All risk areas</span><span class="n">{{ cm_total }}</span></button>
           {% for a in cm_areas.results.entities %}{% assign cm_an = cm_areaids | split: a.su_riskareaid | size | minus: 1 %}
           <div data-area-block="{{ a.su_riskareaid }}">
@@ -221,9 +223,9 @@
               {% endif %}{% endfor %}{% else %}<div class="sub" style="padding:var(--sp-1) var(--s-3)">No domains yet</div>{% endif %}
             </div>
           </div>{% endfor %}
-        </div>
-        <div class="mx-rail-sec">
-          <div class="mx-rail-h">Risk rating</div>
+        </details>
+        <details class="mx-rail-sec" data-sec="risk"{% if request.params.risk %} open{% endif %}>
+          <summary class="mx-rail-h"><span class="mx-rail-t">Risk rating<span class="mx-rail-val"></span></span><svg class="mx-rail-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></summary>
           <button type="button" class="mx-facet on" data-facet="risk" data-value=""><span>Any rating</span><span class="n">{{ cm_total }}</span></button>
           {% assign cm_rn = cm_risks | split: "[High]" | size | minus: 1 %}
           <button type="button" class="mx-facet" data-facet="risk" data-value="High"><span><i class="mx-dot" style="background:var(--high)"></i>High</span><span class="n">{{ cm_rn }}</span></button>
@@ -233,9 +235,9 @@
           <button type="button" class="mx-facet" data-facet="risk" data-value="Low"><span><i class="mx-dot" style="background:var(--cm-risk-low)"></i>Low</span><span class="n">{{ cm_rn }}</span></button>
           {% assign cm_rn = cm_risks | split: "[Unrated]" | size | minus: 1 %}
           <button type="button" class="mx-facet" data-facet="risk" data-value="Unrated"><span><i class="mx-dot" style="background:var(--cm-neutral-270)"></i>Not rated</span><span class="n">{{ cm_rn }}</span></button>
-        </div>
-        <div class="mx-rail-sec">
-          <div class="mx-rail-h">Governing body</div>
+        </details>
+        <details class="mx-rail-sec" data-sec="gov"{% if request.params.gov %} open{% endif %}>
+          <summary class="mx-rail-h"><span class="mx-rail-t">Governing body<span class="mx-rail-val"></span></span><svg class="mx-rail-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></summary>
           <button type="button" class="mx-facet on" data-facet="gov" data-value=""><span>Any governing body</span><span class="n">{{ cm_total }}</span></button>
           {% assign cm_gn = cm_govs | split: "[Federal]" | size | minus: 1 %}
           <button type="button" class="mx-facet" data-facet="gov" data-value="Federal"><span>Federal</span><span class="n">{{ cm_gn }}</span></button>
@@ -245,13 +247,13 @@
           <button type="button" class="mx-facet" data-facet="gov" data-value="Other"><span>Other</span><span class="n">{{ cm_gn }}</span></button>
           {% assign cm_gn = cm_govs | split: "[]" | size | minus: 1 %}
           <button type="button" class="mx-facet" data-facet="gov" data-value="none"><span>Not recorded</span><span class="n">{{ cm_gn }}</span></button>
-        </div>
-        <div class="mx-rail-sec">
-          <div class="mx-rail-h">Record status</div>
+        </details>
+        <details class="mx-rail-sec" data-sec="status"{% if request.params.status %} open{% endif %}>
+          <summary class="mx-rail-h"><span class="mx-rail-t">Record status<span class="mx-rail-val"></span></span><svg class="mx-rail-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></summary>
           <button type="button" class="mx-facet on" data-facet="status" data-value=""><span>Any status</span></button>
           <button type="button" class="mx-facet" data-facet="status" data-value="gaps"><span>Has an open gap</span></button>
           <button type="button" class="mx-facet" data-facet="status" data-value="flagged"><span>Flagged for review</span></button>
-        </div>
+        </details>
       </div>
 
       <div class="mx-results{% if cm_filtered %} cm-pending{% endif %}" id="cm-fn-results">

@@ -831,6 +831,17 @@ that need sign-off before live are marked.
   and the risk area, as the ratings' do, and the lenses keep it. Live has
   no such filter. The intro above the search box keeps live's wording.
   **New feature.**
+- **New feature: the side panel's sections fold.** Risk Areas / Domains,
+  Risk rating, Governing body and Record status each open and close from
+  their heading (a chevron that turns; Enter or Space from the keyboard).
+  Risk Areas / Domains starts open and the others closed. A section opens
+  when its filter is set, on load from the address or after a click, and
+  a closed heading shows its active filter, for example "Risk rating ·
+  High". Each viewer's choice is kept in this browser (localStorage, under
+  the viewer's contact id); a browser that blocks storage keeps the
+  defaults. The + button on the Risk Areas heading opens the manager
+  without folding the section. The same applies inside the rail toggle on
+  a narrow screen. Live's sections do not fold. **New feature.**
 - **First Compliance Owner:** when a function has more than one, the row
   shows the first Primary by name, else the first by name, then "+n".
   Live shows whichever the Web API returns first, which has no set order.

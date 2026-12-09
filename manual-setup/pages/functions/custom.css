@@ -17,6 +17,27 @@
 @media (min-width: 1001px) { #cm-fn-railtog { display: none } }
 @media (max-width: 1000px) { #cm-fn-rail:not(.open) { display: none } }
 
+/* the rail's sections fold open and closed (a new feature): native
+   details and summary, the heading look from cm-matrix.css, a chevron that
+   turns, and the active filter beside a closed heading */
+#cm-fn-rail summary.mx-rail-h { list-style: none; cursor: pointer; user-select: none }
+#cm-fn-rail summary.mx-rail-h::-webkit-details-marker { display: none }
+#cm-fn-rail summary.mx-rail-h:hover { color: var(--orange) }
+#cm-fn-rail summary.mx-rail-h:focus-visible { outline: 3px solid var(--orange); outline-offset: calc(var(--s-1) * -0.75) }
+#cm-fn-rail details:not([open]) > summary.mx-rail-h { padding-bottom: 0 }
+#cm-fn-rail .mx-rail-t { min-width: 0 }
+#cm-fn-rail .mx-rail-val { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--muted) }
+#cm-fn-rail details[open] .mx-rail-val { display: none }
+#cm-fn-rail .mx-rail-chev { flex: none; color: var(--muted); transition: transform .15s ease }
+#cm-fn-rail details[open] > summary .mx-rail-chev { transform: rotate(180deg) }
+@media (prefers-reduced-motion: reduce) { #cm-fn-rail .mx-rail-chev { transition: none } }
+/* the + button sits on the Risk Areas heading row, outside the summary, so a
+   click on it opens the manager without folding the section */
+#cm-fn-rail .mx-rail-add { display: block; position: relative; height: 0; z-index: 1 }
+#cm-fn-rail .mx-rail-add .mx-railadd { position: absolute; top: var(--sp-3); right: calc(var(--s-1) * 3.5 + var(--sp-3) + var(--sp-2)) }
+#cm-fn-rail details[data-sec="areas"] > summary { min-height: calc(var(--s-1) * 6) }
+#cm-fn-rail:has(.mx-railadd) details[data-sec="areas"] > summary .mx-rail-t { padding-right: calc(var(--s-1) * 6 + var(--sp-2)) }
+
 /* a filtered address: the results wait for the script to apply the filter */
 #cm-fn-results.cm-pending { visibility: hidden }
 

@@ -18,6 +18,9 @@
    - administrators: "Risk areas and domains", "Add new function" and the
      rail's + button
    - photos in the avatars, and a click on a row opening the function
+   - the rail's sections folding open and closed (a new feature): each
+     viewer's choice is kept in this browser, a section opens when its
+     filter is set, and a closed heading shows its active filter
 
    Power Pages runs this as an inline script and may run Liquid over it,
    so it has no import statements (it loads the shared web files with
@@ -98,6 +101,19 @@
       sec.append(block);
     }
   }
+  /* the rail's folding sections: each viewer's choice, kept in this browser
+     under the viewer's contact id. A browser that blocks storage keeps the
+     page's defaults. */
+  const SECS = ["areas", "risk", "gov", "status"];
+  const foldKey = () => { const c = $("cm-config"); return "cm.fn.rail:" + ((c && c.dataset.userId) || "guest"); };
+  function readFolds() {
+    try { const v = JSON.parse(window.localStorage.getItem(foldKey()) || "{}"); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; }
+  }
+  function saveFold(sec, isOpen) {
+    try { const v = readFolds(); v[sec] = isOpen; window.localStorage.setItem(foldKey(), JSON.stringify(v)); } catch (e) { /* storage blocked: nothing kept */ }
+  }
+  const secEl = k => document.querySelector('#cm-fn-rail details[data-sec="' + k + '"]');
+
   const taxonomyKey = list => list.map(t => t.id + ":" + t.name + "[" + t.domains.map(d => d.id + ":" + d.name).sort().join(",") + "]").sort().join(";");
   const dsTaxonomyKey = ds => taxonomyKey(ds.topics.map(t => ({ id: lc(t.id), name: t.name,
     domains: ds.domains.filter(d => lc(d.topicId) === lc(t.id)).map(d => ({ id: lc(d.id), name: d.name })) })));
@@ -259,6 +275,14 @@
         b.querySelector(".n").textContent = searched.filter(f => inArea(f) && ofGov(f, k)).length;
       });
       ["", "gaps", "flagged"].forEach(k => facet("status", k).classList.toggle("on", status === k));
+      /* a closed heading shows its active filter, e.g. "Risk rating · High" */
+      const vals = {
+        areas: area ? nameOf(taxonomy, area) + (domain ? " / " + nameOf(domainsAll, domain) : "") : "",
+        risk: risk ? (RATINGS.find(r => r[0] === risk) || [0, risk])[1] : "",
+        gov: gov ? (gov === "none" ? "Not recorded" : gov) : "",
+        status: status ? (status === "gaps" ? "Has an open gap" : "Flagged for review") : ""
+      };
+      SECS.forEach(k => { const el = secEl(k), v = el && el.querySelector(".mx-rail-val"); if (v) v.textContent = vals[k] ? " · " + vals[k] : ""; });
       rail.classList.toggle("open", railOpen);
       const tog = $("cm-fn-railtog");
       tog.setAttribute("aria-expanded", railOpen ? "true" : "false");
@@ -322,6 +346,35 @@
         tog.removeEventListener("click", onTog); clear2.removeEventListener("click", clearAll);
       };
     }, [set, openFn, clearAll]);
+
+    /* the rail's sections: the viewer's choice on load, then a section opens
+       when its filter is set. Opening one for a filter is not kept as the
+       viewer's choice. */
+    const active = { areas: area || domain ? lc(area) + "/" + lc(domain) : "", risk, gov, status };
+    const auto = useRef(new Set());
+    const shownActive = useRef({});
+    useEffect(() => {
+      const folds = readFolds();
+      const onToggle = e => {
+        const el = e.currentTarget, k = el.dataset.sec;
+        if (auto.current.has(k)) { auto.current.delete(k); return; }
+        saveFold(k, el.open);
+      };
+      const els = SECS.map(secEl).filter(Boolean);
+      els.forEach(el => {
+        const k = el.dataset.sec;
+        if (typeof folds[k] === "boolean" && !active[k] && el.open !== folds[k]) { auto.current.add(k); el.open = folds[k]; }
+        el.addEventListener("toggle", onToggle);
+      });
+      return () => els.forEach(el => el.removeEventListener("toggle", onToggle));
+    }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    useEffect(() => {
+      SECS.forEach(k => {
+        const v = active[k], el = secEl(k);
+        if (v && v !== shownActive.current[k] && el && !el.open) { auto.current.add(k); el.open = true; }
+        shownActive.current[k] = v;
+      });
+    }, [active.areas, risk, gov, status]); // eslint-disable-line react-hooks/exhaustive-deps
 
     /* avatars: initials and colour, then photos */
     useEffect(() => { rows.forEach(r => { const av = r.el.querySelector("[data-cm-av]"); if (av) paintAvatar(av, r.owner); }); }, [rows]);

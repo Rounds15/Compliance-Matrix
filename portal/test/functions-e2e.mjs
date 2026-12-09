@@ -56,10 +56,14 @@ async function session(name, opts, fn, { width = 1280, data = addFunctions } = {
    draws only once the data is in */
 const loaded = page => page.waitForFunction(() => document.querySelector(".mx-page") && !document.querySelector(".cm-pending") &&
   (!document.getElementById("cm-live") || /Live data/.test((document.querySelector("#cm-footer-status") || {}).innerText || "")), null, { timeout: 20000 });
-async function openLiquid(open, portal, query = "") {
+/* the rail's sections fold (the preview's alone), so the comparisons with
+   the React screen open each one first */
+const openFolds = page => page.evaluate(() => document.querySelectorAll("#cm-fn-rail details").forEach(d => { d.open = true; }));
+async function openLiquid(open, portal, query = "", { folds = true } = {}) {
   const page = await open();
   await page.goto(portal.base + "/browse/functions/" + query);
   await loaded(page);
+  if (folds) { await openFolds(page); await page.waitForTimeout(30); }
   return page;
 }
 async function openReact(open, portal) {
@@ -344,7 +348,7 @@ await session("New feature · governing body: Liquid's counts, the facet, its ch
   assert.ok(n("Federal") && n("State") && n("Other") && n(""), "the test data has each value");
   /* before any script: Liquid draws the section after Risk rating, with its counts */
   const htmlText = await (await fetch(portal.base + "/browse/functions/")).text();
-  const heads = [...htmlText.matchAll(/<div class="mx-rail-h">([^<]+)/g)].map(m => m[1]);
+  const heads = [...htmlText.matchAll(/<summary class="mx-rail-h"><span class="mx-rail-t">([^<]+)/g)].map(m => m[1]);
   assert.deepEqual(heads.slice(-3), ["Risk rating", "Governing body", "Record status"]);
   for (const [v, label, count] of [["", "Any governing body", fns.length], ["Federal", "Federal", n("Federal")], ["State", "State", n("State")], ["Other", "Other", n("Other")], ["none", "Not recorded", n("")]])
     assert.match(htmlText, new RegExp('data-facet="gov" data-value="' + v + '"><span>' + label + '</span><span class="n">' + count + "</span>"), label);
@@ -410,6 +414,129 @@ await session("New feature · governing body: a filtered address, a wrong value,
   assert.deepEqual(s.chips, ["Risk: High ✕"]);
   assert.equal(new URL(wrong.url()).search, "?risk=High");
 });
+
+/* ---- New feature · the rail's sections fold open and closed ---- */
+const folds = page => page.evaluate(() => Object.fromEntries([...document.querySelectorAll("#cm-fn-rail details")].map(d => [d.dataset.sec, d.open])));
+const head = (page, k) => page.locator('#cm-fn-rail details[data-sec="' + k + '"] > summary');
+const headText = (page, k) => head(page, k).evaluate(e => e.textContent.replace(/\s+/g, " ").trim());
+const valShown = (page, k) => page.locator('#cm-fn-rail details[data-sec="' + k + '"] .mx-rail-val').isVisible();
+const CLOSED = { areas: true, risk: false, gov: false, status: false };
+
+await session("New feature · folding rail: Liquid's defaults, a filtered address, the keyboard, and the + button", { admin: true }, async ({ portal, open }) => {
+  /* before any script: Risk Areas / Domains open, the others closed, a filter in the address opens its section */
+  const opens = async q => [...(await (await fetch(portal.base + "/browse/functions/" + q)).text()).matchAll(/<details class="mx-rail-sec" data-sec="(\w+)"( open)?>/g)].map(m => m[1] + (m[2] ? " open" : ""));
+  assert.deepEqual(await opens(""), ["areas open", "risk", "gov", "status"]);
+  assert.deepEqual(await opens("?risk=High&gov=none"), ["areas open", "risk open", "gov open", "status"]);
+  assert.deepEqual(await opens("?status=gaps"), ["areas open", "risk", "gov", "status open"]);
+
+  const page = await openLiquid(open, portal, "", { folds: false });
+  assert.deepEqual(await folds(page), CLOSED);
+  assert.equal(await page.locator('.mx-facet[data-facet="risk"]').first().isVisible(), false, "a closed section hides its filters");
+  assert.equal(await page.locator('.mx-facet[data-facet="area"]').first().isVisible(), true);
+  assert.equal(await page.locator("#cm-fn-rail details > summary .mx-rail-chev").count(), 4, "a chevron on each heading");
+
+  /* the keyboard: Tab reaches a heading, Enter and Space fold it */
+  await head(page, "risk").focus();
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(30);
+  assert.equal((await folds(page)).risk, true, "Enter opens");
+  assert.equal(await page.locator('.mx-facet[data-facet="risk"]').first().isVisible(), true);
+  await page.keyboard.press(" ");
+  await page.waitForTimeout(30);
+  assert.equal((await folds(page)).risk, false, "Space closes");
+  const rot = await page.evaluate(() => [...document.querySelectorAll("#cm-fn-rail .mx-rail-chev")].map(c => getComputedStyle(c).transform));
+  assert.notEqual(rot[0], rot[1], "the chevron turns on an open section");
+
+  /* the + button opens the manager and leaves the section as it was */
+  await page.locator(".mx-railadd").click();
+  await page.getByRole("dialog").waitFor();
+  assert.equal((await folds(page)).areas, true, "the + button does not fold the section");
+  await page.keyboard.press("Escape");
+  await page.getByRole("dialog").waitFor({ state: "detached" });
+  await head(page, "areas").click();
+  await page.waitForTimeout(30);
+  assert.equal((await folds(page)).areas, false);
+  assert.equal(await page.locator(".mx-railadd").isVisible(), true, "the + button stays on a closed heading");
+  await page.locator(".mx-railadd").click();
+  await page.getByRole("dialog").waitFor();
+  assert.equal((await folds(page)).areas, false, "and still does not fold it");
+  await page.keyboard.press("Escape");
+});
+
+await session("New feature · folding rail: a section with a filter opens, and a closed heading shows the filter", { admin: true }, async ({ portal, open }) => {
+  const page = await openLiquid(open, portal, "", { folds: false });
+  /* a filter set: its section stays open; closed, the heading shows it */
+  await head(page, "risk").click();
+  await facet("High")(page);
+  await page.waitForTimeout(30);
+  assert.equal(await valShown(page, "risk"), false, "an open heading leaves the value out");
+  await head(page, "risk").click();
+  await page.waitForTimeout(30);
+  assert.equal(await headText(page, "risk"), "Risk rating · High");
+  assert.equal(await valShown(page, "risk"), true);
+  await chip("Risk: High")(page);
+  await page.waitForTimeout(30);
+  assert.equal(await headText(page, "risk"), "Risk rating", "no filter, no value");
+  assert.equal((await folds(page)).risk, false, "clearing the filter leaves the section as the viewer left it");
+
+  /* an address with filters: each one's section opens, whatever the viewer chose before */
+  await page.evaluate(() => { const k = Object.keys(localStorage).find(x => x.startsWith("cm.fn.rail:")); localStorage.setItem(k, JSON.stringify({ areas: false, risk: false, gov: false, status: false })); });
+  const filtered = await openLiquid(open, portal, "?area=" + G(4) + "&domain=" + G(13) + "&gov=none&status=flagged", { folds: false });
+  assert.deepEqual(await folds(filtered), { areas: true, risk: false, gov: true, status: true });
+  for (const k of ["areas", "gov", "status"]) { await head(filtered, k).click(); await filtered.waitForTimeout(30); }
+  assert.equal(await headText(filtered, "areas"), "Risk Areas / Domains · Research Integrity / Human Subjects");
+  assert.equal(await headText(filtered, "gov"), "Governing body · Not recorded");
+  assert.equal(await headText(filtered, "status"), "Record status · Flagged for review");
+  assert.equal(await headText(filtered, "risk"), "Risk rating");
+  /* opening a section for a filter is not kept as the viewer's choice */
+  assert.equal((await folds(await openLiquid(open, portal, "?risk=Low", { folds: false }))).risk, true);
+  const plain = await openLiquid(open, portal, "", { folds: false });
+  assert.deepEqual(await folds(plain), { areas: false, risk: false, gov: false, status: false });
+});
+
+await session("New feature · folding rail: each viewer's choice is kept in this browser", { admin: true }, async ({ portal, open }) => {
+  const page = await openLiquid(open, portal, "", { folds: false });
+  await head(page, "gov").click();
+  await head(page, "areas").click();
+  await page.waitForTimeout(60);
+  const { key, id, stored } = await page.evaluate(() => {
+    const k = Object.keys(localStorage).find(x => x.startsWith("cm.fn.rail:"));
+    return { key: k, id: document.getElementById("cm-config").dataset.userId, stored: JSON.parse(localStorage.getItem(k)) };
+  });
+  assert.ok(id, "the signed-in contact's id");
+  assert.equal(key, "cm.fn.rail:" + id, "kept under the viewer's contact id");
+  assert.deepEqual(stored, { gov: true, areas: false });
+  const again = await openLiquid(open, portal, "", { folds: false });
+  assert.deepEqual(await folds(again), { areas: false, risk: false, gov: true, status: false });
+  /* another viewer's choice in the same browser does not apply */
+  await again.evaluate(k => { localStorage.removeItem(k); localStorage.setItem("cm.fn.rail:someone-else", JSON.stringify({ areas: false, risk: true })); }, key);
+  assert.deepEqual(await folds(await openLiquid(open, portal, "", { folds: false })), CLOSED);
+});
+
+await session("New feature · folding rail: a browser that blocks storage keeps the defaults", { admin: true }, async ({ portal, ctx, open }) => {
+  await ctx.addInitScript(() => { const no = () => { throw new Error("blocked"); }; Storage.prototype.getItem = no; Storage.prototype.setItem = no; });
+  const page = await openLiquid(open, portal, "", { folds: false });
+  assert.deepEqual(await folds(page), CLOSED);
+  await head(page, "status").click();
+  await page.waitForTimeout(30);
+  assert.equal((await folds(page)).status, true, "the sections still fold");
+});
+
+await session("New feature · folding rail: the narrow layout, inside the rail toggle", { admin: true }, async ({ portal, open }) => {
+  const page = await openLiquid(open, portal, "", { folds: false });
+  assert.equal(await head(page, "risk").isVisible(), false, "the rail is behind its toggle");
+  await page.locator(".mx-railtog").click();
+  await page.waitForTimeout(30);
+  assert.deepEqual(await folds(page), CLOSED);
+  assert.equal(await head(page, "risk").isVisible(), true);
+  await head(page, "risk").click();
+  await facet("Low")(page);
+  await head(page, "risk").click();
+  await page.waitForTimeout(30);
+  assert.equal(await headText(page, "risk"), "Risk rating · Low");
+  assert.deepEqual((await seen(page)).chips, ["Risk: Low ✕"]);
+  assert.equal(await page.locator("#cm-fn-rail").evaluate(e => e.classList.contains("open")), true, "a fold leaves the rail open");
+}, { width: 800 });
 
 await browser.close();
 console.log(`\n${passed} of ${passed + failed} Compliance Functions sessions passed.`);
