@@ -1345,6 +1345,12 @@ code { font-size: .88em; overflow-wrap: anywhere }
    and form controls: a wider rule would also override the Matrix's own
    font rules, such as its serif text. */
 :is(.cm-preview-banner, .util, .hdr, .drawer, .ftr, .cm-app) :is(a, button, input, select, textarea) { font-family: inherit }
+/* text elements too: the theme also sets Arial on paragraphs, for example
+   Function Detail's "What the obligation is". :where() keeps this rule as
+   weak as the theme's own p rule (this file loads after the theme, so it
+   wins the tie), so the Matrix's serif rules, such as .hm-lede on a p,
+   still win over it. */
+:where(.cm-preview-banner, .util, .hdr, .drawer, .ftr, .cm-app) :is(p, li, td, th, label, dd, dt) { font-family: inherit }
 
 /* the preview banner: fixed at the top of every page; the page and the
    sticky header start below it (the Header template sets --cm-banner-h only

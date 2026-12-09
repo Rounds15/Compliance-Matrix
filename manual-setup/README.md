@@ -1070,7 +1070,21 @@ that need sign-off before live are marked.
   `{{`, `{%` and `}}` out of `custom.js`.
 - Never use the font settings in Design Studio's **Styling** workspace on
   this site. They write `portalbasictheme.css`, whose font rules (for
-  example `a, .a { font-family: Arial }`) override the brand fonts.
+  example `a, .a { font-family: Arial }`, and Arial on paragraphs)
+  override the brand fonts. `cm-matrix.css` gives links, form controls and
+  text elements (`p`, `li`, `td`, `th`, `label`, `dd`, `dt`) the brand font
+  back. The text-element rule uses `:where()` so it stays weaker than the
+  Matrix's serif rules (a wider `:is()` version turns Home's serif lede
+  into Sherman Sans).
+- **Page-level CSS overrides need an ID selector.** `cm-matrix.css` loads
+  after a page's custom CSS, so a page rule that uses only a class (for
+  example `.mx-rail { ... }`) loses to the same rule in `cm-matrix.css`.
+  Use the element's ID, for example
+  `#cm-fn-rail { position: static; max-height: none; overflow: visible }`.
+  `position: sticky` does not work on Power Pages, so do not rely on it.
+- **Hand edits on the site:** if you change a page's code or a web file on
+  the site, say so (or send the edited file) before the next change to
+  that file, so it is merged rather than overwritten.
 - After editing a web file, raise `ComplianceMatrix/AssetVersion` by one
   and clear the cache (`/_services/about` > Clear cache), so browsers and
   the site fetch the new file.

@@ -86,3 +86,8 @@
 #cm-fn-rows .av.av-h5 { background: var(--cm-violet-50) }
 #cm-fn-rows .av.av-h6 { background: var(--cm-teal-50) }
 #cm-fn-rows .av.av-h7 { background: var(--cm-rust-50) }
+
+/* the rail does not stick or scroll inside itself (Ben's rule, from the
+   site). cm-matrix.css loads after this file, so a rule on .mx-rail alone
+   loses to it; the ID wins. Sticky does not work on Power Pages. */
+#cm-fn-rail { position: static; max-height: none; overflow: visible }

@@ -10,6 +10,7 @@
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { startPortal } from "./mock-portal.mjs";
+import { addFunctions } from "./functions-data.mjs";
 
 const PREVIEW = {
   "ComplianceMatrix/Backend": "dataverse",
@@ -436,6 +437,40 @@ await session("Fonts · Sherman Sans in the header subtitle, header links, menus
   await page.setViewportSize({ width: 390, height: 800 });
   await page.locator("#cmh-hamb").click();
   for (const f of await renderedFonts(page, ".drawer .di")) assert.match(f.main, /^Sherman ?Sans/i, "phone menu drawn in " + f.all);
+});
+
+/* the theme's Arial on paragraphs and other text elements: Function Detail
+   and Definitions draw them in Sherman Sans, and their serif text stays
+   Sherman Serif */
+await session("Fonts · paragraphs on Function Detail and Definitions in Sherman Sans, with the theme's p { font-family: Arial } rule loaded; serif text still Sherman Serif", { admin: true }, async (page, portal) => {
+  addFunctions(portal.dv);
+  const TEXT = "#cm-root :is(p, li, td, th, label, dd, dt)";
+  for (const [path, wait, must] of [
+    ["/function/?id=00000000-0000-4000-8000-000000000201", ".fd .rail-acts button", ".fldg p"],
+    ["/definitions/", ".df-stat .n:not(:empty)", "#cm-root p"]
+  ]) {
+    await page.goto(portal.base + path);
+    await page.waitForSelector(wait, { timeout: 20000 });
+    await page.evaluate(() => document.fonts.ready);
+    assert.ok(await page.evaluate(() => [...document.styleSheets].some(s => /portalbasictheme\.css/.test(s.href || "") && [...s.cssRules].some(r => /(^|, )p(,|$)/.test(r.selectorText) && /Arial/.test(r.style.fontFamily)))), "the theme's paragraph rule is loaded");
+    assert.ok(await page.locator(must).count(), path + ": " + must + " is on the page");
+    /* each text element: Sherman Sans unless a Matrix serif rule says otherwise */
+    const els = await page.evaluate(sel => [...document.querySelectorAll(sel)].map((e, i) => ({ i, family: getComputedStyle(e).fontFamily, mark: (e.dataset.fontCheck = String(i)), text: (e.textContent || "").trim().slice(0, 40) })), TEXT);
+    assert.ok(els.length > 5, path + ": text elements found");
+    for (const x of els) assert.match(x.family, /^Sherman(Sans|Serif)/, path + ": \"" + x.text + "\" computed " + x.family);
+    const [para] = await renderedFonts(page, must);
+    assert.match(para.main, /^Sherman ?Sans/i, path + ": " + must + " drawn in " + para.all);
+    /* the serif rules in cm-matrix.css still win on this page */
+    const serif = await page.evaluate(() => {
+      const css = [...document.styleSheets].find(s => /\/cm-matrix\.css/.test(s.href || ""));
+      const rules = [];
+      const walk = list => { for (const r of list) { if (r.cssRules && !r.selectorText) walk(r.cssRules); else if (r.selectorText && /var\(--(?:font-)?serif\)/.test(r.style.fontFamily)) rules.push(r.selectorText); } };
+      walk(css.cssRules);
+      return rules.flatMap(sel => [...document.querySelectorAll(sel)].filter(e => e.closest(".cm-app")).map(e => sel + " " + getComputedStyle(e).fontFamily));
+    });
+    if (path.startsWith("/function/")) assert.ok(serif.length, path + ": serif text on the page");
+    for (const x of serif) assert.match(x, / ShermanSerif/, path + ": " + x);
+  }
 });
 
 await browser.close();

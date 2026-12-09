@@ -540,10 +540,13 @@ export async function startPortal({ backend = "sharepoint", admin = true, user =
       res.writeHead(200, { "Content-Type": "text/css" });
       return res.end("html body { font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #333; }\nh1, h2, h3, h4, h5, h6 { font-family: Arial, Helvetica, sans-serif; }\n");
     }
-    /* and the Design Studio Styling theme, which gives links their own font */
+    /* and the Design Studio Styling theme, which gives links their own font,
+       and Arial to paragraphs (seen on the preview site, for example Function
+       Detail's "What the obligation is"); the stand-in also covers the other
+       text elements cm-matrix.css guards */
     if (url.pathname === "/portalbasictheme.css") {
       res.writeHead(200, { "Content-Type": "text/css" });
-      return res.end("a, .a { font-family: Arial, Helvetica, sans-serif; }\n");
+      return res.end("a, .a { font-family: Arial, Helvetica, sans-serif; }\np, li, td, th, label, dd, dt { font-family: Arial, Helvetica, sans-serif; }\n");
     }
     const path = url.pathname;
     const parents = msParents();
