@@ -80,6 +80,10 @@ const seen = page => page.evaluate(() => {
   const clone = root.cloneNode(true);
   const T = el => el.innerText.replace(/ /g, " ").split("\n").map(s => s.trim()).filter(Boolean);
   root.querySelectorAll(".av").forEach(a => { a.dataset.cmText = a.textContent; a.textContent = ""; });
+  /* "Print summary" is the preview's alone (the printable summaries, a new
+     feature; print-e2e.mjs checks it), so the comparison leaves it out */
+  const prints = [...root.querySelectorAll('a[href^="/print/"]')];
+  prints.forEach(a => { a.dataset.cmDisplay = a.style.display; a.style.display = "none"; });
   const lines = T(root);
   root.querySelectorAll(".av").forEach(a => { a.textContent = a.dataset.cmText; delete a.dataset.cmText; });
   const vis = el => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
@@ -88,7 +92,8 @@ const seen = page => page.evaluate(() => {
     buttons: [...root.querySelectorAll("button")].filter(vis).map(b => b.innerText.trim() + (b.disabled ? " [off]" : "")),
     links: [...root.querySelectorAll("a[href]")].filter(vis).map(a => a.getAttribute("href")),
     risk: [...root.querySelectorAll(".risk")].filter(vis).map(r => r.className + " " + r.innerText.trim()),
-    clone: !!clone
+    clone: !!clone,
+    restored: prints.forEach(a => { a.style.display = a.dataset.cmDisplay; delete a.dataset.cmDisplay; })
   };
 });
 
