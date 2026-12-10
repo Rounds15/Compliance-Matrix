@@ -209,7 +209,7 @@ the existing `ComplianceMatrix` folder that `deploy-cm.ps1` uses.
 | The whole site's records | `pac pages download` of the live site into the new folder (read-only on the site). Checklist step B2. | Restore single records by hand from this copy (below). Do not upload the whole folder back: that could overwrite more than intended. |
 | Home page (page template, page copy, custom JavaScript, custom CSS, permissions) | Write down the page template (`Compliance Matrix`); copy each part into a text file; note the permissions. Screenshot the page. | Set the page template back to `Compliance Matrix`, paste each part back with Edit code (or Power Pages Management > Web Pages > Home), set the permissions back. |
 | The shared Header and Footer templates (the two named on the website record) | Copy each template's Source into a text file. Note the website record's Header Template and Footer Template fields. | Paste the Source back into the template. |
-| Web files (`cm-matrix.js`, `cm-matrix.css`, `cm-site.js`, `cm-site.css`, and any other `cm-*` file or font) | Open each record > download the file in File Content (or Notes); note its parent page, partial URL and publishing state. | Upload the backup file into the record's File Content; set the parent page, partial URL and publishing state back. |
+| Web files (live has `cm-matrix.css` and `cm-matrix.js`, both under Home; no `cm-site.*`) | Open each record > download the file in File Content (or Notes); note its parent page, partial URL and publishing state. | Upload the backup file into the record's File Content; set the parent page, partial URL and publishing state back. |
 | Page templates | Note each one's name, type, web template and "Use Website Header and Footer". | Not changed by this plan; the copy is for comparison. |
 | Site settings | Power Pages Management > Site Settings, filtered to this website > Export to Excel. | Retype the value from the export. |
 | Web link set (the menu) | Screenshot Design Studio > Pages, and export Web Links filtered to the set. | Re-add or reorder the links. |
@@ -228,7 +228,7 @@ see in the app:
 
 1. Create `ComplianceMatrix/PreviewBanner` = `off` on live **first**. The
    new header shows the preview banner when that setting is missing.
-2. Move the old styles and script out of the way (CM Legacy, section 6.1)
+2. Move the old app's stylesheet out of the way (CM Legacy, section 6.1)
    and upload the new web files, so the new header finds its files.
 3. Paste the preview's `Header` Source into the template live's website
    record names as its Header Template, and the preview's `Footer` Source
@@ -263,8 +263,8 @@ until launch.
 
 **Header output caching:** Power Pages can cache the header's output
 (site setting `Header/OutputCache/Enabled`). The new header marks the
-current page and shows your name, so live's setting must match the
-preview's (checklist B3).
+current page and shows your name. Checklist B3 found the setting unset
+on both sites (Power Pages' default on each), so they already match.
 
 **During staging:**
 
@@ -276,8 +276,8 @@ preview's (checklist B3).
   (live's flows and write permissions apply). Test changes only on the
   function agreed in D4.
 - **Do not run `deploy-cm.ps1` against live from the start of staging.**
-  It writes the old header into `CM Site Header` and the old `cm-site.js`
-  over the new one. Leave the script and its folder as they are; they are
+  It matches web files by partial URL, so it could write old files over
+  new ones with the same name (`cm-site.js`, `cm-matrix.css`). Leave the script and its folder as they are; they are
   retired at launch.
 
 ### 5.3 What changes on launch day, in order
@@ -306,35 +306,37 @@ preview's (checklist B3).
 
 ## 6. Name clashes
 
-Live's current records in the left column come from the repo's setup
-instructions for the old app. Checklist step B6 lists what live really
-has; anything else with a `cm-` name, or the same partial URL as a new
-record, is handled the same way.
+Live's records below are from the December 10 backup (checklist B4):
+the only old web files are `cm-matrix.css` and `cm-matrix.js`, both under
+Home; there is no `cm-site.css` or `cm-site.js`. Anything else found later
+with a `cm-` name, or the same partial URL as a new record, is handled
+the same way.
 
 ### 6.1 Web files
 
 | Name and address | Live today | New pages | Handling |
 |---|---|---|---|
-| `cm-site.js` at `/cm-site.js` | the old shared header's script (under Home) | the new header's script, **same address** | Copy the old file to a new hidden page **CM Legacy** (`/cm-legacy/cm-site.js`) and set `ComplianceMatrix/SiteJsUrl` to it, so the old header still works if it is restored in a rollback. Then upload the new file into the existing `/cm-site.js` record. |
+| `cm-site.js` at `/cm-site.js` | none (checked in B4) | the new header's script, under Home | Create. No clash. |
 | `cm-matrix.css` at `/cm-matrix.css` | the old app's stylesheet, under Home. Power Pages adds CSS web files under Home to the head of each page that uses the website header, so it would load on each new page and clash with the new stylesheet. | the new stylesheet lives under **CM Assets** at `/cm-assets/cm-matrix.css`: different address, same partial URL | Copy the old file to `/cm-legacy/cm-matrix.css`, set `ComplianceMatrix/CssUrl` to it, check the old app at `/`, then set the Home-level record to Draft. Create the new record under CM Assets. |
-| `cm-site.css` at `/cm-site.css` | the old shared header's styles, under Home (also added to each page's head) | none | Copy to `/cm-legacy/cm-site.css`, set `ComplianceMatrix/SiteCssUrl`, then set the Home-level record to Draft. |
-| `cm-matrix.js` at `/cm-matrix.js` | the old app's script | none | No clash. Leave until the old app is retired. |
+| `cm-matrix.js` at `/cm-matrix.js` | the old app's script, under Home (read by the `Compliance Matrix` web template, line 81) | none | No clash. Leave where it is until the old app is retired. |
 | `cm-vendor.js`, `cm-core.js`, `cm-ui.js` | expected not to exist | new, under Home | Create. If one exists, compare and ask before replacing. |
 | `cm-block-s.png`, `cm-wordmark-knockout.svg`, the eight `sherman-*.woff2` fonts | expected not to exist (the old styles embed the fonts and Block S) | new, under Home | Create. If one exists with the same name, compare the files; keep it if identical, otherwise ask. |
 | `cm-favicon.png` | expected not to exist | new, under CM Assets | Create. |
 | any other CSS web file under Home | check | none | Each one is added to the new pages' heads. Move `cm-*` ones to CM Legacy the same way; leave Power Pages' own theme files. |
 
-**Before relying on the three settings above**, checklist step B4 checks
-that live's `Compliance Matrix` template reads `ComplianceMatrix/CssUrl`
-and that live's header Source reads `ComplianceMatrix/SiteCssUrl` and
-`ComplianceMatrix/SiteJsUrl`. If one does not, stop and ask.
+**Checked (B4):** the web template `Compliance Matrix` is the only one
+that loads the old files: line 40 reads the stylesheet from
+`ComplianceMatrix/CssUrl` (default `/cm-matrix.css`), line 81 the script
+from `ComplianceMatrix/JsUrl` (default `/cm-matrix.js`). Neither setting
+exists on live yet. Live's Header and Footer are the stock templates and
+load no old files.
 
 ### 6.2 Web templates
 
 | Name | Handling |
 |---|---|
-| The shared header and footer templates named on live's website record (likely `CM Site Header` and `CM Site Footer`) | Source replaced with the preview's `Header` and `Footer` Source during staging. Names kept. |
-| `Compliance Matrix`, `CM Sign In` | Not edited. Home moves off `Compliance Matrix` on launch day; kept for rollback; retired in April. |
+| The stock `Header` and `Footer` templates, which live's website record names (checklist B4) | Source replaced with the preview's `Header` and `Footer` Source during staging. Names kept. |
+| `Compliance Matrix` (and `CM Sign In`, if live has it) | Not edited. Home moves off `Compliance Matrix` on launch day; kept for rollback; retired in April. |
 | `Home` (a script sending visitors to `/Compliance-Matrix/`) | Not edited or deleted. Live's Default studio template uses it (section 6.5); on launch day that page template is pointed elsewhere, and back in a rollback. Two rules: the page template Home moves to on launch day must not use it (Home would send people to `/Compliance-Matrix/`, which redirects back to `/`, over and over); and after launch its script ends on the new Home, because the old page is in Draft and its address redirects to `/` (checked in L4, including the capitalized `/Compliance-Matrix/`). In a rollback it needs nothing: the address reaches the old page again. Retired in April with the old app. |
 | Built-in `Header` and `Footer`, if not the ones named on the website record | Not used. Leave unchanged. |
 
@@ -413,8 +415,8 @@ creates the pages there.
 | `ComplianceMatrix/PreviewBanner` | not on live | **Create with `off` at the start of staging.** The new header shows the preview banner when the setting is missing. |
 | `ComplianceMatrix/AssetVersion` | not on live | Create with `1`; raise by one after each web file change. |
 | `ComplianceMatrix/CacheMinutes` | not on live | Create with `5`. |
-| `ComplianceMatrix/CssUrl`, `SiteCssUrl`, `SiteJsUrl` | defaults | Set to the CM Legacy addresses (section 6.1). Read by the old app and the old header only. |
-| `Header/OutputCache/Enabled`, `Footer/OutputCache/Enabled` | check | Match the preview's values when the new header goes in (section 5.2). |
+| `ComplianceMatrix/CssUrl` | not on live (default `/cm-matrix.css`) | Create with `/cm-legacy/cm-matrix.css` (section 6.1). Read by the old app only. `JsUrl` stays unset. |
+| `Header/OutputCache/Enabled`, `Footer/OutputCache/Enabled` | not set on either site (defaults) | Nothing to do; the two sites already match. |
 | Site agent (Design Studio > Set up > AI Assistance > Agents) | on, with one agent, "Syracuse Compliance Matrix bot" (no roles, never set up) | Off on launch day (checklist L2), and stays off after a rollback. The bot stays in Copilot Studio as it is. Off on the preview already. |
 
 ---
@@ -499,11 +501,12 @@ two hours. The person named in D3 decides.
 
 The shared header and footer keep the new Source after a rollback: the
 old app at `/` does not use them, and the pages that do (sign-in, profile,
-Access Denied) work with it. To restore the old header and footer as
-well, paste back their backed-up Source; they read their old styles and
-script from CM Legacy.
+Access Denied) work with it. To restore the stock Header and Footer as
+well, paste back their Source from the backup's `web-templates` folder.
 
-The CM Legacy files and settings stay. The new pages stay built, so a
+CM Legacy and `ComplianceMatrix/CssUrl` stay (the old app reads its
+stylesheet from there), and the Home-level `cm-matrix.css` stays in
+Draft. The new pages stay built, so a
 second launch repeats only section 5.3.
 
 **One page broken:** set that page to Administrators only, and tell users
@@ -584,7 +587,7 @@ page permissions, Web API settings, `CacheMinutes`) is kept the same.
 | Launch to mid-February | Hypercare: daily check of flow runs and reported issues. Rollback possible. |
 | Mid-February | Rollback window closes. Redirects to 301. |
 | Late February to end of March | **Freeze for the March assessment cycle:** no site changes except urgent fixes agreed with the CFO's office. |
-| April | Retire the old app's records (after a final backup): any `/compliance-matrix/` page, CM Legacy, the `Compliance Matrix` page template and web template, `CM Sign In`, `cm-matrix.js`, the Draft Home-level `cm-matrix.css` and `cm-site.css`, and `deploy-cm.ps1`. Retire the old canvas app (Compliance Matrix 2.0), or leave it read-only with a banner. |
+| April | Retire the old app's records (after a final backup): the `/compliance-matrix/` page, CM Legacy and its `cm-matrix.css`, the setting `ComplianceMatrix/CssUrl`, the Draft Home-level `cm-matrix.css`, `cm-matrix.js` (under Home), the `Compliance Matrix` page template and web template, `CM Sign In` if live has it, the `Home` web template (once nothing uses it), and `deploy-cm.ps1`. Retire the old canvas app (Compliance Matrix 2.0), or leave it read-only with a banner. |
 
 ---
 

@@ -16,7 +16,9 @@ before each save. If unsure which site a record belongs to, stop.
   along.
 - No Dataverse table, column or record is created or changed, and no flow
   is edited, turned off or re-pointed.
-- Do not run `deploy-cm.ps1` against live from step S1 onward [5.2].
+- Do not run `deploy-cm.ps1` against live from step S1 onward [5.2]: it
+  matches web files by partial URL, so it could write old files over new
+  ones with the same name (`cm-site.js`, `cm-matrix.css`).
 - Staged pages on live write real data. Test changes only on the agreed
   test function (D4): ______________________
 
@@ -58,45 +60,63 @@ Rollback points it back at `Home`.
 
 ## B. Back up and look (week of January 4, before any change) [4]
 
-New folder: `C:\Users\bwrounds\PowerPages\LiveBackup-<date>`. Never the
-existing `ComplianceMatrix` folder.
+Backup folder (done): `C:\Users\bwrounds\PowerPages\LiveBackup-2026-12-10`.
+On launch morning (L1), use a new dated folder. Never the existing
+`ComplianceMatrix` folder.
 
-- [ ] **B1. Website ID.** Websites > Syracuse Compliance Matrix: copy the
-  record's ID: ______________________
-- [ ] **B2. Full download (read-only on the site).**
+- [x] **B1. Website ID.** Done: Syracuse Compliance Matrix =
+  `f8b5d92c-a67b-4462-a2f5-aa6190a2b6d0`.
+- [x] **B2. Full download (read-only on the site).** Done December 10,
+  into `LiveBackup-2026-12-10`. For L1, the same commands:
 
   ```powershell
   pac auth list
   pac pages list
   ```
 
-  Check the ID from B1 is listed against "Syracuse Compliance Matrix".
+  Check `f8b5d92c-a67b-4462-a2f5-aa6190a2b6d0` is listed against
+  "Syracuse Compliance Matrix".
 
   ```powershell
   cd C:\Users\bwrounds\PowerPages\LiveBackup-<date>
-  pac pages download --path . --webSiteId <live ID> --modelVersion Enhanced
+  pac pages download --path . --webSiteId f8b5d92c-a67b-4462-a2f5-aa6190a2b6d0 --modelVersion Enhanced
   ```
 
-  **Never run `pac pages upload` from this folder.**
-- [ ] **B3. Site settings.** Site Settings, filter Website = live > Export
-  to Excel, save in the folder. Note:
+  **Never run `pac pages upload` from a backup folder.**
+- [x] **B3. Site settings.** Done. Live's Matrix settings:
+  `ComplianceMatrix/Backend`, `Flow/Action`, `Flow/Calendar`,
+  `Flow/DirectoryCreate`. Not set on either site, so both use the
+  defaults and nothing needs matching:
 
-  | Setting | Live | Preview |
-  |---|---|---|
-  | `Header/OutputCache/Enabled` | | |
-  | `Footer/OutputCache/Enabled` | | |
-  | `ComplianceMatrix/SiteNavigation` | | |
-  | `ComplianceMatrix/AdminWebRole` | | |
+  | Setting | Live | Preview | Default used |
+  |---|---|---|---|
+  | `Header/OutputCache/Enabled` | not set | not set | Power Pages' default |
+  | `Footer/OutputCache/Enabled` | not set | not set | Power Pages' default |
+  | `ComplianceMatrix/SiteNavigation` | not set | not set | `Default` |
+  | `ComplianceMatrix/AdminWebRole` | not set | not set | `Administrators` |
 
-- [ ] **B4. Header, footer and old template.** Websites > Syracuse
-  Compliance Matrix: **Header Template** = ____________, **Footer
-  Template** = ____________. Paste the Source of those two, and of
-  `Compliance Matrix`, `CM Sign In` and `Home`, into text files. Check:
-  - [ ] `Compliance Matrix` contains `ComplianceMatrix/CssUrl`
-  - [ ] the header contains `ComplianceMatrix/SiteCssUrl` and
-    `ComplianceMatrix/SiteJsUrl`
-
-  If either is not true, stop and ask.
+  Also not set on live: `ComplianceMatrix/CssUrl`, `JsUrl`, `SiteCssUrl`,
+  `SiteJsUrl`. The backup's site settings file keeps each value, so a
+  setting can be retyped from it.
+- [x] **B4. Header, footer and old template.** Done, from the backup:
+  - Website record: Header Template = **Header**, Footer Template =
+    **Footer** (the stock templates). They read no `SiteCssUrl` or
+    `SiteJsUrl`. Their Source is in the backup's `web-templates` folder;
+    that is what a rollback pastes back.
+  - Page template **Compliance Matrix**: Use Website Header and Footer =
+    false.
+  - Web template **Compliance Matrix** is the only template that loads
+    the old files: line 40, the stylesheet from
+    `settings['ComplianceMatrix/CssUrl'] | default: '/cm-matrix.css'`;
+    line 81, the script from
+    `settings['ComplianceMatrix/JsUrl'] | default: '/cm-matrix.js'`.
+  - Live's old web files: `cm-matrix.css` and `cm-matrix.js`, both under
+    Home (parent `f6e467b9-2e29-4314-a57f-1a2860170b31`). **No
+    `cm-site.css` or `cm-site.js` on live.**
+  - So only `cm-matrix.css` needs moving (S2): as a CSS file under Home,
+    Power Pages adds it to each page that uses the website header, where
+    it would clash with the new stylesheet. `cm-matrix.js` stays where it
+    is.
 - [ ] **B5. Home.** Note its page template (`Compliance Matrix`) and
   permissions. Edit code: copy the page copy, custom JavaScript and custom
   CSS into `home-copy.html`, `home.js`, `home.css` (some may be empty).
@@ -234,24 +254,24 @@ from the backup and stop.
 - [ ] New web page **CM Legacy**: partial URL `cm-legacy`, parent Home,
   page template **CM Page**, published, hidden from navigation,
   permissions as Home.
-- [ ] Under CM Legacy, three web files from the B6 downloads:
-  `cm-matrix.css`, `cm-site.css`, `cm-site.js` (same names as partial
-  URLs). Check each opens at `/cm-legacy/<name>`.
-- [ ] Site settings:
+- [ ] Under CM Legacy, one web file: **`cm-matrix.css`** (partial URL
+  `cm-matrix.css`), the old file from the backup or downloaded from the
+  Home-level record. Check it opens at `/cm-legacy/cm-matrix.css`.
+- [ ] Create site setting (Website = live):
 
   | Name | Value |
   |---|---|
   | `ComplianceMatrix/CssUrl` | `/cm-legacy/cm-matrix.css` |
-  | `ComplianceMatrix/SiteCssUrl` | `/cm-legacy/cm-site.css` |
-  | `ComplianceMatrix/SiteJsUrl` | `/cm-legacy/cm-site.js` |
 
 - [ ] Clear the cache (`/_services/about` > Clear cache).
-- [ ] Set the Home-level `cm-matrix.css` and `cm-site.css` to **Draft**
-  (keep the records). Clear the cache.
 
-  **Check:** `/` looks and works as before; F12 > Network shows
-  `cm-matrix.css` loading from `/cm-legacy/`. Sign in page looks as
-  before.
+  **Check:** `/` and `/compliance-matrix/` look as before; F12 > Network
+  shows `cm-matrix.css` loading from `/cm-legacy/`.
+- [ ] Set the Home-level `cm-matrix.css` to **Draft** (keep the record).
+  Leave `cm-matrix.js` under Home as it is. Clear the cache.
+
+  **Check:** `/` looks and works as before; View source on the Sign in
+  page shows no `/cm-matrix.css` link.
 
 ### S3. New web files [6.1]
 
@@ -264,20 +284,20 @@ on live, compare: keep live's if identical, otherwise ask.
   `cm-block-s.png`, `cm-wordmark-knockout.svg`, the eight
   `sherman-*.woff2`.
 - [ ] Under **CM Assets**: `cm-matrix.css`, `cm-favicon.png`.
-- [ ] **`cm-site.js`:** upload the preview's file into live's existing
-  Home-level `cm-site.js` record.
+- [ ] Under **Home**, also **`cm-site.js`**: a new record (live has none).
 - [ ] Clear the cache.
 
   **Check:** `/` works as before. Each new file opens at its address.
 
 ### S4. New header and footer [5.1, 5.2]
 
-- [ ] If B3 shows different output cache values on the two sites, set
-  live's `Header/OutputCache/Enabled` and `Footer/OutputCache/Enabled` to
-  the preview's.
-- [ ] Web Templates > the B4 header template (live): replace its Source
+- [ ] Output cache: B3 found the settings not set on either site, so
+  nothing to do. If one has been set since, set live's
+  `Header/OutputCache/Enabled` and `Footer/OutputCache/Enabled` to the
+  preview's values.
+- [ ] Web Templates > **Header** (Website = live): replace its Source
   with the preview's `Header` Source. Keep the name.
-- [ ] The B4 footer template (live): replace its Source with the preview's
+- [ ] **Footer** (Website = live): replace its Source with the preview's
   `Footer` Source. Keep the name.
 - [ ] Clear the cache.
 
@@ -292,7 +312,8 @@ on live, compare: keep live's if identical, otherwise ask.
     header's Definitions link and the footer's Getting started link for
     non-admins (their pages are restricted).
 
-  If the old app is affected, paste the B4 Source back and stop.
+  If the old app is affected, paste the backed-up Header and Footer Source
+  back (B4) and stop.
 
 ### S5. Pages, Administrators only [5.1, 6.3]
 
@@ -497,9 +518,12 @@ A = administrator, N = not. Note the time and result.
 The site agent stays off after a rollback: the bot was never set up, so
 the old app does not need it.
 
-The new header and footer can stay (the old app does not use them). To
-put the old ones back too, paste the B4 Source into both templates. Leave
-CM Legacy, the new web files and the new pages in place.
+The new Header and Footer can stay (the old app does not use them). To
+put the stock ones back too, paste the Source from the backup's
+`web-templates` folder (B4) into Header and Footer. Leave CM Legacy,
+`ComplianceMatrix/CssUrl` (the old app reads its stylesheet from there),
+the new web files and the new pages in place. The Home-level
+`cm-matrix.css` stays in Draft.
 
 ---
 
@@ -512,8 +536,10 @@ CM Legacy, the new web files and the new pages in place.
   changed pages; run the batch's checks; add a deploy log line.
 - [ ] Monthly: download both sites into dated folders and compare [10.3].
 - [ ] Late February to end of March: freeze.
-- [ ] April: final backup, then retire any `/compliance-matrix/` page, CM
-  Legacy, the `Compliance Matrix` page template and web template, `CM
-  Sign In`, `cm-matrix.js`, the Draft Home-level `cm-matrix.css` and
-  `cm-site.css`, and `deploy-cm.ps1`. Retire the canvas app (or leave it
+- [ ] April: final backup, then retire the `/compliance-matrix/` page,
+  CM Legacy and its `cm-matrix.css`, the setting
+  `ComplianceMatrix/CssUrl`, the Draft Home-level `cm-matrix.css`,
+  `cm-matrix.js` (under Home), the `Compliance Matrix` page template and
+  web template, `CM Sign In` if live has it, the `Home` web template
+  (once nothing uses it), and `deploy-cm.ps1`. Retire the canvas app (or leave it
   read-only with a banner).
