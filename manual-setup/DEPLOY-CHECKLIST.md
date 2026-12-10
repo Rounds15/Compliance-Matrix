@@ -398,6 +398,93 @@ the page source's rail section (View page source, search for
 
 ---
 
+## 12. Site speed, batch 2: Function Detail, the data load, the tab icon
+
+**Before you replace anything, measure** (keep the numbers):
+
+1. Function Detail, one record (note its address): F12 > Network, tick
+   **Disable cache**, reload three times. From the middle reload note:
+   the page's own request (`function/?id=...`) > Timing > **Waiting for
+   server response**; DOMContentLoaded (the blue figure at the bottom of
+   the panel); and for `su_compliancefunctions`, `su_functionownerships`
+   and `su_functionlinks`: Size, and Timing > **Queueing**, **Stalled**
+   and **Waiting for server response** (screenshot the Timing tab of
+   each).
+2. Home: the same three figures, plus Timing for two of the eight faster
+   `_api` reads.
+3. Untick **Disable cache**, then open `/cm-core.js?v=<AssetVersion>` in
+   the Network list (from any Matrix page) > Headers > Response Headers:
+   note **Cache-Control**, **Content-Encoding**, **ETag** or
+   **Last-Modified**. Reload the page normally (F5, not Ctrl F5): note
+   what the **Size** column says for `cm-core.js`, `cm-ui.js`,
+   `cm-vendor.js` and `cm-matrix.css` ("disk cache", "memory cache", or
+   a size in kB).
+4. Home's server time: Power Pages Management > Web Pages > Home > note
+   its **Page Template**, then do the same for Getting started. Send both
+   names with the Home and `/getting-started/` server times.
+
+**Replace, in this order:**
+
+| What | Where | Replace with |
+|---|---|---|
+| Web file `cm-core.js` | Power Pages Management > Web Files | `web-files/cm-core.js` |
+| **New** web file `cm-favicon.png` | Web Files > New: Website Compliance Matrix Preview, Parent Page **CM Assets**, Partial URL `cm-favicon.png`, Published | `web-files/cm-favicon.png` |
+| Web template **Header** | Web Templates > Header > Source | `web-templates/header.liquid` |
+| Function Detail | Edit code > `.webpage.copy.html` | `pages/function-detail/page-copy.html` |
+| Function Detail | Edit code > `customjs.js` | `pages/function-detail/custom.js` |
+| Printable summary | Edit code > `customjs.js` | `pages/print/custom.js` |
+| Reports | Edit code > `customjs.js` | `pages/reports/custom.js` |
+
+Then raise `ComplianceMatrix/AssetVersion` by one and clear the cache
+(`/_services/about` > Clear cache). Open each page once before measuring
+again (the first load after a cache clear is slower).
+
+No new page, site setting, table permission or flow change.
+
+**After: measure steps 1 to 3 again**, the same way. What to expect:
+
+- Function Detail: lower server time (it makes one query, no joins). The
+  record's text shows at once; the owners, gaps and rail fill in when the
+  data arrives.
+- `su_compliancefunctions`: a smaller Size (no descriptions, reporting
+  requirements or deadline narratives).
+- On a page opened in a new tab: the ten `_api` reads start earlier in the
+  waterfall (before `cm-core.js` finishes), and each appears once. On the
+  next page in the same tab, within `ComplianceMatrix/CacheMinutes`, no
+  `_api` reads at all.
+- No `favicon.ico` 404; the tab shows the Block S.
+
+**Checks:**
+
+1. Function Detail, as an administrator: the breadcrumb, header, statute,
+   obligation, reporting requirement and deadline narrative show at once;
+   "Loading the Compliance Matrix" shows briefly where the accountability
+   structure goes, then the structure, gap history, Legal questions,
+   Support and Related appear as before.
+2. Previous and Next record, the open gap and flag badges, the flag note,
+   Additional links, Guidance and SU Resource links, Open gaps and Under
+   review in the rail: the same as before the change.
+3. Edit this record (unavailable for a moment while the text loads): the
+   description, reporting requirement and deadline narrative are filled
+   in. Cancel.
+4. Signed in as someone who is not an administrator: the same page; F12 >
+   Network shows no `su_compliancefunctions(...)` request.
+5. Print summary on a function: the description is on the sheet.
+   Reports > Exports > Full matrix: the file has the Description,
+   Reporting Requirement and Deadline columns filled in.
+6. F12 > Console on Function Detail, Home and Reports: no red errors.
+
+**About the cache headers:** Power Pages sets Cache-Control on its own;
+it cannot be changed with a site setting. Microsoft documents that
+static files anonymous users can open are sent as `public` with a
+max-age of about one hour. Our scripts' `?v=` (AssetVersion) means a new
+upload is picked up at once despite that. If step 3 shows `private`,
+`no-cache` or no max-age, send the headers: it would mean the browser
+asks the server each time, and the next step would be to check the web
+files' access (they need to be open to anonymous users to be cached).
+
+---
+
 ## After the last page
 
 - Menu order under Risk and Reporting: Gap Tracker, Risk Dashboard,

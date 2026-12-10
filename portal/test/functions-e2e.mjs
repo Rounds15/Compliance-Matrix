@@ -357,7 +357,8 @@ const GOV_LABEL = { 100000150: "Federal", 100000151: "State", 100000152: "Other"
 const govOf = f => GOV_LABEL[f.su_governingbody] || "";
 /* the governing body section, which seen() leaves out */
 const govRail = page => page.locator('.mx-facet[data-facet="gov"]').evaluateAll(bs => bs.map(b => b.innerText.replace(/\s+/g, " ").trim() + (b.classList.contains("on") ? " [on]" : "")));
-await session("New feature · governing body: Liquid's counts, the facet, its chip, and the address", { admin: true }, async ({ portal, open }) => {
+/* governingBody: the preview's Web API setting lists su_governingbody (README, step 1) */
+await session("New feature · governing body: Liquid's counts, the facet, its chip, and the address", { admin: true, governingBody: true }, async ({ portal, open }) => {
   const fns = portal.dv.su_compliancefunctions;
   const n = g => fns.filter(f => govOf(f) === g).length;
   assert.ok(n("Federal") && n("State") && n("Other") && n(""), "the test data has each value");
@@ -410,7 +411,7 @@ await session("New feature · governing body: Liquid's counts, the facet, its ch
   assert.match(s.groups[0], new RegExp("· " + n("Other") + " functions? "), s.groups[0] + " / " + flat + " / " + s.chips);
 });
 
-await session("New feature · governing body: a filtered address, a wrong value, and Back from a function", { admin: true }, async ({ portal, open }) => {
+await session("New feature · governing body: a filtered address, a wrong value, and Back from a function", { admin: true, governingBody: true }, async ({ portal, open }) => {
   const fns = portal.dv.su_compliancefunctions;
   const page = await openLiquid(open, portal, "?gov=Other");
   let s = await seen(page);
@@ -426,6 +427,8 @@ await session("New feature · governing body: a filtered address, a wrong value,
   const wrong = await openLiquid(open, portal, "?gov=federal&risk=High");
   s = await seen(wrong);
   assert.deepEqual(s.chips, ["Risk: High ✕"]);
+  /* the address is rewritten once the data is in */
+  await wrong.waitForFunction(() => window.location.search === "?risk=High", null, { timeout: 5000 }).catch(() => {});
   assert.equal(new URL(wrong.url()).search, "?risk=High");
 });
 

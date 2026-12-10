@@ -382,7 +382,17 @@ export async function startPortal({ backend = "sharepoint", admin = true, user =
       }
       /* CM Read gaps reaches a gap through its function (Parent scope), so
          only administrators read a gap that has no function */
-      const visible = set === "su_compliancegaps" && !admin ? rows.filter(r => r._su_function_value) : rows;
+      const visible0 = set === "su_compliancegaps" && !admin ? rows.filter(r => r._su_function_value) : rows;
+      /* only the columns asked for, as Power Pages answers */
+      const pick = r => (select.length ? Object.fromEntries(Object.entries(r).filter(([k]) => k === t.id || select.includes(k))) : r);
+      /* one row by its ID */
+      if (id) {
+        const row = visible0.find(r => String(r[t.id]) === id);
+        if (!row) return fail(res, 404, "Not found");
+        res.writeHead(200, { "Content-Type": "application/json" });
+        return res.end(JSON.stringify(pick(row)));
+      }
+      const visible = visible0.map(pick);
       const size = set === "su_functionownerships" ? 1 : 5000;
       const skip = Number(url.searchParams.get("$skiptoken") || 0);
       const page = visible.slice(skip, skip + size);

@@ -22,6 +22,8 @@
     - #cm-config: who is signed in, administrator or not, the backend and
       its site settings (the single-page template's data- attributes)
     - #cm-site-links: the Main navigation links, for the quick search
+    - the tab icon, the Block S (web file cm-favicon.png under the CM
+      Assets page; the line after it moves it into the page's head)
     - the stylesheet (web file cm-matrix.css under the CM Assets page, so
       Power Pages does not add a second copy to the head, as it does for a
       CSS web file under Home), cm-site.js, and an import map that adds
@@ -36,6 +38,7 @@
 {% endcomment %}{% assign cm_v = settings['ComplianceMatrix/AssetVersion'] | default: '1' %}{% assign cm_home = '/' %}{% assign cm_set = settings['ComplianceMatrix/SiteNavigation'] | default: 'Default' %}{% assign cm_nav = weblinks[cm_set] %}{% assign cm_path = request.path | downcase %}{% assign cm_admin_role = settings['ComplianceMatrix/AdminWebRole'] | default: 'Administrators' %}{% assign cm_is_admin = false %}{% if user %}{% for r in user.roles %}{% if r == cm_admin_role %}{% assign cm_is_admin = true %}{% endif %}{% endfor %}{% endif %}{% assign cm_banner = settings['ComplianceMatrix/PreviewBanner'] | default: 'on' %}
 <script type="importmap">{ "imports": { "/cm-vendor.js": "/cm-vendor.js?v={{ cm_v | url_escape }}", "/cm-core.js": "/cm-core.js?v={{ cm_v | url_escape }}", "/cm-ui.js": "/cm-ui.js?v={{ cm_v | url_escape }}" } }</script>
 <link rel="stylesheet" href="/cm-assets/cm-matrix.css?v={{ cm_v | url_escape }}">
+<link rel="icon" type="image/png" id="cm-favicon" href="/cm-assets/cm-favicon.png?v={{ cm_v | url_escape }}"><script>document.head.appendChild(document.getElementById("cm-favicon"));</script>
 <link rel="modulepreload" href="/cm-vendor.js?v={{ cm_v | url_escape }}">
 <link rel="modulepreload" href="/cm-core.js?v={{ cm_v | url_escape }}">
 <link rel="modulepreload" href="/cm-ui.js?v={{ cm_v | url_escape }}">
@@ -78,6 +81,33 @@
   data-report-concern-url="{{ settings['ComplianceMatrix/ReportConcernUrl'] | default: 'https://finance.syr.edu/office-of-compliance/confidential-hotline/' | escape }}"
   data-power-bi-url="{{ settings['ComplianceMatrix/PowerBIUrl'] | default: 'https://app.powerbi.com' | escape }}"
   data-power-bi-embed-url="{{ settings['ComplianceMatrix/PowerBIEmbedUrl'] | escape }}"></div>
+{% comment %} Early data: start the matrix's Web API reads now, while the page and its scripts download; cm-core.js uses them (window.cmEarly) in place of its own first reads. Skipped when this browser tab has a fresh copy of the data (ComplianceMatrix/CacheMinutes), and when ComplianceMatrix/Dataverse/EntitySets renames a table. The addresses must match cm-core.js (shellReadPaths); a test checks them. {% endcomment %}{% assign cm_backend = settings['ComplianceMatrix/Backend'] | default: 'dataverse' %}{% assign cm_sets = settings['ComplianceMatrix/Dataverse/EntitySets'] | default: '' %}{% if cm_backend == 'dataverse' and cm_sets == '' %}
+<script>(function () {
+  try {
+    var mins = Number("{{ settings['ComplianceMatrix/CacheMinutes'] | default: '5' | escape }}"), who = "{{ user.id | escape }}";
+    var box = /^\{"backend":"dataverse","user":"([^"]*)","t":(\d+)/.exec((sessionStorage.getItem("cm-matrix-cache-v1") || "").slice(0, 300));
+    if (box && box[1] === who && mins > 0 && Date.now() - Number(box[2]) < mins * 60000) return;
+    var gone = JSON.parse(sessionStorage.getItem("cm-dv-missing-columns") || "[]");
+    var reads = [
+      "su_riskareas?$select=su_riskareaid,su_name,su_colorhex,su_sortorder",
+      "su_domains?$select=su_domainid,su_name,_su_riskarea_value",
+      "su_compliancedirectorys?$select=su_compliancedirectoryid,su_name,su_email,su_jobtitle,su_unit,su_phone,su_location,su_netid,su_active,_su_contact_value",
+      "su_compliancefunctions?$select=su_compliancefunctionid,su_name,su_functioncode,_su_riskarea_value,_su_domain_value,su_statute,su_citation,su_statuteurl,su_resourcelabel,su_resourceurl,su_risk,su_assessedrisk,su_lastreviewed,_su_executiveowner_value,_su_unitowner_value,_su_complianceowner_value" + (gone.indexOf("su_compliancefunction.su_governingbody") < 0 ? ",su_governingbody" : ""),
+      "su_functionownerships?$select=su_functionownershipid,_su_function_value,_su_person_value,su_role,su_subrole",
+      "su_compliancedeadlines?$select=su_compliancedeadlineid,su_name,_su_function_value,su_duedate,su_cadence,su_cadencetext,su_complete,su_completeddate,su_completedreason,su_notes,su_deadlinetype,su_narrative,su_reportingrequirement,_su_owner_value,_su_changedby_value,su_changedon",
+      "su_compliancegaps?$select=su_compliancegapid,su_name,su_gapcode,_su_function_value,su_severity,su_status,su_openeddate,su_closeddate,su_targetquarter,su_targetfy,su_note,su_closenote,_su_owner_value,su_responsibleunit,su_gapsource",
+      "su_functionflags?$select=su_functionflagid,_su_function_value,su_reason,su_status,_su_flaggedby_value,su_flaggedon,su_respondentemail",
+      "su_counselassignments?$select=su_counselassignmentid,_su_riskarea_value,_su_attorney_value,su_isdefault",
+      "su_functionlinks?$select=su_functionlinkid,su_name,_su_function_value,su_url,su_linktype,su_sortorder,su_source"
+    ];
+    var early = window.cmEarly = {};
+    reads.forEach(function (r) {
+      var u = "/_api/" + r;
+      early[u] = fetch(u, { headers: { Accept: "application/json", Prefer: "odata.maxpagesize=5000" }, credentials: "same-origin" });
+      early[u].catch(function () {});
+    });
+  } catch (e) { /* the page reads the data itself */ }
+})();</script>{% endif %}
 {% endif %}<template id="cm-site-links">{% if cm_nav %}{% for link in cm_nav.weblinks %}<a href="{{ link.url | escape }}"{% if link.open_in_new_window %} target="_blank"{% endif %}>{{ link.name | escape }}</a>{% endfor %}{% endif %}</template>
 {% comment %} icon paths, by page address (the same drawings as the single-page header) {% endcomment %}{% capture cm_svg_a %}<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{% endcapture %}{% capture cm_svg_b %}"/></svg>{% endcapture %}{% capture cm_svg_d %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{% endcapture %}{% capture cm_chev %}<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:.65" aria-hidden="true"><path d="M6 9.5 12 15.5l6-6"/></svg>{% endcapture %}
 <a class="cmh-skip" href="#mainContent">Skip to main content</a>

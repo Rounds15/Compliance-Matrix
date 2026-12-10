@@ -94,6 +94,8 @@ await session("Function summary · the record, the heading, the footer; on paper
   for (const h of ["Governing statute", "What the obligation is", "Reporting requirement", "Deadline and cadence", "Accountability structure", "Record status", "Syracuse University resource"])
     assert.match(s.text, new RegExp(h, "i"), h);
   for (const n of fd.people) assert.ok(s.text.includes(n), "the Accountability Structure lists " + n);
+  /* the description: the matrix loads without it, so the summary reads it first */
+  assert.ok(s.text.includes("Publish an annual security report."), "the description");
   assert.equal(await text(page, ".pr-foot"), FOOTER);
   assert.equal(await page.locator(".pr-bar button", { hasText: "Print or save as PDF" }).count(), 1);
   assert.equal(await page.title(), "Clery Act Annual Security Report · Function summary");

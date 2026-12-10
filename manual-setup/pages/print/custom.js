@@ -247,11 +247,27 @@
   }
 
   function PrintPage() {
-    const { ds, back } = useApp();
+    const { ds, back, ensureText, flash } = useApp();
     const rules = useRules();
     const qs = new URLSearchParams(window.location.search);
     const fnId = qs.get("fn"), personId = qs.get("person"), areaId = qs.get("area");
     const [details, setDetails] = useState(qs.get("details") === "1");
+    /* a summary's description, reporting requirement and deadline narrative:
+       the matrix loads without them, so they are read before it is drawn */
+    const needText = useMemo(() => {
+      let list = [];
+      if (fnId) list = ds.fns.filter(x => same(x.id, fnId));
+      else if (personId && details) { const p = ds.people.find(x => same(x.id, personId)); list = p ? functionsFor(p, ds.fns) : []; }
+      return list.filter(f => !f.hasText).map(f => String(f.id));
+    }, [ds, fnId, personId, details]);
+    const [textFailed, setTextFailed] = useState(false);
+    const waitingText = !!ensureText && needText.length > 0 && !textFailed;
+    const needKey = needText.join(",");
+    useEffect(() => {
+      if (!waitingText) return;
+      ensureText(needText.length === 1 ? needText : null).catch(e => { setTextFailed(true); flash(e.message, "error"); });
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [needKey, waitingText]);
     useEffect(pageMargins, []);
     /* the tick box travels in the address, so a reload keeps it */
     useEffect(() => {
@@ -277,13 +293,14 @@
       body = t ? html`<${AreaSummary} t=${t} rules=${rules} />` : html`<${Missing} t=${word("no-area")} />`;
       if (t) document.title = t.name + " · " + word("title-area");
     } else body = html`<${Missing} t=${word("choose")} />`;
+    if (waitingText) body = null;
 
     return html`<div className="pr-page">
       <div className="pr-bar">
         <button className="button button-secondary-outline button-sm" onClick=${back}>${word("back")}</button>
         <span className="pr-sp"></span>
         ${personId && html`<label className="pr-tick"><input type="checkbox" checked=${details} onChange=${e => setDetails(e.target.checked)} />${word("details")}</label>`}
-        <button className="button button-primary button-sm" onClick=${() => window.print()}><${Icon} n="print" s=${15} />${word("print")}</button>
+        <button className="button button-primary button-sm" disabled=${waitingText} onClick=${() => window.print()}><${Icon} n="print" s=${15} />${word("print")}</button>
       </div>
       <${Sheet} kind=${kind}>${body}<//>
     </div>`;

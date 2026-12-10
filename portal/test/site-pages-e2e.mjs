@@ -13,6 +13,7 @@
 
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { startPortal } from "./mock-portal.mjs";
 import { addFunctions } from "./functions-data.mjs";
 import { addDeadlines } from "./deadlines-data.mjs";
@@ -346,6 +347,18 @@ await session("Reports · parity: the three tabs, and the tab in the address", {
   assert.equal(params(pages[0]).tab, "export");
   const [dl] = await Promise.all([pages[0].waitForEvent("download"), pages[0].locator(".page button", { hasText: "Download" }).first().click()]);
   assert.equal(dl.suggestedFilename(), "compliance-matrix.csv");
+  /* the matrix loads without the long text; the file reads it, so it matches the React screen's file */
+  const [rdl] = await Promise.all([pages[1].waitForEvent("download"), pages[1].locator(".page button", { hasText: "Download" }).first().click()]);
+  const csv = readFileSync(await dl.path(), "utf8");
+  assert.match(csv, /Publish an annual security report\./, "a description in the file");
+  /* each description, reporting requirement and deadline narrative is in it, as in the React screen's file (which has no Governing Body column) */
+  const reactCsv = readFileSync(await rdl.path(), "utf8");
+  for (const f of portal.dv.su_compliancefunctions) for (const c of ["su_description", "su_reporting", "su_deadlinenarrative"]) {
+    if (!f[c]) continue;
+    const cell = f[c].includes(",") || f[c].includes('"') || f[c].includes("\n") ? '"' + f[c].replace(/"/g, '""') + '"' : f[c];
+    assert.ok(csv.includes(cell) && reactCsv.includes(cell), c + " of " + f.su_name);
+  }
+  assert.ok(portal.log.some(l => /^GET \/_api\/su_compliancefunctions\?\$select=su_compliancefunctionid,su_description,su_reporting,su_deadlinenarrative$/.test(l.api || "")), "the file's read of the long text");
   const [ics] = await Promise.all([pages[0].waitForEvent("download"), pages[0].locator(".page button", { hasText: "Download" }).nth(1).click()]);
   assert.equal(ics.suggestedFilename(), "compliance-deadlines.ics");
   await both(pages, click(".tabs .tab", "Embedded report"), "Embedded report");

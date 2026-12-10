@@ -37,7 +37,7 @@
   }
 
   function ReportsLive() {
-    const { ds, today, fullAccess } = useApp();
+    const { ds, today, fullAccess, ensureText, flash } = useApp();
     const [tab, setTab] = useState(tabFromUrl);
     const denied = !!ds && !fullAccess;
     useRestricted(denied);
@@ -53,17 +53,24 @@
       if (!ds) return undefined;
       const host = window.location.hostname || "syr.edu";
       const RUN = {
-        matrix: () => download("compliance-matrix.csv", matrixCsv(ds), "text/csv;charset=utf-8"),
+        /* the descriptions, reporting requirements and deadline narratives
+           are read for the file: the matrix loads without them */
+        matrix: async b => {
+          b.disabled = true;
+          try { download("compliance-matrix.csv", matrixCsv(ds, ensureText ? await ensureText(null) : null), "text/csv;charset=utf-8"); }
+          catch (e) { flash("The matrix could not be exported: " + e.message, "error"); }
+          finally { b.disabled = false; }
+        },
         /* Reports opens only for administrators, who get every deadline */
         calendar: () => download("compliance-deadlines.ics", deadlinesIcs(ds.allDeadlines.filter(d => d.due && d.status !== "Completed"), host), "text/calendar;charset=utf-8"),
         gaps: () => download("compliance-gaps.csv", gapsCsv(ds, today), "text/csv;charset=utf-8"),
         ownership: () => download("compliance-ownership.csv", ownershipCsv(ds), "text/csv;charset=utf-8")
       };
       const buttons = [...document.querySelectorAll("[data-export]")];
-      const onClick = e => RUN[e.currentTarget.dataset.export]();
+      const onClick = e => RUN[e.currentTarget.dataset.export](e.currentTarget);
       buttons.forEach(b => { b.disabled = false; b.addEventListener("click", onClick); });
       return () => buttons.forEach(b => b.removeEventListener("click", onClick));
-    }, [ds, today]);
+    }, [ds, today, ensureText, flash]);
     useEffect(() => {
       document.querySelectorAll("#cm-main .tabs [data-tab]").forEach(b => {
         const on = b.dataset.tab === tab;

@@ -600,6 +600,8 @@ function buildDataset(raw, { today, meEmail, meName, meContactId }) {
       assessedRisk: f.assessedRisk ? normRisk(f.assessedRisk) : "",
       displayRisk: f.assessedRisk ? normRisk(f.assessedRisk) : normRisk(f.risk),
       lastReviewed: f.lastReviewed || null,
+      /* description, reporting and deadline are in (the Dataverse shell's read leaves them out: ensureText) */
+      hasText: f.hasText !== false,
       /* additional links, alongside statuteUrl and resourceUrl */
       links: linksByFn.get(String(f.id)) || [],
       chain,
@@ -861,12 +863,24 @@ async function webApiImage(path) {
   } catch (e) { return null; }
 }
 
+/* The header's early reads (web template Header): it starts the shell's
+   Web API reads while the page and its scripts download, in
+   window.cmEarly by address. Each is used once, by the read it matches. */
+function takeEarly(path) {
+  const early = typeof window !== "undefined" && window.cmEarly;
+  if (!early || !early[path]) return null;
+  const res = early[path];
+  delete early[path];
+  return res.then(async r => { if (!r.ok) throw await readError(r); return r.json(); });
+}
+
 async function webApiAll(path) {
   const rows = [];
   let next = path;
   let guard = 0;
   while (next && guard++ < 200) {
-    const page = await webApi("GET", next, undefined, { Prefer: "odata.maxpagesize=5000" });
+    const early = guard === 1 ? takeEarly(next) : null;
+    const page = early ? await early : await webApi("GET", next, undefined, { Prefer: "odata.maxpagesize=5000" });
     rows.push(...(page.value || []));
     next = page["@odata.nextLink"] || null;
   }
@@ -2108,6 +2122,20 @@ const SELECT = {
   su_functionlink: "su_functionlinkid,su_name,_su_function_value,su_url,su_linktype,su_sortorder,su_source"
 };
 
+/* Long text the shell's read leaves out, so the matrix loads faster: each
+   function's description, reporting requirement and deadline narrative.
+   Function Detail's page copy draws them with Liquid; the edit form, the
+   printable summary and the Reports CSV ask for them when they need them
+   (loadText below). They stay in SELECT, so Webapi/su_compliancefunction/
+   fields is unchanged. */
+const LONG_TEXT = { su_compliancefunction: ["su_description", "su_reporting", "su_deadlinenarrative"] };
+const shellSelect = table => SELECT[table].split(",").filter(c => !(LONG_TEXT[table] || []).includes(c)).join(",");
+/* the addresses the shell reads, with the default entity sets; missing:
+   optional columns the site does not have ("<table>.<column>"). The
+   Header web template starts these early; a test checks they match. */
+const shellReadPaths = (missing = []) => Object.values(TABLE_OF).map(table =>
+  `/_api/${DEFAULT_SETS[table]}?$select=${[shellSelect(table), ...(OPTIONAL[table] || []).filter(c => !missing.includes(table + "." + c))].join(",")}`);
+
 /* Columns the page reads only where the site has them. su_governingbody is
    not in Dataverse yet: once it is created and added to
    Webapi/su_compliancefunction/fields (WEBAPI_FIELDS_WITH_OPTIONAL), the page
@@ -2156,6 +2184,8 @@ function mapTables(t) {
     riskAreaId: r._su_riskarea_value || null, domainId: r._su_domain_value || null,
     statute: r.su_statute, citation: r.su_citation, statuteUrl: r.su_statuteurl, governingBody: GOVERNING_BODY[r.su_governingbody] || "",
     description: r.su_description, reporting: r.su_reporting, deadline: r.su_deadlinenarrative,
+    /* false when the read left the long text out (LONG_TEXT) */
+    hasText: "su_description" in r,
     resourceLabel: r.su_resourcelabel, resourceUrl: r.su_resourceurl,
     risk: RISK[r.su_risk] || "", assessedRisk: RISK[r.su_assessedrisk] || "", lastReviewed: toDay(r.su_lastreviewed),
     fixedOwners: { exec: r._su_executiveowner_value, unit: r._su_unitowner_value, compliance: r._su_complianceowner_value }
@@ -2204,7 +2234,7 @@ function createDataverseAdapter(cfg) {
   /* optional columns this site does not have, as "<table>.<column>" */
   const missing = new Set((() => { try { return JSON.parse(window.sessionStorage.getItem(MISSING_KEY) || "[]"); } catch (e) { return []; } })());
   const has = (table, column) => !missing.has(table + "." + column);
-  const selectFor = table => [SELECT[table], ...(OPTIONAL[table] || []).filter(c => has(table, c))].join(",");
+  const selectFor = table => [shellSelect(table), ...(OPTIONAL[table] || []).filter(c => has(table, c))].join(",");
   /* a table's rows; a refusal over its optional columns marks them missing */
   async function readTable(table) {
     const optional = (OPTIONAL[table] || []).filter(c => has(table, c));
@@ -2212,7 +2242,7 @@ function createDataverseAdapter(cfg) {
       return await webApiAll(`/_api/${set(table)}?$select=${selectFor(table)}`);
     } catch (e) {
       if (!optional.length || (e.status !== 400 && e.status !== 403)) throw e;
-      const rows = await webApiAll(`/_api/${set(table)}?$select=${SELECT[table]}`);
+      const rows = await webApiAll(`/_api/${set(table)}?$select=${shellSelect(table)}`);
       optional.forEach(c => missing.add(table + "." + c));
       try { window.sessionStorage.setItem(MISSING_KEY, JSON.stringify([...missing])); } catch (err) { /* the page works without it */ }
       return rows;
@@ -2316,6 +2346,17 @@ function createDataverseAdapter(cfg) {
       return mapTables(Object.fromEntries(got));
     },
 
+    /* the long text the shell's read leaves out (LONG_TEXT): one function
+       by its ID, or every function (ids null or more than one) */
+    async loadText(ids) {
+      const cols = "su_compliancefunctionid," + LONG_TEXT.su_compliancefunction.join(",");
+      const one = ids && ids.length === 1;
+      const rows = one ? [await webApi("GET", `/_api/${set("su_compliancefunction")}(${ids[0]})?$select=${cols}`)]
+        : await webApiAll(`/_api/${set("su_compliancefunction")}?$select=${cols}`);
+      return new Map(rows.filter(Boolean).map(r => [lc(r.su_compliancefunctionid),
+        { description: r.su_description || "", reporting: r.su_reporting || "", deadline: r.su_deadlinenarrative || "" }]));
+    },
+
     async addFlag({ fn, reason }) {
       await runAction("raiseFlag", "Flag: " + fn.name, { fn: fn.id }, reason);
       return ["flags"];
@@ -2387,10 +2428,14 @@ function createDataverseAdapter(cfg) {
     },
 
     async saveFunction({ draft, isNew }) {
+      /* the long text only when the edit form had it, so a record edited
+         before its text arrived keeps the text it has */
+      const text = isNew || draft.hasText !== false ? {
+        su_description: draft.description || "", su_reporting: draft.reporting || "", su_deadlinenarrative: draft.deadline || ""
+      } : {};
       const body = {
         su_name: draft.name, su_statute: draft.statute || "", su_citation: draft.citation || "",
-        su_statuteurl: draft.statuteUrl || "", su_description: draft.description || "",
-        su_reporting: draft.reporting || "", su_deadlinenarrative: draft.deadline || "",
+        su_statuteurl: draft.statuteUrl || "", ...text,
         su_resourcelabel: draft.resourceLabel || "", su_resourceurl: draft.resourceUrl || "",
         su_risk: RISK_CODE[draft.risk] || null,
         ...(has("su_compliancefunction", "su_governingbody") ? { su_governingbody: GOVERNING_BODY_CODE[draft.governingBody] || null } : {}),
@@ -2613,7 +2658,27 @@ function useStore(cfg) {
     }
   }, [cfg, loadAll]);
 
-  const ds = useMemo(() => raw && buildDataset(raw, { today, meEmail: cfg.user.email, meName: cfg.user.name, meContactId: cfg.user.contactId }), [raw, today, cfg]);
+  /* the long text the Dataverse shell's read leaves out, for the functions
+     read with it: asked for by the page that needs it, and dropped when
+     the functions are read again, so the page asks again */
+  const [text, setText] = useState(null);
+  const ensureText = useCallback(async ids => {
+    if (typeof adapter.loadText !== "function") return new Map();
+    const of = rawRef.current && rawRef.current.functions;
+    const got = await adapter.loadText(ids && ids.length ? ids.map(String) : null);
+    setText(t => ({ of, map: new Map([...(t && t.of === of ? t.map : []), ...got]) }));
+    return got;
+  }, [adapter]);
+
+  const ds = useMemo(() => {
+    if (!raw) return null;
+    const d = buildDataset(raw, { today, meEmail: cfg.user.email, meName: cfg.user.name, meContactId: cfg.user.contactId });
+    if (text && text.of === raw.functions) d.fns.forEach(f => {
+      const t = !f.hasText && text.map.get(lc(f.id));
+      if (t) Object.assign(f, t, { hasText: true });
+    });
+    return d;
+  }, [raw, today, cfg, text]);
 
   /* who the "me"-scoped figures are drawn for: the signed-in user, or, when
      an administrator picks View as specific user, that person. Writes are
@@ -2793,7 +2858,8 @@ function useStore(cfg) {
 
   return {
     cfg, adapter, today, status, error, ds, loadedAt, busy, toast, flash,
-    viewAs, setViewAs, actingPerson, adminView, fullAccess, adminUi, simulating, realAdmin: cfg.isAdmin, actions, retry: () => loadAll()
+    viewAs, setViewAs, actingPerson, adminView, fullAccess, adminUi, simulating, realAdmin: cfg.isAdmin, actions, retry: () => loadAll(),
+    ensureText
   };
 }
 
@@ -2825,7 +2891,10 @@ function download(name, text, type) {
 
 const names = list => list.map(r => r.person.n).join("; ");
 
-function matrixCsv(ds) {
+/* text: the long text loadText read (ensureText), by function ID, where
+   the functions were read without it */
+function matrixCsv(ds, text) {
+  const tx = f => (text && text.get(lc(f.id))) || f;
   return toCsv(
     ["Function ID", "Compliance Function", "Risk Area", "Domain", "Risk Rating", "Statute", "Citation", "Statute URL",
       "Executive Owner", "Unit Owner", "Compliance Owner", "General Counsel", "Description", "Reporting Requirement",
@@ -2834,7 +2903,7 @@ function matrixCsv(ds) {
       "Governing Body"],
     ds.fns.map(f => [f.code, f.name, f.topic, f.area, f.risk, f.statute, f.citation, f.statuteUrl,
       names(f.chain.exec), names(f.chain.unit), names(f.chain.compliance), f.counsel ? f.counsel.n : "",
-      f.description, f.reporting, f.deadline, f.resourceLabel, f.resourceUrl,
+      tx(f).description, tx(f).reporting, tx(f).deadline, f.resourceLabel, f.resourceUrl,
       ds.gaps.filter(g => g.open && String(g.functionId) === String(f.id)).length,
       ds.flags.some(x => String(x.functionId) === String(f.id)) ? "Yes" : "No",
       /* "Type: label <url>", one per line, in their order */
@@ -2878,6 +2947,7 @@ function deadlinesIcs(deadlines, host) {
 }
 
 export {
+  shellReadPaths,
   readConfig,
   setSiteTimeZone,
   MON,

@@ -2,8 +2,14 @@
    Detail" (/function/?id=<function ID>, /function/?new=1). Paste into the
    page's Edit code > JavaScript.
 
-   Liquid in the page copy draws the record. This script adds, from the data
-   the shell loads:
+   Liquid in the page copy reads the one record and draws its header and
+   text. This script fills the rest from the data the shell loads, with
+   the markup and wording in the page copy (its <template> elements and
+   hidden parts):
+   - what comes from other tables: Previous and Next record, the open gap
+     and flag badges, the flag note, the additional links, the
+     accountability structure, the gap history, the rail's open gaps and
+     under review, General Counsel, Support and the related functions
    - what depends on the viewer, as live: the risk rating (Admin view, or the
      function's own people; View as follows it), the administrators'
      controls (Edit, Delete, Manage people, Manage Support, Clear flag, Add
@@ -17,6 +23,8 @@
      and Reverse, Previous and Next record, the breadcrumb, a person's name
      (their Directory entry) and the related functions
    - Edit this record, and the whole New function form (?new=1)
+   Until the data arrives the page copy's loading message shows; if it
+   cannot be loaded, the message says so with Try again.
    After a change is saved the page loads again, so Liquid draws the record
    as saved. On the preview site the read-only table permissions refuse
    each change, and the page says so.
@@ -231,13 +239,140 @@
   }
 
   function Record() {
-    const { ds } = useApp();
+    const { ds, status: loadStatus, error: loadError, retry } = useApp();
     const f = ds ? ds.fnById.get(String(FN_ID)) || ds.fns.find(x => lc(x.id) === FN_ID) || null : null;
-    return f ? html`<${Loaded} key=${String(f.id)} f=${f} />` : null;
+    /* the page copy's loading message: gone once the data is in; the error in its place if it cannot load */
+    const host = $("cm-fd-loading");
+    useEffect(() => {
+      if (!host) return;
+      host.hidden = !!ds;
+      host.querySelectorAll(":scope > :not([data-cm-error])").forEach(x => { x.hidden = loadStatus === "error"; });
+    }, [ds, loadStatus]);
+    return html`<${React.Fragment}>
+      ${host && !ds && loadStatus === "error" && createPortal(html`<div data-cm-error>
+        <${Icon} n="alert" s=${34} style=${ { color: "var(--high)" } } />
+        <h2 style=${ { margin: "var(--s-3) 0 var(--s-1)" } }>The matrix could not be loaded</h2>
+        <p>${(loadError && loadError.message) || String(loadError || "")}</p>
+        ${retry && html`<button className="button button-primary" style=${ { margin: "var(--s-4) auto 0" } } onClick=${retry}>Try again</button>`}
+      </div>`, host)}
+      ${f && html`<${Loaded} key=${String(f.id)} f=${f} />`}
+    <//>`;
+  }
+
+  /* ---- the parts drawn from the data, with the page copy's markup and wording ---- */
+  const tpl = id => $(id).content.firstElementChild.cloneNode(true);
+  const slot = (el, k) => el.querySelector('[data-f="' + k + '"]');
+  /* "1 person", "2 people": the words from data-one and data-many */
+  const counted = (el, n) => { el.textContent = n + " " + (n === 1 ? el.dataset.one : el.dataset.many); };
+  /* data-text with {n}, {role} and the like filled in */
+  const filled = (text, vars) => String(text || "").replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
+  const isWeb = u => /^https?:\/\//i.test(u || "");
+  const telOf = ph => "tel:" + String(ph).replace(/[ ().\/-]/g, "");
+  /* an open gap's edge follows its severity; a closed one is green */
+  const GAP_EDGE = { Critical: "var(--crit)", High: "var(--high)", Moderate: "var(--cm-risk-moderate)", Medium: "var(--cm-risk-moderate)", Low: "var(--cm-risk-low)", Unrated: "var(--cm-neutral-270)" };
+  const textOrRemove = (el, v) => { if (v) el.textContent = v; else el.remove(); };
+  const contact = (el, p) => {
+    const e = slot(el, "e"), ph = slot(el, "ph");
+    if (p.e) { e.href = "mailto:" + p.e; e.textContent = p.e; } else e.remove();
+    if (p.ph) { ph.href = telOf(p.ph); ph.textContent = p.ph; } else ph.remove();
+  };
+  function personEl(r, role, small) {
+    const p = r.person, el = tpl("cm-fd-t-person");
+    const av = el.querySelector("[data-cm-av]");
+    av.title = p.n; av.dataset.person = p.id == null ? "" : p.id;
+    if (small) av.style.cssText = "width:30px;height:30px;font-size:var(--text-xs)";
+    const b = slot(el, "name");
+    b.textContent = p.n; b.dataset.cmPerson = p.id == null ? "" : p.id; b.title = filled(b.dataset.title, { name: p.n });
+    const ro = slot(el, "role");
+    ro.textContent = filled(ro.dataset.text, { role, sub: r.sub || "Primary" });
+    textOrRemove(slot(el, "t"), p.t); textOrRemove(slot(el, "u"), p.u); textOrRemove(slot(el, "l"), p.l);
+    contact(el, p);
+    return el;
+  }
+  function linkEl(l) {
+    const el = tpl("cm-fd-t-link"), a = slot(el, "link"), t = slot(el, "text");
+    if (isWeb(l.url)) { a.href = l.url; slot(el, "label").textContent = l.label; t.remove(); }
+    else { t.textContent = l.label; a.remove(); }
+    slot(el, "type").textContent = l.type;
+    return el;
+  }
+  function gapEl(g) {
+    const el = tpl("cm-fd-t-gap");
+    el.style.borderLeftColor = g.open ? GAP_EDGE[g.severity] || "var(--high)" : "var(--cm-risk-low)";
+    const pill = slot(el, "status");
+    pill.textContent = g.status; pill.classList.add(g.open ? "late" : "ok");
+    const parts = [g.opened && "Opened " + fmtDate(g.opened), g.closed && "closed " + fmtDate(g.closed)].filter(Boolean);
+    const dates = slot(el, "dates");
+    dates.textContent = parts.join(" · "); dates.hidden = !parts.length;
+    slot(el, "title").textContent = g.title;
+    textOrRemove(slot(el, "note"), g.open ? g.note : g.closeNote || g.note);
+    return el;
+  }
+  function riskEl(el, r) {
+    el.className = "risk " + (r || "Unrated");
+    el.textContent = !r || r === "Unrated" ? el.dataset.unrated : r;
+  }
+  /* fill the page copy's parts from the data: run when the data changes */
+  function drawFromData(f, flag, gs, related, inTopic) {
+    const open = gs.filter(g => g.open).length;
+    counted($("cm-fd-gapbadge"), open);
+    const og = $("cm-fd-opengaps");
+    og.querySelector(".gapbadge").textContent = String(open);
+    /* the flag note */
+    const note = $("cm-fd-flagnote");
+    if (flag) { slot(note, "by").textContent = flag.by; slot(note, "reason").textContent = flag.reason; }
+    /* additional links */
+    const fill = (host, list) => { host.querySelector("ul").replaceChildren(...list.map(linkEl)); };
+    fill($("cm-fd-statlinks"), f.links.filter(l => STATUTE_TYPES.includes(l.type)));
+    fill($("cm-fd-reslinks"), f.links.filter(l => RESOURCE_TYPES.includes(l.type)));
+    /* the accountability structure */
+    document.querySelectorAll("#cm-fd-chain [data-tier]").forEach(sec => {
+      const rows = f.chain[sec.dataset.tier] || [];
+      const role = sec.querySelector(".orole-t").textContent;
+      counted(slot(sec, "count"), rows.length);
+      const box = sec.querySelector(".tier-people");
+      box.querySelectorAll(".operson").forEach(x => x.remove());
+      slot(sec, "empty").hidden = rows.length > 0;
+      rows.forEach(r => box.append(personEl(r, role, false)));
+    });
+    /* Support */
+    const sup = $("cm-fd-support");
+    counted(slot(sup, "count"), f.chain.support.length);
+    sup.querySelector(".sup-people").replaceChildren(...f.chain.support.map(r => personEl(r, sup.dataset.role, true)));
+    /* General Counsel */
+    const gc = $("cm-fd-gc"), c = f.counsel;
+    gc.querySelectorAll("[data-gc]").forEach(x => { x.hidden = x.dataset.gc === "has" ? !c : !!c; });
+    if (c) {
+      const person = gc.querySelector("[data-cm-av]").parentElement;
+      const av = gc.querySelector("[data-cm-av]");
+      av.title = c.n; av.dataset.person = c.id == null ? "" : c.id; av.classList.remove("photo"); av.style.background = "";
+      slot(person, "n").textContent = c.n;
+      ["t", "u", "l"].forEach(k => { const el = slot(person, k); el.textContent = c[k] || ""; el.hidden = !c[k]; });
+      const e = slot(person, "e"), ph = slot(person, "ph");
+      e.textContent = c.e || ""; e.hidden = !c.e; if (c.e) e.href = "mailto:" + c.e; else e.removeAttribute("href");
+      ph.textContent = c.ph || ""; ph.hidden = !c.ph; if (c.ph) ph.href = telOf(c.ph); else ph.removeAttribute("href");
+      const esc = slot(gc, "esc");
+      esc.hidden = !c.e;
+      if (c.e) esc.href = "mailto:" + c.e + "?subject=" + encodeURIComponent(esc.dataset.subject + f.name);
+    }
+    /* the gap history */
+    const gh = $("cm-fd-gaps");
+    slot(gh, "title").textContent = filled(slot(gh, "title").dataset.text, { n: gs.length });
+    slot(gh, "list").replaceChildren(...gs.map(gapEl));
+    /* related: up to four others in the risk area, then All n in it */
+    const rel = $("cm-fd-related"), all = rel.querySelector(".rail-rel.all");
+    rel.querySelectorAll(".rail-rel:not(.all)").forEach(x => x.remove());
+    related.forEach(x => {
+      const b = tpl("cm-fd-t-rel");
+      b.dataset.cmFn = x.id; slot(b, "name").textContent = x.name; riskEl(slot(b, "risk"), x.displayRisk);
+      rel.insertBefore(b, all);
+    });
+    const allText = slot(all, "all");
+    allText.textContent = filled(allText.dataset.text, { n: inTopic });
   }
 
   function Loaded({ f }) {
-    const { ds, adapter, actions, adminUi, fullAccess, actingPerson, go, openFn, today } = useApp();
+    const { ds, adapter, actions, adminUi, fullAccess, actingPerson, go, openFn, today, ensureText } = useApp();
     const visible = useVisibleDeadlines();
     const ed = useEditor(f, false);
     const editing = ed.mode === "edit";
@@ -249,7 +384,7 @@
     const canEditDl = adminUi && typeof adapter.saveDeadline === "function";
     const [editingDl, setEditingDl] = useState(null); // a deadline, "new", or null
 
-    const sorted = useMemo(() => [...ds.fns].sort(byName), []);
+    const sorted = useMemo(() => [...ds.fns].sort(byName), [ds]);
     const idx = sorted.indexOf(f);
     const owns = functionsFor(actingPerson, ds.fns).includes(f);
     const showRisk = fullAccess || owns;
@@ -262,6 +397,11 @@
       .sort((a, b) => riskRank(a.displayRisk) - riskRank(b.displayRisk) || a.name.localeCompare(b.name)).slice(0, 4);
     const inTopic = ds.fns.filter(x => String(x.topicId) === String(f.topicId)).length;
     const d = ed.d;
+    /* the edit form's description, reporting requirement and deadline
+       narrative: the matrix loads without them, so they are read for an
+       administrator, and Edit waits for them */
+    const needText = adminUi && !f.hasText && !!ensureText;
+    useEffect(() => { if (needText) ensureText([f.id]).catch(() => {}); }, [needText, f]);
 
     /* after a flag, a gap or a cleared flag is saved, the page loads again */
     const again = async () => { await toastDrawn(); openFn(f); };
@@ -296,45 +436,49 @@
       $("cm-fd-title").textContent = editing ? "Editing - " + (d.name || f.name) : f.name;
       $("cm-fd-read").hidden = editing;
       $("cm-fd-edit").hidden = !editing;
-      const rel = $("cm-fd-related");
-      if (rel) rel.hidden = editing;
+      /* the parts drawn from the data: shown once it is in */
+      const open = gs.filter(g => g.open).length;
+      $("cm-fd-gapbadge").hidden = !open;
+      const og = $("cm-fd-opengaps");
+      og.querySelector(".gapbadge").hidden = !open; og.querySelector(".sub").hidden = !!open;
+      const rv = $("cm-fd-review");
+      rv.querySelector(".flagb").hidden = !flag; rv.querySelector(".sub").hidden = !!flag;
+      $("cm-fd-flagb").hidden = !flag;
+      $("cm-fd-flagnote").hidden = !flag;
+      const statLinks = f.links.some(l => STATUTE_TYPES.includes(l.type)), resLinks = f.links.some(l => RESOURCE_TYPES.includes(l.type));
+      $("cm-fd-statlinks-dt").hidden = !statLinks; $("cm-fd-statlinks").hidden = !statLinks;
+      $("cm-fd-reslinks").hidden = !resLinks;
+      const none = $("cm-fd-resnone");
+      if (none) none.hidden = resLinks;
+      const gh = $("cm-fd-gaps");
+      gh.hidden = false; slot(gh, "list").hidden = !gs.length; slot(gh, "empty").hidden = !!gs.length;
+      $("cm-fd-related").hidden = editing || !related.length;
+      $("cm-fd-related").querySelector(".rail-rel.all").hidden = !(inTopic > related.length + 1);
       /* Previous and Next record: every function by name, as live */
       const step = $("cm-fd-step");
       const prev = step.querySelector("[data-step=prev]"), next = step.querySelector("[data-step=next]");
       prev.dataset.id = idx > 0 ? sorted[idx - 1].id : ""; prev.disabled = idx <= 0;
       next.dataset.id = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1].id : ""; next.disabled = idx < 0 || idx >= sorted.length - 1;
       /* dates */
-      const at = $("cm-fd-flagat");
-      if (at) at.textContent = flag && flag.at ? " on " + fmtDate(flag.at) : "";
-      document.querySelectorAll("[data-cm-gapdates]").forEach(el => {
-        const g = gs.find(x => lc(x.id) === lc(el.dataset.cmGapdates));
-        const parts = g ? [g.opened && "Opened " + fmtDate(g.opened), g.closed && "closed " + fmtDate(g.closed)].filter(Boolean) : [];
-        el.textContent = parts.join(" · ");
-        el.hidden = !parts.length;
-      });
+      $("cm-fd-flagat").textContent = flag && flag.at ? " on " + fmtDate(flag.at) : "";
       /* Next deadline: the script draws it, in place of what Liquid wrote */
       document.querySelectorAll("#cm-fd-nextdue [data-cm-liquid]").forEach(n => n.remove());
       $("cm-fd-reviewed").textContent = f.lastReviewed ? fmtDate(f.lastReviewed) : "Not recorded";
       $("cm-fd-narrative").style.marginBottom = dls.length ? "var(--s-3)" : "0";
       $("cm-fd-deadlines").hidden = !dls.length;
       $("cm-fd-dladd").hidden = !canEditDl;
-      const clear = $("cm-fd-flagclear");
-      if (clear) clear.hidden = !adminUi;
+      $("cm-fd-flagclear").hidden = !adminUi;
       /* administrators manage the people with the shared editors, in place of what Liquid drew */
       $("cm-fd-chain").hidden = adminUi;
       $("cm-fd-gc").hidden = adminUi;
       $("cm-fd-support").hidden = adminUi || !f.chain.support.length;
     });
 
-    /* the related functions, again from the data, when the order differs from what Liquid drew */
-    const relIds = related.map(x => lc(x.id)).join(",");
-    const liquidRel = useMemo(() => [...document.querySelectorAll("#cm-fd-related [data-cm-fn]")].map(b => lc(b.dataset.cmFn)).join(","), []);
-    const redrawRel = relIds !== liquidRel && !!$("cm-fd-related");
+    /* the parts from other tables, drawn again when the data changes; then the photos */
     useEffect(() => {
-      if (redrawRel) document.querySelectorAll("#cm-fd-related > .rail-rel").forEach(b => { b.hidden = true; });
-    }, [redrawRel]);
-
-    useEffect(() => watchPhotos(adapter), [adapter]);
+      drawFromData(f, flag, gs, related, inTopic);
+      return watchPhotos(adapter);
+    }, [f, ds, adapter]);
 
     const dlCards = dls.map(x => {
       const st = dueState(x, today);
@@ -382,7 +526,7 @@
         <button className="button button-secondary-outline button-sm" onClick=${cancel}>Cancel</button>
         <div className="rail-sep" role="presentation"></div>
       <//>`}
-      ${adminUi && !editing && html`<button className="button button-secondary-outline button-sm" onClick=${startEdit}><${Icon} n="edit" s=${14} />Edit this record</button>`}
+      ${adminUi && !editing && html`<button className="button button-secondary-outline button-sm" disabled=${!f.hasText} onClick=${startEdit}><${Icon} n="edit" s=${14} />Edit this record</button>`}
       <button className=${"button button-secondary-outline button-sm" + (panel === "flag" ? " on" : "")} aria-pressed=${panel === "flag"} onClick=${() => setPanel(p => p === "flag" ? null : "flag")}><${Icon} n="flag" s=${14} />Flag for review</button>
       <button className=${"button button-warn-outline button-sm" + (panel === "gap" ? " on" : "")} aria-pressed=${panel === "gap"} onClick=${() => setPanel(p => p === "gap" ? null : "gap")}><${Icon} n="alert" s=${14} />Log a gap</button>
       <button className="button button-info-outline button-sm" onClick=${() => go("Deadlines")}><${Icon} n="calendar" s=${14} />See all deadlines</button>
@@ -392,14 +536,13 @@
       ${adminUi && !editing && html`<button className="button button-danger-outline button-sm" onClick=${() => setConfirmDel(true)}><${Icon} n="trash" s=${14} />Delete this function</button>`}
     <//>`;
 
-    const relCard = $("cm-fd-related");
     return html`<${React.Fragment}>
       ${createPortal(panels, $("cm-fd-panel"))}
       ${editing && createPortal(html`<${React.Fragment}>
         <div className="note" style=${ { marginBottom: "var(--s-4)" } }><b>Editing.</b> Deadlines read their owner and risk from this function, so they follow any change you save here.</div>
         ${ed.editor}
       <//>`, $("cm-fd-edit"))}
-      ${flag && adminUi && $("cm-fd-flagclear") && createPortal(html`<${Busy} busyKey=${"flag-" + flag.id} className="button button-secondary-outline button-sm" onClick=${clearFlag}><${Icon} n="check" s=${13} />Clear flag<//>`, $("cm-fd-flagclear"))}
+      ${flag && adminUi && createPortal(html`<${Busy} busyKey=${"flag-" + flag.id} className="button button-secondary-outline button-sm" onClick=${clearFlag}><${Icon} n="check" s=${13} />Clear flag<//>`, $("cm-fd-flagclear"))}
       ${canEditDl && createPortal(html`<button className="button button-secondary-outline button-sm" onClick=${() => setEditingDl("new")}><${Icon} n="plus" s=${14} />Add deadline</button>`, $("cm-fd-dladd"))}
       ${createPortal(dlCards, $("cm-fd-deadlines"))}
       ${createPortal(nextDue ? html`<span style=${ { fontWeight: 600, color: "var(--su-blue)", fontSize: "var(--text-sm)" } }>${fmtDate(nextDue.due)}</span>` : html`<span className="sub">None scheduled</span>`, $("cm-fd-nextdue"))}
@@ -407,11 +550,6 @@
       ${adminUi && createPortal(html`<${OwnershipChain} f=${f} admin=${true} />`, $("cm-fd-chain-live"))}
       ${adminUi && createPortal(html`<${CounselCard} f=${f} locked=${editing} />`, $("cm-fd-gc-live"))}
     ${adminUi && createPortal(html`<${SupportCard} f=${f} locked=${editing} />`, $("cm-fd-support-live"))}
-      ${redrawRel && relCard && createPortal(html`<${React.Fragment}>
-        ${related.map(x => html`<button key=${x.id} className="rail-rel" onClick=${() => openFn(x)}><span>${x.name}</span><${Risk} r=${x.displayRisk} /></button>`)}
-        ${inTopic > related.length + 1 && html`<button className="rail-rel all" onClick=${() => go("Functions", { filter: { area: String(f.topicId) } })}>
-          <span>All ${inTopic} in ${f.topic}</span><${Icon} n="arrow-right" s=${14} /></button>`}
-      <//>`, relCard)}
       ${confirmDel && html`<${Modal} onClose=${() => setConfirmDel(false)} size="sm" label="Delete this function?">
         <${ModalHead} onClose=${() => setConfirmDel(false)} eyebrow="Administrator" title="Delete this function?" sub=${f.name} />
         <div className="mbd">

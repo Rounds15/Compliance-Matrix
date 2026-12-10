@@ -66,8 +66,9 @@ test("server time: Compliance Functions and Function Detail at 368 and 736 funct
   assert.ok(a.functions.kb < 120, "Compliance Functions is " + a.functions.kb.toFixed(0) + " KB");
   /* Function Detail: nothing per function in the page, so twice the matrix is the same size */
   assert.ok(Math.abs(b.detail.kb - a.detail.kb) < 1, "Function Detail does not grow with the matrix: " + a.detail.kb.toFixed(1) + " KB, then " + b.detail.kb.toFixed(1) + " KB");
-  assert.match(b.detail.body, /All 61 in Area 5/, "the related functions' count");
+  assert.match(b.detail.body, /<h1 id="cm-fd-title">Function 5<\/h1>/, "the record");
+  assert.ok(!/All 61 in Area 5/.test(b.detail.body), "the related functions come from the shell's data, not the server");
   /* loose bounds on the mock's time (before this change: about 220 and 440 ms for Compliance Functions) */
   assert.ok(b.functions.ms < 150, "Compliance Functions took " + Math.round(b.functions.ms) + " ms at 736");
-  assert.ok(b.detail.ms < 200, "Function Detail took " + Math.round(b.detail.ms) + " ms at 736");
+  assert.ok(b.detail.ms < 60, "Function Detail took " + Math.round(b.detail.ms) + " ms at 736");
 });

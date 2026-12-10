@@ -245,18 +245,80 @@ await session("Liquid · New function (?new=1) for someone who is not an adminis
   assert.equal(await page.locator("#cm-fd-new #fd-name").count(), 0, "no form");
 });
 
-await session("Liquid · the page before any script: the record, nothing for administrators, no dates", { admin: true, noScript: true }, async ({ portal }) => {
+await session("Liquid · the page before any script: the record from one query, the loading message, nothing for administrators, no dates", { admin: true, noScript: true }, async ({ portal }) => {
+  const before = portal.fetchxml.length;
   const res = await fetch(portal.base + "/function/?id=" + G(201));
   const text = await res.text();
   const body = text.split('id="cm-root"')[1].replace(/<script[\s\S]*?<\/script>/g, "");
   assert.match(body, /<h1 id="cm-fd-title">Clery Act Annual Security Report<\/h1>/);
   assert.match(body, /Jeanne Clery Act/);
-  assert.match(body, /Grace Whitfield/);
+  assert.match(body, /id="cm-fd-loading"[\s\S]*?Loading the Compliance Matrix/, "the loading message");
+  /* the owners, gaps, flags, links and related functions come from the shell's data, not the server */
+  const outside = body.replace(/<template[\s\S]*?<\/template>/g, "");
+  assert.ok(!/Grace Whitfield/.test(outside), "no owner names from the server");
+  assert.ok(/<template id="cm-fd-t-person">/.test(body) && /<template id="cm-fd-t-gap">/.test(body), "the templates the script copies");
+  const qs = portal.fetchxml.slice(before).map(q => q.xml || q).filter(x => /su_compliancefunction|su_functionownership|su_compliancegap|su_functionflag|su_functionlink|su_counselassignment/.test(x));
+  assert.equal(qs.length, 1, "one query for the page: " + qs.length);
+  assert.match(qs[0], /<fetch count="1">/);
+  assert.ok(!/link-entity/.test(qs[0]), "no joins");
   assert.ok(!/Edit this record|Delete this function|Manage people|Add deadline/.test(body), "no administrators' parts");
   assert.ok(!/\b20\d\d-\d\d-\d\d\b|\d{1,2}\/\d{1,2}\/20\d\d/.test(body.replace(/data-[a-z-]+="[^"]*"/g, "").replace(/href="[^"]*"/g, "")), "Liquid writes no dates");
   /* the rating is in the page source, hidden on screen until the script decides (as live) */
   assert.match(body, /data-cm-risk hidden/);
 });
+
+await session("Liquid · the long text: the shell's read leaves it out; an administrator's Edit reads the record's, someone else reads none", { admin: true }, async ({ portal, open }) => {
+  const page = await openLiquid(open, portal, "?id=" + G(201));
+  const gets = () => portal.log.map(l => decodeURIComponent(l.api || "")).filter(a => a.startsWith("GET /_api/su_compliancefunctions"));
+  await page.waitForFunction(() => { const b = [...document.querySelectorAll(".fd button")].find(x => x.innerText.trim() === "Edit this record"); return b && !b.disabled; }, null, { timeout: 10000 });
+  const shell = gets().filter(a => a.includes("?$select=su_compliancefunctionid,su_name"));
+  assert.ok(shell.length && shell.every(a => !/su_description|su_reporting|su_deadlinenarrative/.test(a)), "the shell's read: " + shell[0]);
+  assert.ok(gets().includes("GET /_api/su_compliancefunctions(" + G(201) + ")?$select=su_compliancefunctionid,su_description,su_reporting,su_deadlinenarrative"), "one record's text: " + gets().join(" | "));
+  await page.locator(".fd button", { hasText: "Edit this record" }).click();
+  const row = portal.dv.su_compliancefunctions.find(r => r.su_compliancefunctionid === G(201));
+  assert.equal(await page.locator("#fd-description").inputValue(), row.su_description || "");
+  assert.equal(await page.locator("#fd-reporting").inputValue(), row.su_reporting || "");
+  assert.equal(await page.locator("#fd-deadline").inputValue(), row.su_deadlinenarrative || "");
+});
+
+await session("Liquid · the long text: someone who is not an administrator reads none of it", { admin: false }, async ({ portal, open }) => {
+  await openLiquid(open, portal, "?id=" + G(201));
+  assert.ok(!portal.log.some(l => /su_description/.test(decodeURIComponent(l.api || ""))), "no long text read");
+});
+
+await session("Header · early data: each of the shell's reads is made once (the header starts it, the page uses it); a fresh copy in the tab reads nothing; the tab icon", { admin: false }, async ({ portal, open }) => {
+  const reads = () => portal.log.map(l => decodeURIComponent(l.api || "")).filter(a => /^GET \/_api\/su_[a-z]+\?\$select=/.test(a) && !/su_description|\$skiptoken/.test(a));
+  const page = await openLiquid(open, portal, "?id=" + G(201));
+  const first = reads();
+  const tables = first.map(a => a.split("?")[0]);
+  assert.equal(tables.length, 10, "ten reads: " + tables.join(", "));
+  assert.equal(new Set(tables).size, 10, "each table once: " + tables.join(", "));
+  assert.ok(await page.evaluate(() => !!window.cmEarly && Object.keys(window.cmEarly).length === 0), "the page used each early read");
+  /* the next page in the same tab, within CacheMinutes: no reads at all */
+  await page.goto(portal.base + "/function/?id=" + G(202));
+  await loaded(page);
+  await page.waitForTimeout(300);
+  assert.equal(reads().length, 10, "no reads on the next page: " + reads().slice(10).join(", "));
+  assert.equal(await page.evaluate(() => window.cmEarly), undefined, "nothing started early");
+  /* the tab icon: in the head, and served */
+  const icon = await page.evaluate(() => { const l = document.head.querySelector('link[rel="icon"]'); return l && l.getAttribute("href"); });
+  assert.match(icon, /^\/cm-assets\/cm-favicon\.png\?v=test1$/);
+  const res = await fetch(portal.base + "/cm-assets/cm-favicon.png");
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("content-type"), "image/png");
+});
+
+await session("Liquid · the data cannot be loaded: the record stays, the message says so, with Try again", { admin: true, webApiOff: ["su_functionownership"] }, async ({ portal, open }) => {
+  const page = await open();
+  await page.goto(portal.base + "/function/?id=" + G(201));
+  await page.waitForSelector("#cm-fd-loading [data-cm-error]", { timeout: 20000 });
+  const text = await page.locator("#cm-fd-loading").innerText();
+  assert.match(text, /The matrix could not be loaded/);
+  assert.ok(!/Loading the Compliance Matrix/.test(text), "the loading message is replaced");
+  assert.ok(await page.locator("#cm-fd-loading button", { hasText: "Try again" }).isVisible());
+  assert.equal(await page.locator(".fd-head h1").innerText(), "Clery Act Annual Security Report", "Liquid's record is still there");
+  assert.ok(await page.locator("#cm-fd-chain").isHidden(), "no half-drawn structure");
+}, { allow: /su_functionownership|status of 404/ });
 
 await session("Liquid · a saved change: the page loads again, Liquid draws the record as saved, the toast stays", { admin: true }, async ({ portal, open }) => {
   const page = await openLiquid(open, portal, "?id=" + G(202));

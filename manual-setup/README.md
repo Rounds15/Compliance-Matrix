@@ -370,10 +370,11 @@ Notes) and save. A file is then served at `/<partial URL>` under Home, or
 | `cm-site.js` | `web-files/cm-site.js` | Home | the header's menus, phone menu and Search keys, on every page |
 | `cm-matrix.css` | `web-files/cm-matrix.css` | CM Assets | the stylesheet, every page, served at `/cm-assets/cm-matrix.css` |
 | `cm-block-s.png` | `web-files/cm-block-s.png` | Home | Block S |
+| `cm-favicon.png` | `web-files/cm-favicon.png` | CM Assets | the tab icon (the Block S, 64 pixels square), served at `/cm-assets/cm-favicon.png` |
 | `cm-wordmark-knockout.svg` | `web-files/cm-wordmark-knockout.svg` | Home | footer wordmark |
 | `sherman-sans-400.woff2`, `sherman-sans-400i.woff2`, `sherman-sans-700.woff2`, `sherman-sans-700i.woff2`, `sherman-serif-400.woff2`, `sherman-serif-400i.woff2`, `sherman-serif-700.woff2`, `sherman-serif-700i.woff2` | `web-files/` (same names) | Home | the brand fonts, eight web files |
 
-That is five code files plus ten font and image files. Only CSS web files
+That is five code files plus eleven font and image files. Only CSS web files
 under Home are added to the head, so the scripts, fonts and images stay
 under Home at the site root.
 
@@ -385,7 +386,8 @@ under Home at the site root.
    **Content-Type** is `text/javascript` or `application/javascript`.
    Browsers refuse to run a module served as anything else. Check
    `cm-vendor.js`, `cm-ui.js` and `/cm-assets/cm-matrix.css` (`text/css`) too.
-3. `/sherman-sans-400.woff2` and `/cm-block-s.png` download (not 404).
+3. `/sherman-sans-400.woff2`, `/cm-block-s.png` and
+   `/cm-assets/cm-favicon.png` download (not 404).
 4. On any page, DevTools > Network, filter `cm-matrix`, reload: one row,
    `/cm-assets/cm-matrix.css?v=<AssetVersion>`. In Elements, the page
    head has no `cm-matrix.css` link of its own.
@@ -612,19 +614,23 @@ rail's labels). Keep the ids, class names and `data-` attributes: the
 script reads them.
 
 Liquid draws the record: the breadcrumb, the navy header, the governing
-statute and links, the obligation, the reporting requirement, the
-deadline narrative, the accountability structure, the gap history, the
-university resource, and the rail's record status, General Counsel,
-Support and related functions. The script adds what depends on the
-viewer or on dates, and what you click: the rating, the deadlines and
-Next deadline, the dates on the flag, the gaps and Last reviewed, Take
-action, Complete? and Reverse, Previous and Next record, the
-administrators' controls, Edit, and New function (`?new=1`).
+statute, the obligation, the reporting requirement, the deadline
+narrative and the record's own university resource. The script fills
+the rest from the data the shell loads, using the page copy's
+`<template>` elements and hidden parts for the markup and wording:
+Previous and Next record, the open gap and flag badges, the flag note,
+the additional links, the accountability structure, the gap history, the
+rail's Open gaps and Under review, General Counsel, Support and the
+related functions. It also adds what depends on the viewer or on dates,
+and what you click: the rating, the deadlines and Next deadline, the
+dates on the flag, the gaps and Last reviewed, Take action, Complete?
+and Reverse, the administrators' controls, Edit, and New function
+(`?new=1`). Until the data arrives, "Loading the Compliance Matrix"
+shows in place of the accountability structure.
 
-The page reads seven tables with fetchxml: Compliance Function, Compliance
-Directory, Function Ownership, Counsel Assignment, Compliance Gap,
-Function Flag and Function Link. The table permissions in step 1 cover
-them; **no new permission or site setting is needed.**
+The page reads one table with fetchxml: Compliance Function, the one
+record (no joins). The table permissions in step 1 cover it; **no new
+permission or site setting is needed.**
 
 **How to check page 12, on the preview site**, signed in as an
 administrator:
@@ -859,6 +865,23 @@ that need sign-off before live are marked.
   with no element moving more than 2px against live's sizes; a size the
   scale does not have keeps its exact value as a `calc()` of tokens.
   **Needs sign-off before live.**
+- **Load time: the matrix loads without the long text.** The shell's read
+  of the functions leaves out each one's description, reporting
+  requirement and deadline narrative (about two thirds of that read).
+  Function Detail draws them with Liquid; its edit form, the printable
+  summary of one function or of a person with details, and Reports' Full
+  matrix download read them when needed. Live reads them for every
+  function on every load.
+- **Load time: the data starts loading with the page.** The header starts
+  the shell's Web API reads as soon as it arrives, while the page's
+  scripts download, and the page uses those reads in place of its own.
+  It skips this when the browser tab already has a fresh copy of the data
+  (`ComplianceMatrix/CacheMinutes`) or when
+  `ComplianceMatrix/Dataverse/EntitySets` is set. Live starts reading
+  once its script has loaded.
+- **New feature: the tab icon** is the Block S (web file `cm-favicon.png`
+  under CM Assets). Live's site has none, so browsers ask for
+  `/favicon.ico` and get "not found". **New feature.**
 - **The navy strip at 1000px and narrower** wraps onto a second line when
   View as and your name do not fit, and your name's menu opens from the
   strip's right edge. Live's strip scrolls sideways inside itself at
@@ -965,10 +988,24 @@ that need sign-off before live are marked.
   row under Governing statute ("Not recorded" when blank). Administrators
   set it in Edit and New function. Live's page does not read the column.
   **New feature.**
-- **Load time:** the related functions in the rail come from a query for
-  the function's own risk area, and Previous and Next from a list of ids
-  alone, so the server's wait grows much less with the number of
-  functions. What the page shows is unchanged.
+- **Load time:** the server reads the one record (one query, no joins)
+  and draws its header, statute, obligation, reporting requirement,
+  deadline narrative and own resource link. The script fills the rest
+  from the data the shell already loads, with the markup and wording in
+  the page copy (its `<template>` elements and hidden parts): Previous
+  and Next, the open gap and flag badges, the flag note, the additional
+  links, the accountability structure, the gap history, the rail's Open
+  gaps and Under review, General Counsel, Support and the related
+  functions. Until the data arrives, "Loading the Compliance Matrix"
+  shows in place of the accountability structure; if it cannot be
+  loaded, "The matrix could not be loaded" with Try again. Live draws
+  the whole page at once from its data. What the page shows once loaded
+  is unchanged.
+- **Edit this record waits for the record's text.** The matrix loads
+  without each function's description, reporting requirement and
+  deadline narrative (see Site-wide), so for an administrator the page
+  reads this record's three fields, and Edit this record is unavailable
+  for the moment that takes.
 - **Previous and Next record** step through the functions in name order, as
   live does (live sorts all functions by name; the canvas app has only
   Back). They do not follow the filtered list on Compliance Functions.
@@ -1048,7 +1085,9 @@ that need sign-off before live are marked.
 - **The tab is in the address** (`?tab=data`, `?tab=export`). Live keeps
   it only while the screen is open. **Needs sign-off before live.**
 - The Download buttons show as unavailable for a moment while the data
-  loads.
+  loads. Full matrix also reads each function's description, reporting
+  requirement and deadline narrative when clicked (the matrix loads
+  without them), so it is unavailable for the moment that takes.
 
 ### Flagged for Review
 

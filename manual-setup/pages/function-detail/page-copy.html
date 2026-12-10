@@ -3,25 +3,31 @@
      function). Paste into Edit code > the page's .webpage.copy.html,
      replacing the starter content.
 
-     Liquid draws the record on the server: the breadcrumb with Previous and
-     Next record, the navy header, the governing statute, the obligation,
-     the reporting requirement, the deadline narrative, the accountability
-     structure, the gap history, the university resource, and the rail's
-     record status, General Counsel, Support and related functions. A
-     missing or unknown ID shows "That function is not in the matrix".
+     Liquid reads one record on the server and draws it: the breadcrumb,
+     the navy header, the governing statute, the obligation, the reporting
+     requirement, the deadline narrative and the record's own university
+     resource. A missing or unknown ID shows "That function is not in the
+     matrix".
 
-     The page's custom JavaScript adds what depends on the viewer or on
-     dates, and what you click: the risk rating (shown in Admin view and to
-     the function's own people), the deadlines with their dates and
-     Complete? / Reverse, Next deadline, the dates on flags and gaps, Take
-     action (Edit, Flag for review, Log a gap, Add to my calendar, Mark
-     complete for this cycle, Delete), Manage people, Clear flag, Add
-     deadline, View as, and the whole New function form.
+     The page's custom JavaScript fills the rest from the data the shell
+     already loads, using the markup and wording below (the <template>
+     elements and the parts marked hidden): Previous and Next record, the
+     open gap and flag badges, the flag note, the additional links, the
+     accountability structure, the gap history, the rail's open gaps and
+     under review, General Counsel, Support and the related functions. It
+     also adds what depends on the viewer or on dates, and what you click:
+     the risk rating, the deadlines, Next deadline, Take action, Manage
+     people, Clear flag, Add deadline, View as, and the New function form.
+     Until the data arrives, "Loading the Compliance Matrix" shows in place
+     of the accountability structure.
 
-     Edit the wording here. Keep the ids, the class names and the data-
-     attributes: the script reads them. Edit this page only with Edit code
-     (VS Code for the Web), and check it on the preview site: Design
-     Studio's canvas shows only the header and footer for this page. -->
+     Edit the wording here, including the data-one, data-many, data-text,
+     data-title and data-subject attributes ({n}, {name}, {role} and {sub}
+     are filled in by the script). Keep the ids, the class names and the
+     data- attributes: the script reads them. Edit this page only with
+     Edit code (VS Code for the Web), and check it on the preview site:
+     Design Studio's canvas shows only the header and footer for this
+     page. -->
 {% comment %} ---- the function's ID from the address: a GUID, with or without braces; anything else is "not in the matrix" ---- {% endcomment %}
 {% assign cm_fid = request.params.id | default: "" | downcase | remove: "{" | remove: "}" | strip %}
 {% assign cm_rest = cm_fid | remove: "0" | remove: "1" | remove: "2" | remove: "3" | remove: "4" | remove: "5" | remove: "6" | remove: "7" | remove: "8" | remove: "9" | remove: "a" | remove: "b" | remove: "c" | remove: "d" | remove: "e" | remove: "f" | remove: "-" %}
@@ -30,7 +36,7 @@
 {% assign cm_new = false %}{% if request.params.new == "1" %}{% assign cm_new = true %}{% endif %}
 {% assign cm_f = nil %}
 {% if cm_idok and cm_new == false %}
-{% comment %} ---- the function, with the three fixed owner lookups (used only when the Accountability Structure has no one in that role) ---- {% endcomment %}
+{% comment %} ---- the function: the one query this page makes. The owners, gaps, flags, links and related functions come from the shell's data. ---- {% endcomment %}
 {% fetchxml cm_q %}
 <fetch count="1">
   <entity name="su_compliancefunction">
@@ -52,18 +58,6 @@
     <filter>
       <condition attribute="su_compliancefunctionid" operator="eq" value="{{ cm_fid }}" />
     </filter>
-    <link-entity name="su_compliancedirectory" from="su_compliancedirectoryid" to="su_executiveowner" alias="ex" link-type="outer">
-      <attribute name="su_compliancedirectoryid" /><attribute name="su_name" /><attribute name="su_email" /><attribute name="su_jobtitle" /><attribute name="su_unit" /><attribute name="su_phone" /><attribute name="su_location" />
-      <filter type="or"><condition attribute="su_active" operator="eq" value="1" /><condition attribute="su_active" operator="null" /></filter>
-    </link-entity>
-    <link-entity name="su_compliancedirectory" from="su_compliancedirectoryid" to="su_unitowner" alias="uo" link-type="outer">
-      <attribute name="su_compliancedirectoryid" /><attribute name="su_name" /><attribute name="su_email" /><attribute name="su_jobtitle" /><attribute name="su_unit" /><attribute name="su_phone" /><attribute name="su_location" />
-      <filter type="or"><condition attribute="su_active" operator="eq" value="1" /><condition attribute="su_active" operator="null" /></filter>
-    </link-entity>
-    <link-entity name="su_compliancedirectory" from="su_compliancedirectoryid" to="su_complianceowner" alias="co" link-type="outer">
-      <attribute name="su_compliancedirectoryid" /><attribute name="su_name" /><attribute name="su_email" /><attribute name="su_jobtitle" /><attribute name="su_unit" /><attribute name="su_phone" /><attribute name="su_location" />
-      <filter type="or"><condition attribute="su_active" operator="eq" value="1" /><condition attribute="su_active" operator="null" /></filter>
-    </link-entity>
   </entity>
 </fetch>
 {% endfetchxml %}
@@ -82,7 +76,6 @@
     <p class="sub" style="margin-top:calc(var(--s-1) * 1.5)">It may have been deleted, or the link is from another environment.</p>
     <button type="button" class="button button-secondary" style="margin-top:var(--s-4)" data-cm-go="/browse/functions/">Browse functions</button></div></div>
 {% else %}
-{% comment %} ---- the rest of what the page reads. Table permissions apply to each query, as they do to the Web API. ---- {% endcomment %}
 {% assign cm_name = cm_f.su_name | default: "Untitled function" %}
 {% assign cm_topic = cm_f.su_riskarea.name | default: "No risk area" %}
 {% assign cm_area = cm_f.su_domain.name | default: "No domain" %}
@@ -90,121 +83,6 @@
 {% comment %} the governing body: Federal, State or Other; "" when none is recorded (a new feature) {% endcomment %}
 {% assign cm_gov = "" %}{% if cm_f.su_governingbody %}{% assign cm_gov = cm_f.su_governingbody.label %}{% endif %}
 {% assign cm_risk = "Unrated" %}{% if cm_f.su_assessedrisk %}{% assign cm_risk = cm_f.su_assessedrisk.label %}{% elsif cm_f.su_risk %}{% assign cm_risk = cm_f.su_risk.label %}{% endif %}
-{% assign cm_handrisk = "Unrated" %}{% if cm_f.su_risk %}{% assign cm_handrisk = cm_f.su_risk.label %}{% endif %}
-{% comment %} every function by name, for Previous / Next record: the id alone {% endcomment %}
-{% fetchxml cm_all %}
-<fetch>
-  <entity name="su_compliancefunction">
-    <attribute name="su_compliancefunctionid" />
-    <order attribute="su_name" />
-  </entity>
-</fetch>
-{% endfetchxml %}
-{% comment %} the functions in the same risk area (or with none, when this one has none), for the related functions and their count {% endcomment %}
-{% fetchxml cm_same %}
-<fetch>
-  <entity name="su_compliancefunction">
-    <attribute name="su_compliancefunctionid" />
-    <attribute name="su_name" />
-    <attribute name="su_risk" />
-    <attribute name="su_assessedrisk" />
-    <filter>
-      {% if cm_topicid != "" %}<condition attribute="su_riskarea" operator="eq" value="{{ cm_topicid }}" />{% else %}<condition attribute="su_riskarea" operator="null" />{% endif %}
-    </filter>
-    <order attribute="su_name" />
-  </entity>
-</fetch>
-{% endfetchxml %}
-{% comment %} the Accountability Structure: one row per person and role, with the person's directory entry {% endcomment %}
-{% fetchxml cm_own %}
-<fetch>
-  <entity name="su_functionownership">
-    <attribute name="su_role" />
-    <attribute name="su_subrole" />
-    <filter>
-      <condition attribute="su_function" operator="eq" value="{{ cm_fid }}" />
-    </filter>
-    <link-entity name="su_compliancedirectory" from="su_compliancedirectoryid" to="su_person" alias="p">
-      <attribute name="su_compliancedirectoryid" /><attribute name="su_name" /><attribute name="su_email" /><attribute name="su_jobtitle" /><attribute name="su_unit" /><attribute name="su_phone" /><attribute name="su_location" />
-      <filter type="or"><condition attribute="su_active" operator="eq" value="1" /><condition attribute="su_active" operator="null" /></filter>
-    </link-entity>
-  </entity>
-</fetch>
-{% endfetchxml %}
-{% comment %} General Counsel by risk area, and the default, for a function with no General Counsel of its own {% endcomment %}
-{% fetchxml cm_counsel %}
-<fetch>
-  <entity name="su_counselassignment">
-    <attribute name="su_riskarea" />
-    <attribute name="su_isdefault" />
-    <link-entity name="su_compliancedirectory" from="su_compliancedirectoryid" to="su_attorney" alias="p">
-      <attribute name="su_compliancedirectoryid" /><attribute name="su_name" /><attribute name="su_email" /><attribute name="su_jobtitle" /><attribute name="su_unit" /><attribute name="su_phone" /><attribute name="su_location" />
-      <filter type="or"><condition attribute="su_active" operator="eq" value="1" /><condition attribute="su_active" operator="null" /></filter>
-    </link-entity>
-  </entity>
-</fetch>
-{% endfetchxml %}
-{% fetchxml cm_gaps %}
-<fetch>
-  <entity name="su_compliancegap">
-    <attribute name="su_name" />
-    <attribute name="su_status" />
-    <attribute name="su_severity" />
-    <attribute name="su_note" />
-    <attribute name="su_closenote" />
-    <attribute name="su_compliancegapid" />
-    <filter>
-      <condition attribute="su_function" operator="eq" value="{{ cm_fid }}" />
-    </filter>
-    <order attribute="su_openeddate" descending="true" />
-  </entity>
-</fetch>
-{% endfetchxml %}
-{% comment %} open flags (not Cleared, 100000051); the page shows the first {% endcomment %}
-{% fetchxml cm_flags %}
-<fetch>
-  <entity name="su_functionflag">
-    <attribute name="su_reason" />
-    <attribute name="su_respondentemail" />
-    <filter>
-      <condition attribute="su_function" operator="eq" value="{{ cm_fid }}" />
-      <filter type="or">
-        <condition attribute="su_status" operator="ne" value="100000051" />
-        <condition attribute="su_status" operator="null" />
-      </filter>
-    </filter>
-    <link-entity name="su_compliancedirectory" from="su_compliancedirectoryid" to="su_flaggedby" alias="by" link-type="outer">
-      <attribute name="su_name" />
-    </link-entity>
-  </entity>
-</fetch>
-{% endfetchxml %}
-{% fetchxml cm_links %}
-<fetch>
-  <entity name="su_functionlink">
-    <attribute name="su_name" />
-    <attribute name="su_url" />
-    <attribute name="su_linktype" />
-    <filter>
-      <condition attribute="su_function" operator="eq" value="{{ cm_fid }}" />
-    </filter>
-    <order attribute="su_sortorder" />
-    <order attribute="su_name" />
-  </entity>
-</fetch>
-{% endfetchxml %}
-{% comment %} ---- Previous / Next record: the functions in name order ---- {% endcomment %}
-{% comment %} one pass, on one line so it adds no blank lines to the page {% endcomment %}
-{% assign cm_prev = "" %}{% assign cm_next = "" %}{% assign cm_last = "" %}{% assign cm_found = false %}{% assign cm_myid = cm_f.su_compliancefunctionid %}
-{% for x in cm_all.results.entities %}{% if cm_found and cm_next == "" %}{% assign cm_next = x.su_compliancefunctionid %}{% endif %}{% if x.su_compliancefunctionid == cm_myid %}{% assign cm_found = true %}{% assign cm_prev = cm_last %}{% endif %}{% assign cm_last = x.su_compliancefunctionid %}{% endfor %}
-{% assign cm_intopic = cm_same.results.entities | size %}
-{% comment %} ---- the flag, the open gaps and the links ---- {% endcomment %}
-{% assign cm_flag = cm_flags.results.entities | first %}
-{% assign cm_gapcount = cm_gaps.results.entities | size %}
-{% assign cm_open = 0 %}{% for g in cm_gaps.results.entities %}{% if g.su_status == nil or g.su_status.value != 100000021 %}{% assign cm_open = cm_open | plus: 1 %}{% endif %}{% endfor %}
-{% assign cm_statlinks = 0 %}{% assign cm_reslinks = 0 %}
-{% for l in cm_links.results.entities %}{% assign cm_lt = l.su_linktype.label | default: "" %}{% if cm_lt == "Statute" or cm_lt == "Regulation" %}{% assign cm_statlinks = cm_statlinks | plus: 1 %}{% elsif cm_lt == "Guidance" or cm_lt == "SU Resource" %}{% assign cm_reslinks = cm_reslinks | plus: 1 %}{% endif %}{% endfor %}
-{% assign cm_chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz" %}
 <div class="fd">
     <div class="fd-crumb">
       <div class="wrap fd-crumb-in">
@@ -213,9 +91,10 @@
         <button type="button" class="crumb-link" data-cm-go="/browse/functions/?area={{ cm_topicid }}">{{ cm_topic | escape }}</button>
         <span class="crumb-sep">/</span>
         <span class="crumb-here">{{ cm_name | escape }}</span>
+        {% comment %} the script turns these on once it knows the functions in name order {% endcomment %}
         <div class="fd-step" id="cm-fd-step">
-          <button type="button" class="button button-ghost button-sm" data-step="prev" data-id="{{ cm_prev }}"{% if cm_prev == "" %} disabled{% endif %}>Previous</button>
-          <button type="button" class="button button-ghost button-sm" data-step="next" data-id="{{ cm_next }}"{% if cm_next == "" %} disabled{% endif %}>Next record</button>
+          <button type="button" class="button button-ghost button-sm" data-step="prev" data-id="" disabled>Previous</button>
+          <button type="button" class="button button-ghost button-sm" data-step="next" data-id="" disabled>Next record</button>
         </div>
       </div>
     </div>
@@ -229,8 +108,8 @@
           <span class="risk {{ cm_risk | escape }}" data-cm-risk hidden>{% if cm_risk == "Unrated" %}Not rated{% else %}{{ cm_risk | escape }}{% endif %}</span>
           <span class="fd-chip fd-gov" id="cm-fd-govchip"{% if cm_gov == "" %} hidden{% endif %}>{{ cm_gov | escape }}</span>
           <span class="fd-chip" id="cm-fd-statchip"{% if cm_f.su_statute == nil or cm_f.su_statute == "" %} hidden{% endif %}>{{ cm_f.su_statute | escape }}</span>
-          {% if cm_open > 0 %}<span class="gapbadge">{{ cm_open }} open {% if cm_open == 1 %}gap{% else %}gaps{% endif %}</span>{% endif %}
-          {% if cm_flag %}<span class="flagb"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h9l-1 3h6l-1.5 5H21l-2 5H5"></path></svg>Flagged for review</span>{% endif %}
+          <span class="gapbadge" id="cm-fd-gapbadge" data-one="open gap" data-many="open gaps" hidden></span>
+          <span class="flagb" id="cm-fd-flagb" hidden><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h9l-1 3h6l-1.5 5H21l-2 5H5"></path></svg>Flagged for review</span>
         </div>
       </div>
     </div>
@@ -241,11 +120,10 @@
       <main class="fd-main">
         <div id="cm-fd-edit" hidden></div>
         <div id="cm-fd-read">
-        {% if cm_flag %}{% assign cm_by = cm_flag['by.su_name'] | default: cm_flag.su_respondentemail | default: "Unknown" %}
-        <div class="note fd-flagnote" id="cm-fd-flagnote">
-          <b>Flagged for review</b> by {{ cm_by | escape }}<span id="cm-fd-flagat"></span>: {{ cm_flag.su_reason | escape }}
+        <div class="note fd-flagnote" id="cm-fd-flagnote" hidden>
+          <b>Flagged for review</b> by <span data-f="by"></span><span id="cm-fd-flagat"></span>: <span data-f="reason"></span>
           <div id="cm-fd-flagclear" style="margin-top:var(--s-2)" hidden></div>
-        </div>{% endif %}
+        </div>
 
         <div class="fldg"><div class="lb">Governing statute<span class="rule"></span></div>
           <dl class="kv">
@@ -253,9 +131,8 @@
             <dt>Statute</dt><dd>{% if cm_f.su_statute and cm_f.su_statute != "" %}{{ cm_f.su_statute | escape }}{% else %}<span class="sub">Not recorded</span>{% endif %}</dd>
             <dt>Citation</dt><dd>{% if cm_f.su_citation and cm_f.su_citation != "" %}{{ cm_f.su_citation | escape }}{% else %}<span class="sub">Not recorded</span>{% endif %}</dd>
             <dt>Reference</dt><dd>{% if cm_f.su_statuteurl and cm_f.su_statuteurl != "" %}<a href="{{ cm_f.su_statuteurl | escape }}" target="_blank" rel="noopener">{{ cm_f.su_statuteurl | remove_first: "https://" | remove_first: "http://" | escape }} <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px" aria-hidden="true"><path d="M14 4h6v6M20 4l-8.5 8.5M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg></a>{% else %}<span class="sub">No link recorded</span>{% endif %}</dd>
-            {% if cm_statlinks > 0 %}<dt>Additional links</dt>
-            <dd><ul class="fd-links">{% for l in cm_links.results.entities %}{% assign cm_lt = l.su_linktype.label | default: "" %}{% if cm_lt == "Statute" or cm_lt == "Regulation" %}{% assign cm_lu = l.su_url | default: "" %}{% assign cm_lh = cm_lu | downcase | slice: 0, 8 %}{% assign cm_label = l.su_name | default: cm_lu %}
-              <li>{% if cm_lh == "https://" or cm_lh contains "http://" %}<a href="{{ cm_lu | escape }}" target="_blank" rel="noopener">{{ cm_label | escape }} <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px" aria-hidden="true"><path d="M14 4h6v6M20 4l-8.5 8.5M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg></a>{% else %}<span>{{ cm_label | escape }}</span>{% endif %}<span class="sub">{{ cm_lt }}</span></li>{% endif %}{% endfor %}</ul></dd>{% endif %}
+            <dt id="cm-fd-statlinks-dt" hidden>Additional links</dt>
+            <dd id="cm-fd-statlinks" hidden><ul class="fd-links"></ul></dd>
           </dl>
         </div>
         <div class="fldg"><div class="lb">What the obligation is<span class="rule"></span></div><p>{% if cm_f.su_description and cm_f.su_description != "" %}{{ cm_f.su_description | escape }}{% else %}<span class="sub">No description recorded.</span>{% endif %}</p></div>
@@ -267,83 +144,43 @@
           <div class="fd-cards" id="cm-fd-deadlines" hidden></div>
         </div>
 
+        {% comment %} ---- shown until the shell's data arrives; the script replaces it with the parts below ---- {% endcomment %}
+        <div class="fldg" id="cm-fd-loading" data-cm-liquid style="padding:var(--s-6) 0;text-align:center">
+          <span class="cm-spin" aria-hidden="true"></span>
+          <p class="sub" style="margin-top:var(--s-2)">Loading the Compliance Matrix</p>
+        </div>
+
         {% comment %} ---- the Accountability Structure: three tiers, each with its people; Support goes to the rail ---- {% endcomment %}
         <div id="cm-fd-chain-live"></div>
-        <div class="fldg" id="cm-fd-chain"><div class="lb">Accountability structure<span class="rule"></span></div>
+        <div class="fldg" id="cm-fd-chain" hidden><div class="lb">Accountability structure<span class="rule"></span></div>
           <div class="ochain tiers">
-{% assign cm_support = 0 %}
-{% assign cm_roles = "Executive Owner|Unit Owner|Compliance Owner|Support" | split: "|" %}
-{% for cm_role in cm_roles %}
-  {% case cm_role %}
-    {% when "Executive Owner" %}{% assign cm_k = "exec" %}{% assign cm_note = "Accountable at the cabinet level." %}{% assign cm_fixed = "ex" %}
-    {% when "Unit Owner" %}{% assign cm_k = "unit" %}{% assign cm_note = "Runs the obligation inside the unit." %}{% assign cm_fixed = "uo" %}
-    {% when "Compliance Owner" %}{% assign cm_k = "compliance" %}{% assign cm_note = "Does the work and files the record." %}{% assign cm_fixed = "co" %}
-    {% else %}{% assign cm_k = "support" %}{% assign cm_note = "Helps the owners carry out the obligation." %}{% assign cm_fixed = "" %}
-  {% endcase %}
-  {% comment %} this role's people: its rows, else the function's fixed owner lookup {% endcomment %}
-  {% assign cm_n = 0 %}{% for o in cm_own.results.entities %}{% if o.su_role.label == cm_role %}{% assign cm_n = cm_n | plus: 1 %}{% endif %}{% endfor %}
-  {% assign cm_usefixed = false %}{% if cm_n == 0 and cm_fixed != "" %}{% assign cm_fk = cm_fixed | append: ".su_compliancedirectoryid" %}{% if cm_f[cm_fk] %}{% assign cm_usefixed = true %}{% assign cm_n = 1 %}{% endif %}{% endif %}
-  {% if cm_usefixed %}{% assign cm_rows = cm_q.results.entities %}{% else %}{% assign cm_rows = cm_own.results.entities %}{% endif %}
-  {% capture cm_people %}
-  {% for o in cm_rows %}{% if cm_usefixed or o.su_role.label == cm_role %}
-    {% if cm_usefixed %}{% assign cm_pre = cm_fixed | append: "." %}{% assign cm_sub = "Primary" %}{% assign cm_row = cm_f %}{% else %}{% assign cm_pre = "p." %}{% assign cm_sub = o.su_subrole.label | default: "Primary" %}{% assign cm_row = o %}{% endif %}
-    {% assign cm_k1 = cm_pre | append: "su_compliancedirectoryid" %}{% assign cm_pid = cm_row[cm_k1] %}
-    {% assign cm_k1 = cm_pre | append: "su_name" %}{% assign cm_k2 = cm_pre | append: "su_email" %}{% assign cm_pn = cm_row[cm_k1] | default: cm_row[cm_k2] | default: "Unnamed" %}{% assign cm_pe = cm_row[cm_k2] | default: "" %}
-    {% assign cm_k1 = cm_pre | append: "su_jobtitle" %}{% assign cm_pt = cm_row[cm_k1] | default: "" %}
-    {% assign cm_k1 = cm_pre | append: "su_unit" %}{% assign cm_pu = cm_row[cm_k1] | default: "" %}
-    {% assign cm_k1 = cm_pre | append: "su_location" %}{% assign cm_pl = cm_row[cm_k1] | default: "" %}
-    {% assign cm_k1 = cm_pre | append: "su_phone" %}{% assign cm_pp = cm_row[cm_k1] | default: "" %}
-    {% comment %} the avatar: initials and a colour class from the name, as the script picks it (av-h0 to av-h7 in custom.css) {% endcomment %}
-    {% assign cm_w = cm_pn | split: " " %}{% assign cm_ini = cm_w.first | truncate: 1, "" %}{% if cm_w.size > 1 %}{% assign cm_l = cm_w.last | truncate: 1, "" %}{% assign cm_ini = cm_ini | append: cm_l %}{% endif %}
-    {% assign cm_c = cm_pn | truncate: 1, "" %}{% assign cm_pos = cm_chars | split: cm_c | first | size %}
-    {% if cm_pos < 10 %}{% assign cm_code1 = cm_pos | plus: 48 %}{% elsif cm_pos < 36 %}{% assign cm_code1 = cm_pos | plus: 55 %}{% else %}{% assign cm_code1 = cm_pos | plus: 61 %}{% endif %}
-    {% assign cm_hix = cm_pn | size | plus: cm_code1 | modulo: 8 %}
-            <div class="operson">
-              <div class="av av-h{{ cm_hix }}" data-cm-av data-person="{{ cm_pid }}" {% if cm_k == "support" %}style="width:30px;height:30px;font-size:var(--text-xs)"{% else %}style="width:40px;height:40px;font-size:var(--text-sm)"{% endif %} title="{{ cm_pn | escape }}">{{ cm_ini | upcase | escape }}</div>
-              <div class="operson-b">
-                <button type="button" class="operson-n linkish" data-cm-person="{{ cm_pid }}" title="Open {{ cm_pn | escape }} in the directory">{{ cm_pn | escape }}</button>
-                <div class="operson-r">{{ cm_role }} · {{ cm_sub | escape }}</div>
-                {% if cm_pt != "" %}<div class="operson-t">{{ cm_pt | escape }}</div>{% endif %}
-                {% if cm_pu != "" %}<div class="operson-u">{{ cm_pu | escape }}</div>{% endif %}
-                {% if cm_pl != "" %}<div class="operson-u">{{ cm_pl | escape }}</div>{% endif %}
-                {% if cm_pe != "" %}<a class="operson-e" href="mailto:{{ cm_pe | escape }}">{{ cm_pe | escape }}</a>{% endif %}
-                {% if cm_pp != "" %}<a class="operson-e" href="tel:{{ cm_pp | remove: " " | remove: "(" | remove: ")" | remove: "-" | remove: "." | remove: "/" | escape }}">{{ cm_pp | escape }}</a>{% endif %}
-              </div>
-            </div>
-  {% endif %}{% endfor %}
-  {% endcapture %}
-  {% if cm_k == "support" %}{% assign cm_support = cm_n %}{% assign cm_supportpeople = cm_people %}{% else %}
-            <section class="orole tier {{ cm_k }}">
+            <section class="orole tier exec" data-tier="exec">
               <header class="tier-h">
-                <div class="tier-ttl"><span class="orole-t">{{ cm_role }}</span> <span class="orole-n">{{ cm_n }} {% if cm_n == 1 %}person{% else %}people{% endif %}</span></div>
-                <div class="orole-note">{{ cm_note }}</div>
+                <div class="tier-ttl"><span class="orole-t">Executive Owner</span> <span class="orole-n" data-f="count" data-one="person" data-many="people"></span></div>
+                <div class="orole-note">Accountable at the cabinet level.</div>
               </header>
-              <div class="tier-people">
-                {% if cm_n > 0 %}{{ cm_people }}{% else %}<div class="oempty">Not assigned</div>{% endif %}
-              </div>
+              <div class="tier-people"><div class="oempty" data-f="empty">Not assigned</div></div>
             </section>
-  {% endif %}
-{% endfor %}
+            <section class="orole tier unit" data-tier="unit">
+              <header class="tier-h">
+                <div class="tier-ttl"><span class="orole-t">Unit Owner</span> <span class="orole-n" data-f="count" data-one="person" data-many="people"></span></div>
+                <div class="orole-note">Runs the obligation inside the unit.</div>
+              </header>
+              <div class="tier-people"><div class="oempty" data-f="empty">Not assigned</div></div>
+            </section>
+            <section class="orole tier compliance" data-tier="compliance">
+              <header class="tier-h">
+                <div class="tier-ttl"><span class="orole-t">Compliance Owner</span> <span class="orole-n" data-f="count" data-one="person" data-many="people"></span></div>
+                <div class="orole-note">Does the work and files the record.</div>
+              </header>
+              <div class="tier-people"><div class="oempty" data-f="empty">Not assigned</div></div>
+            </section>
           </div>
         </div>
 
-        <div class="fldg"><div class="lb">Gap history ({{ cm_gapcount }})<span class="rule"></span></div>
-          {% if cm_gapcount > 0 %}<div class="fd-cards">
-          {% for g in cm_gaps.results.entities %}
-            {% assign cm_gopen = true %}{% if g.su_status and g.su_status.value == 100000021 %}{% assign cm_gopen = false %}{% endif %}
-            {% assign cm_gstatus = "Open" %}{% if g.su_status %}{% assign cm_gstatus = g.su_status.label %}{% endif %}
-            {% assign cm_sev = cm_handrisk %}{% if g.su_severity %}{% assign cm_sev = g.su_severity.label %}{% endif %}
-            {% if cm_gopen %}{% case cm_sev %}{% when "Critical" %}{% assign cm_edge = "var(--crit)" %}{% when "High" %}{% assign cm_edge = "var(--high)" %}{% when "Moderate" %}{% assign cm_edge = "var(--cm-risk-moderate)" %}{% when "Medium" %}{% assign cm_edge = "var(--cm-risk-moderate)" %}{% when "Low" %}{% assign cm_edge = "var(--cm-risk-low)" %}{% when "Unrated" %}{% assign cm_edge = "var(--cm-neutral-270)" %}{% else %}{% assign cm_edge = "var(--high)" %}{% endcase %}{% else %}{% assign cm_edge = "var(--cm-risk-low)" %}{% endif %}
-            {% if cm_gopen %}{% assign cm_gtext = g.su_note | default: "" %}{% else %}{% assign cm_gtext = g.su_closenote | default: g.su_note | default: "" %}{% endif %}
-            <div class="gaprow" style="border-left-color:{{ cm_edge }}">
-              <div style="display:flex;gap:var(--s-2);align-items:center;flex-wrap:wrap">
-                <span class="pill {% if cm_gopen %}late{% else %}ok{% endif %}">{{ cm_gstatus | escape }}</span>
-                <span class="sub" data-cm-gapdates="{{ g.su_compliancegapid }}" hidden></span></div>
-              <div style="font-size:var(--text-sm);font-weight:600;color:var(--su-blue);margin-top:calc(var(--s-1) * 1.5)">{{ g.su_name | default: "Untitled gap" | escape }}</div>
-              {% if cm_gtext != "" %}<p style="font-size:var(--text-sm);color:var(--cm-neutral-280);margin-top:var(--s-1)">{{ cm_gtext | escape }}</p>{% endif %}
-            </div>
-          {% endfor %}
-          </div>{% else %}<div class="empty"><h3>No gaps recorded</h3><p style="color:var(--su-gray-mid)">Nothing has been logged against this function. Use "Log a gap" if you find something out of compliance.</p></div>{% endif %}
+        <div class="fldg" id="cm-fd-gaps" hidden><div class="lb"><span data-f="title" data-text="Gap history ({n})"></span><span class="rule"></span></div>
+          <div class="fd-cards" data-f="list" hidden></div>
+          <div class="empty" data-f="empty" hidden><h3>No gaps recorded</h3><p style="color:var(--su-gray-mid)">Nothing has been logged against this function. Use "Log a gap" if you find something out of compliance.</p></div>
         </div>
         <div class="fldg"><div class="lb">Syracuse University resource<span class="rule"></span></div>
           {% assign cm_ru = cm_f.su_resourceurl | default: "" %}{% assign cm_rl = cm_f.su_resourcelabel | default: "" %}
@@ -351,9 +188,9 @@
             <a href="{{ cm_ru | escape }}" target="_blank" rel="noopener" style="font-size:var(--text-sm);font-weight:600">{% if cm_rl != "" %}{{ cm_rl | escape }}{% else %}{{ cm_ru | remove_first: "https://" | remove_first: "http://" | escape }}{% endif %} <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px" aria-hidden="true"><path d="M14 4h6v6M20 4l-8.5 8.5M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg></a>
             <div class="sub" style="margin-top:calc(var(--s-1) * 0.75)">{{ cm_ru | remove_first: "https://" | remove_first: "http://" | escape }}</div>
           {% elsif cm_rl != "" %}<div style="font-size:var(--text-sm);font-weight:600">{{ cm_rl | escape }}</div>
-          {% elsif cm_reslinks == 0 %}<span class="sub">No university resource recorded.</span>{% endif %}
-          {% if cm_reslinks > 0 %}<div style="margin-top:{% if cm_ru != "" or cm_rl != "" %}var(--s-3){% else %}0{% endif %}"><ul class="fd-links">{% for l in cm_links.results.entities %}{% assign cm_lt = l.su_linktype.label | default: "" %}{% if cm_lt == "Guidance" or cm_lt == "SU Resource" %}{% assign cm_lu = l.su_url | default: "" %}{% assign cm_lh = cm_lu | downcase | slice: 0, 8 %}{% assign cm_label = l.su_name | default: cm_lu %}
-            <li>{% if cm_lh == "https://" or cm_lh contains "http://" %}<a href="{{ cm_lu | escape }}" target="_blank" rel="noopener">{{ cm_label | escape }} <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px" aria-hidden="true"><path d="M14 4h6v6M20 4l-8.5 8.5M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg></a>{% else %}<span>{{ cm_label | escape }}</span>{% endif %}<span class="sub">{{ cm_lt }}</span></li>{% endif %}{% endfor %}</ul></div>{% endif %}
+          {% else %}<span class="sub" id="cm-fd-resnone" hidden>No university resource recorded.</span>{% endif %}
+          {% comment %} Guidance and SU Resource links, from the script {% endcomment %}
+          <div id="cm-fd-reslinks" style="margin-top:{% if cm_ru != "" or cm_rl != "" %}var(--s-3){% else %}0{% endif %}" hidden><ul class="fd-links"></ul></div>
         </div>
         </div>
       </main>
@@ -363,9 +200,9 @@
           <div class="rail-t">Record status</div>
           <dl class="rail-kv">
             <dt data-cm-risk hidden>Risk rating</dt><dd data-cm-risk hidden><span class="risk {{ cm_risk | escape }}">{% if cm_risk == "Unrated" %}Not rated{% else %}{{ cm_risk | escape }}{% endif %}</span></dd>
-            <dt>Open gaps</dt><dd>{% if cm_open > 0 %}<span class="gapbadge">{{ cm_open }}</span>{% else %}<span class="sub">None</span>{% endif %}</dd>
+            <dt>Open gaps</dt><dd id="cm-fd-opengaps"><span class="gapbadge" hidden></span><span class="sub" hidden>None</span></dd>
             <dt>Next deadline</dt><dd id="cm-fd-nextdue"><span class="sub" data-cm-liquid>None scheduled</span></dd>
-            <dt>Under review</dt><dd>{% if cm_flag %}<span class="flagb"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h9l-1 3h6l-1.5 5H21l-2 5H5"></path></svg>Yes</span>{% else %}<span class="sub">No</span>{% endif %}</dd>
+            <dt>Under review</dt><dd id="cm-fd-review"><span class="flagb" hidden><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h9l-1 3h6l-1.5 5H21l-2 5H5"></path></svg>Yes</span><span class="sub" hidden>No</span></dd>
             <dt>Last reviewed</dt><dd class="sub" id="cm-fd-reviewed">Not recorded</dd>
           </dl>
         </div>
@@ -373,58 +210,62 @@
           <div class="rail-t">Take action</div>
           <div class="rail-acts" id="cm-fd-acts"></div>
         </div>
-        {% comment %} General Counsel: the function's own, else its risk area's, else the default {% endcomment %}
-        {% assign cm_gc = nil %}{% assign cm_gcpre = "p." %}
-        {% for o in cm_own.results.entities %}{% if cm_gc == nil and o.su_role.label == "General Counsel" %}{% assign cm_gc = o %}{% endif %}{% endfor %}
-        {% if cm_gc == nil %}{% assign cm_gcdefault = nil %}
-          {% for c in cm_counsel.results.entities %}{% assign cm_ca = c.su_riskarea.id | default: "" %}{% if cm_ca != "" and cm_ca == cm_topicid %}{% assign cm_gc = c %}{% endif %}{% if cm_gcdefault == nil and c.su_isdefault %}{% assign cm_gcdefault = c %}{% endif %}{% endfor %}
-          {% if cm_gc == nil %}{% assign cm_gc = cm_gcdefault %}{% endif %}
-        {% endif %}
-        {% comment %} administrators get the shared card instead (with Change), from the script {% endcomment %}
+        {% comment %} General Counsel: the function's own, else its risk area's, else the default. Administrators get the shared card instead (with Change), from the script. {% endcomment %}
         <div id="cm-fd-gc-live"></div>
-        <div class="rail-card gc" id="cm-fd-gc">
+        <div class="rail-card gc" id="cm-fd-gc" hidden>
           <div class="rail-t">Legal questions</div>
-          {% if cm_gc %}{% assign cm_pn = cm_gc['p.su_name'] | default: cm_gc['p.su_email'] | default: "Unnamed" %}{% assign cm_pe = cm_gc['p.su_email'] | default: "" %}{% assign cm_pp = cm_gc['p.su_phone'] | default: "" %}
-            {% assign cm_w = cm_pn | split: " " %}{% assign cm_ini = cm_w.first | truncate: 1, "" %}{% if cm_w.size > 1 %}{% assign cm_l = cm_w.last | truncate: 1, "" %}{% assign cm_ini = cm_ini | append: cm_l %}{% endif %}
-            {% assign cm_c = cm_pn | truncate: 1, "" %}{% assign cm_pos = cm_chars | split: cm_c | first | size %}
-            {% if cm_pos < 10 %}{% assign cm_code1 = cm_pos | plus: 48 %}{% elsif cm_pos < 36 %}{% assign cm_code1 = cm_pos | plus: 55 %}{% else %}{% assign cm_code1 = cm_pos | plus: 61 %}{% endif %}
-            {% assign cm_hix = cm_pn | size | plus: cm_code1 | modulo: 8 %}
-          <div class="gc-lede">General Counsel (Advisory) for this function. Reach out before responding to a regulator, signing an agreement, or interpreting the statute.</div>
-          <div style="display:flex;gap:var(--s-2);align-items:flex-start;margin-top:var(--s-3)">
-            <div class="av av-h{{ cm_hix }}" data-cm-av data-person="{{ cm_gc['p.su_compliancedirectoryid'] }}" style="width:40px;height:40px;font-size:var(--text-sm)" title="{{ cm_pn | escape }}">{{ cm_ini | upcase | escape }}</div>
+          <div class="gc-lede" data-gc="has">General Counsel (Advisory) for this function. Reach out before responding to a regulator, signing an agreement, or interpreting the statute.</div>
+          <div style="display:flex;gap:var(--s-2);align-items:flex-start;margin-top:var(--s-3)" data-gc="has">
+            <div class="av" data-cm-av data-person="" style="width:40px;height:40px;font-size:var(--text-sm)" title=""></div>
             <div style="min-width:0">
-              <div style="font-weight:700;color:var(--su-blue);font-size:var(--text-sm);line-height:1.3">{{ cm_pn | escape }}</div>
-              {% if cm_gc['p.su_jobtitle'] %}<div style="font-size:var(--text-sm);color:var(--cm-neutral-280);margin-top:calc(var(--s-1) * 0.75);line-height:1.35">{{ cm_gc['p.su_jobtitle'] | escape }}</div>{% endif %}
-              {% if cm_gc['p.su_unit'] %}<div style="font-size:var(--text-sm);color:var(--cm-neutral-280);margin-top:calc(var(--s-1) / 2);line-height:1.35">{{ cm_gc['p.su_unit'] | escape }}</div>{% endif %}
-              {% if cm_gc['p.su_location'] %}<div style="font-size:var(--text-sm);color:var(--cm-neutral-280);margin-top:calc(var(--s-1) / 2);line-height:1.35">{{ cm_gc['p.su_location'] | escape }}</div>{% endif %}
-              {% if cm_pe != "" %}<a href="mailto:{{ cm_pe | escape }}" style="font-size:var(--text-sm);display:block;margin-top:calc(var(--s-1) * 1.25);word-break:break-all">{{ cm_pe | escape }}</a>{% endif %}
-              {% if cm_pp != "" %}<a href="tel:{{ cm_pp | remove: " " | remove: "(" | remove: ")" | remove: "-" | remove: "." | remove: "/" | escape }}" style="font-size:var(--text-sm);display:block;margin-top:calc(var(--s-1) * 0.75)">{{ cm_pp | escape }}</a>{% endif %}
+              <div style="font-weight:700;color:var(--su-blue);font-size:var(--text-sm);line-height:1.3" data-f="n"></div>
+              <div style="font-size:var(--text-sm);color:var(--cm-neutral-280);margin-top:calc(var(--s-1) * 0.75);line-height:1.35" data-f="t"></div>
+              <div style="font-size:var(--text-sm);color:var(--cm-neutral-280);margin-top:calc(var(--s-1) / 2);line-height:1.35" data-f="u"></div>
+              <div style="font-size:var(--text-sm);color:var(--cm-neutral-280);margin-top:calc(var(--s-1) / 2);line-height:1.35" data-f="l"></div>
+              <a style="font-size:var(--text-sm);display:block;margin-top:calc(var(--s-1) * 1.25);word-break:break-all" data-f="e"></a>
+              <a style="font-size:var(--text-sm);display:block;margin-top:calc(var(--s-1) * 0.75)" data-f="ph"></a>
             </div></div>
-          {% if cm_pe != "" %}{% assign cm_subj = "Legal question: " | append: cm_name %}<a class="gc-esc" href="mailto:{{ cm_pe | escape }}?subject={{ cm_subj | url_escape }}">Email a question about this function</a>{% endif %}
-          {% else %}<div class="gc-lede">No General Counsel is assigned to this function yet.</div>{% endif %}
+          <a class="gc-esc" data-gc="has" data-f="esc" data-subject="Legal question: ">Email a question about this function</a>
+          <div class="gc-lede" data-gc="none">No General Counsel is assigned to this function yet.</div>
         </div>
         {% comment %} Support: shown when it has people (administrators also get Manage, from the script) {% endcomment %}
         <div id="cm-fd-support-live"></div>
-        <div class="rail-card support" id="cm-fd-support"{% if cm_support == 0 %} hidden{% endif %}>
-          <div class="rail-t">Support <span class="orole-n">{{ cm_support }} {% if cm_support == 1 %}person{% else %}people{% endif %}</span></div>
+        <div class="rail-card support" id="cm-fd-support" data-role="Support" hidden>
+          <div class="rail-t">Support <span class="orole-n" data-f="count" data-one="person" data-many="people"></span></div>
           <div class="gc-lede">Helps the owners carry out the obligation.</div>
-          <div class="sup-people">{% if cm_support > 0 %}{{ cm_supportpeople }}{% else %}<div class="oempty">Not assigned</div>{% endif %}</div>
+          <div class="sup-people"></div>
         </div>
         {% comment %} ---- related: up to four others in the same risk area, highest rating first, then by name ---- {% endcomment %}
-        {% assign cm_rel = 0 %}
-        {% comment %} the loops read only this risk area's functions, and sit on one line so they add no blank lines {% endcomment %}
-        {% assign cm_levels = "Critical|High|Moderate|Medium|Low|Unrated" | split: "|" %}
-        {% capture cm_related %}{% for cm_level in cm_levels %}{% for x in cm_same.results.entities %}{% assign cm_xr = "Unrated" %}{% if x.su_assessedrisk %}{% assign cm_xr = x.su_assessedrisk.label %}{% elsif x.su_risk %}{% assign cm_xr = x.su_risk.label %}{% endif %}{% if cm_rel < 4 and x.su_compliancefunctionid != cm_myid and cm_xr == cm_level %}{% assign cm_rel = cm_rel | plus: 1 %}
-          <button type="button" class="rail-rel" data-cm-fn="{{ x.su_compliancefunctionid }}"><span>{{ x.su_name | default: "Untitled function" | escape }}</span><span class="risk {{ cm_xr | escape }}">{% if cm_xr == "Unrated" %}Not rated{% else %}{{ cm_xr | escape }}{% endif %}</span></button>{% endif %}{% endfor %}{% endfor %}{% endcapture %}
-        {% if cm_rel > 0 %}{% assign cm_shown = cm_rel | plus: 1 %}
-        <div class="rail-card quiet" id="cm-fd-related">
+        <div class="rail-card quiet" id="cm-fd-related" hidden>
           <div class="rail-t">Related in {{ cm_topic | escape }}</div>
-          {{ cm_related }}
-          {% if cm_intopic > cm_shown %}<button type="button" class="rail-rel all" data-cm-go="/browse/functions/?area={{ cm_topicid }}"><span>All {{ cm_intopic }} in {{ cm_topic | escape }}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></button>{% endif %}
-        </div>{% endif %}
+          <button type="button" class="rail-rel all" data-cm-go="/browse/functions/?area={{ cm_topicid }}" hidden><span data-f="all" data-text="All {n} in {{ cm_topic | escape }}"></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></button>
+        </div>
       </aside>
     </div>
 </div>
+
+{% comment %} ---- the pieces the script copies, once per person, link, gap or related function ---- {% endcomment %}
+<template id="cm-fd-t-person"><div class="operson">
+  <div class="av" data-cm-av data-person="" style="width:40px;height:40px;font-size:var(--text-sm)" title=""></div>
+  <div class="operson-b">
+    <button type="button" class="operson-n linkish" data-f="name" data-cm-person="" data-title="Open {name} in the directory"></button>
+    <div class="operson-r" data-f="role" data-text="{role} · {sub}"></div>
+    <div class="operson-t" data-f="t"></div>
+    <div class="operson-u" data-f="u"></div>
+    <div class="operson-u" data-f="l"></div>
+    <a class="operson-e" data-f="e"></a>
+    <a class="operson-e" data-f="ph"></a>
+  </div>
+</div></template>
+<template id="cm-fd-t-link"><li><a target="_blank" rel="noopener" data-f="link"><span data-f="label"></span> <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px" aria-hidden="true"><path d="M14 4h6v6M20 4l-8.5 8.5M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg></a><span data-f="text"></span><span class="sub" data-f="type"></span></li></template>
+<template id="cm-fd-t-gap"><div class="gaprow">
+  <div style="display:flex;gap:var(--s-2);align-items:center;flex-wrap:wrap">
+    <span class="pill" data-f="status"></span>
+    <span class="sub" data-f="dates" hidden></span></div>
+  <div style="font-size:var(--text-sm);font-weight:600;color:var(--su-blue);margin-top:calc(var(--s-1) * 1.5)" data-f="title"></div>
+  <p style="font-size:var(--text-sm);color:var(--cm-neutral-280);margin-top:var(--s-1)" data-f="note"></p>
+</div></template>
+<template id="cm-fd-t-rel"><button type="button" class="rail-rel" data-cm-fn=""><span data-f="name"></span><span class="risk" data-f="risk" data-unrated="Not rated"></span></button></template>
 {% endif %}
   </div>
   <noscript><p style="font-family:var(--font-body);font-size:var(--text-base);padding:var(--s-7);color:var(--su-blue)">The Compliance Matrix needs JavaScript. Turn it on for this site.</p></noscript>
