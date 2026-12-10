@@ -377,7 +377,7 @@ template would do the same.
 
 | | A. New page template CM Page | B. Repoint Default studio template |
 |---|---|---|
-| What | A new page template on live, pointing at a normal web template. The preview's Default studio template uses the standard **Default studio template** web template ("Blank Template"); live most likely has its own copy. If checklist B7 finds live's Source matches the preview's, CM Page uses live's copy; if it is missing or differs, CM Page uses a new copy of the preview's Source named `CM Page Body`. Each new page uses CM Page. | Live's Default studio template's Web Template changed from `Home` to the same web template CM Page uses. With live's own copy, this is the standard setup again. |
+| What | A new page template on live, pointing at a normal web template. The preview's Default studio template uses the standard **Default studio template** web template ("Blank Template"); checklist B7 found live's own copy has the same Source, so CM Page uses live's copy (no new web template). Each new page uses CM Page. | Live's Default studio template's Web Template changed from `Home` to the same web template CM Page uses. With live's own copy, this is the standard setup again. |
 | Staging | Safe: only the new pages use it; the system pages keep forwarding, as today. | Not before launch: it changes Access Denied and Page Not Found for everyone while the new pages are still hidden. |
 | Launch | Alone, it leaves Access Denied and Page Not Found forwarding to `/Compliance-Matrix/`, which now redirects to `/`. Non-admins opening a restricted page would land on Home, not Access Denied (C4 fails), and broken links would land on Home. | Access Denied and Page Not Found show their content. A page added later in Design Studio with the blank layout also draws normally. |
 | Rollback | Nothing to undo. | One field: Web Template back to `Home`. |
@@ -595,13 +595,11 @@ page permissions, Web API settings, `CacheMinutes`) is kept the same.
    Compliance Functions' custom CSS; the contact line in Getting
    started's page copy. Any others? Live is copied from the preview, so
    they carry over, but the repo needs them too.
-2. **Live's Default studio template web template:** whether its Source
-   matches the preview's (checklist B7). This decides whether S1b creates
-   `CM Page Body`.
-3. Whether live has a site agent.
+2. Whether live has a site agent.
 
 Settled: the preview's Default studio template page template uses the
-standard Default studio template web template. Live's Default studio
+standard Default studio template web template, and live's copy of that
+web template has the same Source, so CM Page uses it. Live's Default studio
 template page template uses the `Home` web template
 (section 6.5: CM Page from staging, repointed on launch day).
 `/compliance-matrix/` is a web page (Draft plus redirects on

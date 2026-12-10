@@ -134,27 +134,15 @@ existing `ComplianceMatrix` folder.
     uses `Home`. Web Pages export, filter Page Template = Default studio
     template: confirm no other page uses it (check root and content
     pages). Others: ______________________ (stop and ask if any).
-  - [ ] **The normal web template for CM Page.** Found on the preview:
-    page template Default studio template uses web template **Default
-    studio template** (Use Website Header and Footer ticked, Is Default
-    unticked, description "Blank Template"), the standard one.
-    1. Preview: Web Templates > Default studio template > copy its Source
-       to `preview-default-studio.txt`.
-    2. Live: Web Templates, filter Website = live > Default studio
-       template > copy its Source to `live-default-studio.txt`.
-    3. Compare the two files (for example, paste both into
-       Notepad++ Compare or WinMerge, or `fc preview-default-studio.txt
-       live-default-studio.txt` in a command prompt).
-
-    Tick one (S1b and L5 follow it):
-    - [ ] **Same Source:** CM Page uses live's own **Default studio
-      template** web template. Nothing new to create.
-    - [ ] **Missing on live, or different:** S1b creates a web template
-      **CM Page Body** with the preview's Source, and CM Page uses that.
-      Note what differs: ______________
-    - [ ] Either way, if the Source has `{% include '...' %}` or
-      `{% extends '...' %}`, note each name and confirm a web template
-      with that name exists on live: ______________
+  - [x] **The normal web template for CM Page.** Done; result:
+    - Preview: page template Default studio template uses web template
+      **Default studio template** (Use Website Header and Footer ticked,
+      Is Default unticked, description "Blank Template").
+    - Live's **Default studio template** web template has the same Source
+      as the preview's: the standard six-line template with
+      `{% editable page 'adx_copy' %}`, no includes.
+    - **Decision:** CM Page uses live's own **Default studio template**
+      web template. No CM Page Body is needed.
   - [ ] **New addresses free:** no page under Home with partial URL
     `browse`, `risk`, `function`, `executive-team`, `definitions`,
     `print`, `getting-started`, `cm-assets`, `cm-legacy`,
@@ -218,24 +206,22 @@ from the backup and stop.
 
 ### S1b. Page template CM Page [6.5]
 
-- [ ] Only if B7 ticked "missing or different": Web Templates > New:
-  Name **CM Page Body**, Website = live, Source =
-  `preview-default-studio.txt`. Do not edit live's own Default studio
-  template web template.
 - [ ] Page Templates > New (Website = live):
 
   | Field | Value |
   |---|---|
   | Name | `CM Page` |
   | Type | Web Template |
-  | Web Template | B7 "same Source": live's **Default studio template** web template. B7 "missing or different": **CM Page Body** |
+  | Web Template | live's **Default studio template** web template (B7) |
   | Use Website Header and Footer | ticked |
   | Is Default | unticked |
   | Table Name | Web Page (`adx_webpage` or `mspp_webpage`, as live's Default studio template shows) |
 
-  Write down CM Page's web template here: ______________ (L5 points
-  Default studio template at the same one). **Do not change live's Default
-  studio template now.**
+  Do not edit the Default studio template web template, and **do not
+  change live's Default studio template page template now** (L5 does).
+
+  Check: CM Page's Web Template reads `Default studio template` and its
+  Website is live.
 
   **Check:** nothing to see yet; no page uses CM Page.
 
@@ -415,12 +401,9 @@ Note the time against each step.
   Home.
 - [ ] **L5. System pages.** Page Templates > **Default studio template**
   (Website = live). Write down the old Web Template first: `Home`. Then
-  set Web Template to the one CM Page uses (S1b note):
-  - B7 "same Source": live's **Default studio template** web template
-    (this puts live back to the standard setup).
-  - B7 "missing or different": **CM Page Body**.
-
-  Leave the other fields as they are. Clear the cache.
+  set Web Template = live's **Default studio template** web template (the
+  one CM Page uses; this puts live back to the standard setup). Leave the
+  other fields as they are. Clear the cache.
 
   Check as N in a private window:
   - [ ] `/no-such-page/` shows Page Not Found with the new header (not
