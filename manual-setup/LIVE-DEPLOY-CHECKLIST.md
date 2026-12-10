@@ -94,8 +94,13 @@ existing `ComplianceMatrix` folder.
     publishing state), Redirects, Web Links (the B3 navigation set), Web
     Roles with members, and Table Permissions. Screenshot Design Studio >
     Pages.
-  - [ ] **Old address:** is there a page or a redirect at
-    `/compliance-matrix/`? ______________________
+  - [ ] **Old address `/compliance-matrix/`:** tick one (L4 and R2 follow
+    it):
+    - [ ] **Case 1:** a web page there (note its page template and
+      publishing state: ______________)
+    - [ ] **Case 2:** a redirect there (note its target and status:
+      ______________)
+    - [ ] **Case 3:** nothing there
   - [ ] **New addresses free:** no page under Home with partial URL
     `browse`, `risk`, `function`, `executive-team`, `definitions`,
     `print`, `getting-started`, `cm-assets`, `cm-legacy`,
@@ -251,7 +256,9 @@ Administrators only** until launch day.
   log a gap and close it, edit a field and put it back, Add to my
   calendar. Power Automate shows the runs succeeded.
 - [ ] From the old app at `/`: one action on the test function still saves
-  (the action form now shows the new header).
+  (the action form now shows the new header). In F12 > Network, the save
+  makes no `_api/su_` reads from the `cm-action` frame (the header skips
+  its early reads there).
 - [ ] A printable summary, the Full matrix download, Open in Power BI.
 - [ ] Measure with the cache off: `/browse/functions/` ____,
   `/function/?id=<test id>` ____, `/cm-home-staging/` ____.
@@ -277,10 +284,18 @@ Note the time against each step.
   Page Template = the preview Home's (from B7). Edit code: paste in the
   page copy, JavaScript and CSS from live's CM Home Staging. Keep Home's
   permissions.
-- [ ] **L4. Redirects** (Website = live, 302): `/compliance-matrix/` to
-  `/` and `/compliance-matrix` to `/`. If B7 found a page there, set it
-  to **Draft** first; if it found a redirect, edit that one to point at
-  `/`.
+- [ ] **L4. Old address**, by the B7 case. New redirects: Power Pages
+  Management > Redirects > New, Website = live, status 302.
+  - **Case 1 (a page):** set that page's Publishing State to **Draft**
+    (root and English content page), then add redirects
+    `/compliance-matrix/` to `/` and `/compliance-matrix` to `/`.
+  - **Case 2 (a redirect):** if it already points at `/`, leave it and
+    add only the form it lacks (with or without the slash). If it points
+    elsewhere, change its target to `/`.
+  - **Case 3 (nothing):** add redirects `/compliance-matrix/` to `/` and
+    `/compliance-matrix` to `/`.
+
+  Check: `/compliance-matrix/#/deadlines` opens Deadlines.
 - [ ] **L5. Permissions:** Browse, Compliance Functions, Deadlines,
   Directory, Risk and Reporting, Gap Tracker, Executive Team, Function
   Detail, Definitions, Printable summary, Getting started: as on the
@@ -330,8 +345,12 @@ A = administrator, N = not. Note the time and result.
 - [ ] **R1. Home:** Page Template back to `Compliance Matrix`; paste back
   `home-copy.html`, `home.js`, `home.css` from the L1 backup;
   permissions as in B5.
-- [ ] **R2. Redirects:** delete the L4 redirects (or point an existing one
-  back as in B7); a Draft old page back to Published.
+- [ ] **R2. Old address**, by the B7 case:
+  - **Case 1:** delete the two L4 redirects, then set the old page back
+    to **Published** (root and English content page).
+  - **Case 2:** delete any redirect L4 added; set the existing one's
+    target and status back to the B7 note.
+  - **Case 3:** delete the two L4 redirects.
 - [ ] **R3.** The new pages back to Administrators only.
 - [ ] **R4. Menu:** links back as in B7.
 - [ ] **R5.** Clear the cache. Check as N: `/` and `/#/functions/<id>`

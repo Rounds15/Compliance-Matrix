@@ -70,3 +70,23 @@ test("cm-core.js caches in the shape the header's check reads", () => {
   assert.match(src, /JSON\.stringify\(\{ backend: cfg\.backend, user: cacheUser\(cfg\), t: Date\.now\(\), raw \}\)/);
   assert.match(src, /const MISSING_KEY = "cm-dv-missing-columns";/);
 });
+
+/* The CM Portal Action form's pages load in a hidden frame when an action
+   is saved; the header leaves the early reads out there. This renders the
+   header's Liquid for the early data (from cm_path to its endif) at each
+   address. */
+test("the action form's pages (/cm-action/, /cm-action-done/) start no early reads; other pages do", async () => {
+  const { Liquid } = await import("liquidjs");
+  const start = header.indexOf("{% assign cm_backend");
+  const stop = header.indexOf("{% endif %}<template id=\"cm-site-links\">");
+  assert.ok(start > 0 && stop > start, "the early data block is where the test expects it");
+  const part = "{% assign cm_path = request.path | downcase %}" + header.slice(start, stop);
+  const liquid = new Liquid();
+  const render = path => liquid.parseAndRender(part, { request: { path }, user: { id: "c-1" }, settings: {} });
+  for (const path of ["/cm-action/", "/cm-action", "/CM-Action/", "/cm-action-done/", "/cm-action-done"])
+    assert.ok(!/window\.cmEarly/.test(await render(path)), path + " starts no reads");
+  for (const path of ["/", "/browse/functions/", "/function/", "/cm-actions/", "/print/"])
+    assert.ok(/window\.cmEarly/.test(await render(path)), path + " starts the reads");
+  const renamed = await liquid.parseAndRender(part, { request: { path: "/" }, user: { id: "c-1" }, settings: { "ComplianceMatrix/Dataverse/EntitySets": "x" } });
+  assert.ok(!/window\.cmEarly/.test(renamed), "a renamed table still turns the reads off");
+});

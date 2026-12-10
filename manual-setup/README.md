@@ -877,9 +877,11 @@ that need sign-off before live are marked.
   the shell's Web API reads as soon as it arrives, while the page's
   scripts download, and the page uses those reads in place of its own.
   It skips this when the browser tab already has a fresh copy of the data
-  (`ComplianceMatrix/CacheMinutes`) or when
-  `ComplianceMatrix/Dataverse/EntitySets` is set. Live starts reading
-  once its script has loaded.
+  (`ComplianceMatrix/CacheMinutes`), when
+  `ComplianceMatrix/Dataverse/EntitySets` is set, and on the CM Portal
+  Action form's pages (`/cm-action/`, `/cm-action-done/`), which load in
+  a hidden frame when an action is saved. Live starts reading once its
+  script has loaded.
 - **New feature: the tab icon** is the Block S (web file `cm-favicon.png`
   under CM Assets). Live's site has none, so browsers ask for
   `/favicon.ico` and get "not found". **New feature.**

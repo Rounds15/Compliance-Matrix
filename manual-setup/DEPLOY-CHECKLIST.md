@@ -485,6 +485,47 @@ files' access (they need to be open to anonymous users to be cached).
 
 ---
 
+## 13. Header: no early data reads on the action form's pages
+
+The header's early data reads now skip `/cm-action/` and
+`/cm-action-done/`. On live, those pages load in a hidden frame each time
+an action is saved, and would otherwise start the ten data reads again.
+The preview has no action form, so this changes nothing visible here.
+
+**Before:** in Web Templates > Header (website Compliance Matrix Preview),
+search the Source for `cm_early`. It should not be there (your Header is
+as sent in batch 12). If it is, or the Source differs from batch 12 in
+another way, stop and send it.
+
+**Replace:**
+
+| What | Where | Replace with |
+|---|---|---|
+| Web template **Header** | Web Templates > Header > Source | `web-templates/header.liquid` |
+
+Clear the cache (`/_services/about` > Clear cache). No web file changed,
+so AssetVersion stays as it is. No new page, site setting, table
+permission or flow change.
+
+**Checks** (open each address in a **new tab**, so the tab has no copy of
+the data yet; F12 > Console):
+
+1. `/browse/functions/`: type `window.cmEarly` and press Enter. It shows
+   an object (the reads started early), and Network shows each `_api`
+   read once, as before.
+2. `/cm-actions/` (an address with no page): `window.cmEarly` shows an
+   object. This tells you the Page Not Found page renders the header for
+   the address you typed.
+3. `/cm-action/` and then `/cm-action-done/` (also no page on the
+   preview): `window.cmEarly` shows `undefined`, and Network shows no
+   `_api` reads.
+
+If check 2 also shows `undefined`, the preview cannot test the change
+(its Page Not Found page does not see the address); it is then checked on
+live, in LIVE-DEPLOY-CHECKLIST step S6.
+
+---
+
 ## After the last page
 
 - Menu order under Risk and Reporting: Gap Tracker, Risk Dashboard,
