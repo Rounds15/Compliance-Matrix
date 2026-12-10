@@ -20,9 +20,16 @@ before each save. If unsure which site a record belongs to, stop.
 - Staged pages on live write real data. Test changes only on the agreed
   test function (D4): ______________________
 
-**What live is today:** Home (`/`) is the old app (page template
-`Compliance Matrix`, Use Website Header and Footer unticked), so people
-using the app do not see the shared Header and Footer.
+**What live is today** (from Ben's checks):
+
+- Home (`/`) is the old app: page template `Compliance Matrix`, Use
+  Website Header and Footer unticked, so people using the app do not see
+  the shared Header and Footer.
+- `/compliance-matrix/` is also a web page showing the old app.
+- A web template named `Home` holds only
+  `<script>window.location.replace('/Compliance-Matrix/');</script>`: any
+  page drawn with it sends the visitor to the old page. B7 finds where it
+  is used. It is not edited or deleted by this checklist.
 
 ---
 
@@ -74,7 +81,7 @@ existing `ComplianceMatrix` folder.
 - [ ] **B4. Header, footer and old template.** Websites > Syracuse
   Compliance Matrix: **Header Template** = ____________, **Footer
   Template** = ____________. Paste the Source of those two, and of
-  `Compliance Matrix` and `CM Sign In`, into text files. Check:
+  `Compliance Matrix`, `CM Sign In` and `Home`, into text files. Check:
   - [ ] `Compliance Matrix` contains `ComplianceMatrix/CssUrl`
   - [ ] the header contains `ComplianceMatrix/SiteCssUrl` and
     `ComplianceMatrix/SiteJsUrl`
@@ -94,25 +101,47 @@ existing `ComplianceMatrix` folder.
     publishing state), Redirects, Web Links (the B3 navigation set), Web
     Roles with members, and Table Permissions. Screenshot Design Studio >
     Pages.
-  - [ ] **Old address `/compliance-matrix/`:** tick one (L4 and R2 follow
-    it):
-    - [ ] **Case 1:** a web page there (note its page template and
-      publishing state: ______________)
-    - [ ] **Case 2:** a redirect there (note its target and status:
-      ______________)
-    - [ ] **Case 3:** nothing there
+  - [ ] **The `/compliance-matrix/` page** (Web Pages, partial URL
+    `compliance-matrix`; there is a root page and an English content
+    page). Note for each:
+
+    | | Root page | English content page |
+    |---|---|---|
+    | Name | | |
+    | Parent | | |
+    | Page template | | |
+    | Publishing state | | |
+    | Permissions | | |
+
+    Also confirm Redirects has nothing for `compliance-matrix` yet.
+  - [ ] **Where the `Home` web template is used.** Page Templates, add the
+    **Web Template** column (or open each): list each page template whose
+    Web Template is `Home`. Then, in the Web Pages export, list each page
+    using one of those page templates.
+
+    | Page template using `Home` | Pages using it (name, partial URL, published?) |
+    |---|---|
+    | | |
+
+    If `/` or `/compliance-matrix/` is in the right-hand column, stop
+    and ask (B5 and the table above say they use `Compliance Matrix`).
   - [ ] **New addresses free:** no page under Home with partial URL
     `browse`, `risk`, `function`, `executive-team`, `definitions`,
     `print`, `getting-started`, `cm-assets`, `cm-legacy`,
     `cm-home-staging`. If one exists, stop and ask.
   - [ ] **Page templates:** on the preview, list the page template each
-    new page uses (including Home and CM Assets). On live, Page Templates:
-    confirm each name exists. If one is missing, stop and ask.
+    new page uses (including Home and CM Assets), with its Web Template
+    and Use Website Header and Footer. On live, Page Templates: confirm
+    each name exists **with the same Web Template and the same tick**. If
+    one is missing or differs, stop and ask. In particular, the page
+    template Home moves to at L3 must **not** use the `Home` web template:
+    Home would then send people to `/Compliance-Matrix/`, which L4
+    redirects back to `/`, over and over.
 
-    | Preview page template | Used by | Exists on live? |
-    |---|---|---|
-    | | | |
-    | | | |
+    | Preview page template | Web template | Header and footer ticked? | Used by | Same on live? |
+    |---|---|---|---|---|
+    | | | | | |
+    | | | | | |
 
   - [ ] **Pages that will show the new header from S4:** live pages whose
     page template has Use Website Header and Footer ticked. Expected:
@@ -281,21 +310,35 @@ Note the time against each step.
 - [ ] **L1.** Fresh backup: repeat B2, B3, B5 into a new dated folder.
 - [ ] **L2.** Site agent off (if B8 found one).
 - [ ] **L3. Home.** Web Pages > Home (root and English content page):
-  Page Template = the preview Home's (from B7). Edit code: paste in the
-  page copy, JavaScript and CSS from live's CM Home Staging. Keep Home's
-  permissions.
-- [ ] **L4. Old address**, by the B7 case. New redirects: Power Pages
-  Management > Redirects > New, Website = live, status 302.
-  - **Case 1 (a page):** set that page's Publishing State to **Draft**
-    (root and English content page), then add redirects
-    `/compliance-matrix/` to `/` and `/compliance-matrix` to `/`.
-  - **Case 2 (a redirect):** if it already points at `/`, leave it and
-    add only the form it lacks (with or without the slash). If it points
-    elsewhere, change its target to `/`.
-  - **Case 3 (nothing):** add redirects `/compliance-matrix/` to `/` and
-    `/compliance-matrix` to `/`.
+  Page Template = the preview Home's (from B7, checked not to use the
+  `Home` web template). Edit code: paste in the page copy, JavaScript and
+  CSS from live's CM Home Staging. Keep Home's permissions.
+- [ ] **L4. Old page `/compliance-matrix/`.**
+  1. Web Pages > the `/compliance-matrix/` page: Publishing State =
+     **Draft**, on the English content page and on the root page. Do not
+     delete it.
+  2. Redirects > New (Website = live, Status Code 302, Inbound URL as
+     shown, Redirect URL `/`):
+     - `/compliance-matrix/`
+     - `/compliance-matrix`
+  3. Clear the cache.
+  4. Check in a private window, signed in as **N** (an administrator may
+     still see a Draft page, if their role can preview unpublished
+     content):
+     - [ ] `/compliance-matrix/` lands on `/` with the new Home.
+     - [ ] `/Compliance-Matrix/` (capital letters, where the `Home` web
+       template sends people) lands on `/`. If it shows Page Not Found or
+       the old app, add a third redirect with Inbound URL
+       `/Compliance-Matrix/` and check again.
+     - [ ] `/compliance-matrix/#/functions/<test id>` opens
+       `/function/?id=<test id>` for the test function.
+     - [ ] `/compliance-matrix/#/deadlines` opens Deadlines;
+       `/compliance-matrix#/directory` opens Directory.
+     - [ ] Each page in the B7 `Home` table (if any are published): it
+       lands on `/` with the new Home, not the old app.
 
-  Check: `/compliance-matrix/#/deadlines` opens Deadlines.
+  The `Home` web template stays as it is: with the old page in Draft and
+  the redirects in place, its script now ends on the new Home.
 - [ ] **L5. Permissions:** Browse, Compliance Functions, Deadlines,
   Directory, Risk and Reporting, Gap Tracker, Executive Team, Function
   Detail, Definitions, Printable summary, Getting started: as on the
@@ -331,7 +374,7 @@ A = administrator, N = not. Note the time and result.
 | C10 | Add to my calendar | | |
 | C11 | A printable summary; the Full matrix download | | |
 | C12 | Open in Power BI | | |
-| C13 | Old links: `/#/functions/<id>`, `/#/deadlines`, `/compliance-matrix/`, an old calendar invite | | |
+| C13 | Old links: `/#/functions/<id>`, `/#/deadlines`, `/compliance-matrix/#/functions/<id>`, `/Compliance-Matrix/`, an old calendar invite | | |
 | C14 | A new person in Directory (DirectoryCreate) | | |
 | C15 | Power Automate: no failed runs since L1 | | |
 | C16 | A recent Deadline Reminders email link | | |
@@ -345,16 +388,21 @@ A = administrator, N = not. Note the time and result.
 - [ ] **R1. Home:** Page Template back to `Compliance Matrix`; paste back
   `home-copy.html`, `home.js`, `home.css` from the L1 backup;
   permissions as in B5.
-- [ ] **R2. Old address**, by the B7 case:
-  - **Case 1:** delete the two L4 redirects, then set the old page back
-    to **Published** (root and English content page).
-  - **Case 2:** delete any redirect L4 added; set the existing one's
-    target and status back to the B7 note.
-  - **Case 3:** delete the two L4 redirects.
+- [ ] **R2. Old page `/compliance-matrix/`.**
+  1. Redirects: delete the ones L4 added (`/compliance-matrix/`,
+     `/compliance-matrix`, and `/Compliance-Matrix/` if added). Do this
+     first, so the address reaches the page again.
+  2. Web Pages > the `/compliance-matrix/` page: Publishing State back to
+     the B7 value (Published), on the root page and the English content
+     page.
+  3. The `Home` web template and the pages in the B7 `Home` table need
+     nothing: their script sends people to `/Compliance-Matrix/`, which
+     is the old page again, as before launch.
 - [ ] **R3.** The new pages back to Administrators only.
 - [ ] **R4. Menu:** links back as in B7.
-- [ ] **R5.** Clear the cache. Check as N: `/` and `/#/functions/<id>`
-  open the old app.
+- [ ] **R5.** Clear the cache. Check as N in a private window: `/`,
+  `/#/functions/<id>`, `/compliance-matrix/` and
+  `/compliance-matrix/#/functions/<id>` open the old app.
 - [ ] **R6.** Tell users.
 
 The new header and footer can stay (the old app does not use them). To

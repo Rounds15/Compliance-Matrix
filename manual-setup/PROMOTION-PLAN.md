@@ -46,6 +46,10 @@ that runs again would overwrite Dataverse with SharePoint's older copy.
 - The old app **is the Home page** (`/`): Home uses the page template
   `Compliance Matrix`, which draws the whole page itself, with its own
   header, and moves between screens after `#/`.
+- **`/compliance-matrix/` is a second web page** showing the same old app.
+- A web template named **`Home`** holds only a script that sends the
+  visitor to `/Compliance-Matrix/`. Which page template and pages use it
+  is checked in checklist step B7 (section 6.2).
 - That page template has **Use Website Header and Footer** unticked, so
   people using the app do not see the site's shared Header and Footer
   templates today. Only Power Pages' own pages (sign-in, profile, Access
@@ -64,8 +68,8 @@ The work happens in three stages. The checklist has the exact steps.
    everyone. Administrators test the new pages on live, with live's real
    settings, flows and permissions.
 3. **Launch day** (section 8). Home gets the new content and the preview
-   Home's page template; any old `/compliance-matrix/` address is
-   redirected; the page permissions open; the menu is updated. Then a
+   Home's page template; the old `/compliance-matrix/` page goes to Draft
+   and its address is redirected to `/`; the page permissions open; the menu is updated. Then a
    warm-up, the checks and the announcement.
 
 Rollback (section 9) puts Home's page template and content back from the
@@ -283,8 +287,9 @@ preview's (checklist B3).
 3. Home page: page template changed to the one the preview's Home uses;
    the staged Home's page copy, custom JavaScript and custom CSS pasted
    in.
-4. Redirects for the old `/compliance-matrix/` address (302), so old
-   bookmarks to it land on the new Home.
+4. The old `/compliance-matrix/` page set to Draft, then redirects from
+   `/compliance-matrix/` and `/compliance-matrix` to `/` (302), so old
+   bookmarks and deep links land on the new Home.
 5. Page permissions: the new pages to Authenticated Users and
    Administrators; Risk Dashboard, Reports and Flagged for Review stay
    Administrators.
@@ -327,6 +332,7 @@ and that live's header Source reads `ComplianceMatrix/SiteCssUrl` and
 |---|---|
 | The shared header and footer templates named on live's website record (likely `CM Site Header` and `CM Site Footer`) | Source replaced with the preview's `Header` and `Footer` Source during staging. Names kept. |
 | `Compliance Matrix`, `CM Sign In` | Not edited. Home moves off `Compliance Matrix` on launch day; kept for rollback; retired in April. |
+| `Home` (a script sending visitors to `/Compliance-Matrix/`) | Not edited or deleted. Checklist B7 lists the page templates that use it and their pages. Two rules: the page template Home moves to on launch day must not use it (Home would send people to `/Compliance-Matrix/`, which redirects back to `/`, over and over); and after launch its script ends on the new Home, because the old page is in Draft and its address redirects to `/` (checked in L4, including the capitalized `/Compliance-Matrix/`). In a rollback it needs nothing: the address reaches the old page again. Retired in April with the old app. |
 | Built-in `Header` and `Footer`, if not the ones named on the website record | Not used. Leave unchanged. |
 
 ### 6.3 Pages and page templates
@@ -334,7 +340,7 @@ and that live's header Source reads `ComplianceMatrix/SiteCssUrl` and
 | Page | Handling |
 |---|---|
 | Home (`/`) | Page template and content replaced on launch day, from `/cm-home-staging/`. Backed up first. |
-| A separate `/compliance-matrix/` page or redirect, if B7 finds one | Kept until April. On launch day: a page is set to Draft and replaced by a redirect to `/`; an existing redirect is pointed at `/`. If none exists, a redirect is still added, so old bookmarks to that address land on Home. |
+| `/compliance-matrix/` (a web page with the old app) | Kept until April. On launch day: set to Draft, then redirected to `/`. Rollback: the redirects deleted, the page back to Published. |
 | `/cm-action/`, `/cm-action-done/` (CM Portal Action form) | Kept as they are: the new pages use the same form. |
 | `/browse/`, `/risk/`, `/function/`, `/executive-team/`, `/definitions/`, `/print/`, `/getting-started/`, `/cm-assets/`, `/cm-legacy/`, `/cm-home-staging/` | Create. If live already has a page at one of these addresses, stop and ask. On the enhanced data model each page has a root record and an English content record; the partial URL must be right on both (checklist S5). |
 | Page templates the new pages use | Each preview page's page template must exist on live under the same name (checklist B7). If one is missing, stop and ask. |
@@ -414,7 +420,7 @@ summary. Then open three of them again and check they are quick.
 | Old link | How it keeps working |
 |---|---|
 | `/#/functions/<id>`, `/#/deadlines`, `/#/directory?person=`, `/#/functions?q=` and the other old screens | They already open Home. The new Home reads the `#/...` part and opens the matching new page. Covered by automated tests. |
-| `/compliance-matrix/` and `/compliance-matrix`, with or without `#/...` | Redirect to `/`, status 302 until the rollback window closes, then 301. The browser keeps the `#/...` part. |
+| `/compliance-matrix/` and `/compliance-matrix`, with or without `#/...` (and `/Compliance-Matrix/`, where the `Home` web template sends people) | The old page is set to Draft, and redirects send the address to `/`, status 302 until the rollback window closes, then 301. The browser keeps the `#/...` part. |
 | Calendar invites already sent from live | They link to the old app's address plus `#/functions/<id>`: covered by the two rows above. |
 | Calendar invites sent from the new pages | They link to the page plus `#/functions/<id>`; each page opens the function. |
 | Deadline Reminders emails | Check a recent one's link on launch day. |
@@ -444,9 +450,9 @@ two hours. The person named in D3 decides.
 
 1. Home page: page template back to `Compliance Matrix`; paste back the
    backed-up page copy, JavaScript and CSS; permissions back.
-2. Delete the launch-day `/compliance-matrix` redirects (or point them
-   back as they were); set a separate old page back to Published if there
-   was one.
+2. Delete the launch-day `/compliance-matrix` redirects, then set the
+   `/compliance-matrix/` page back to Published (root and English content
+   page).
 3. The new pages back to Administrators only.
 4. Menu: put back the links as they were.
 5. Clear the cache; check `/` and an old deep link (`/#/functions/<id>`),
@@ -551,14 +557,10 @@ page permissions, Web API settings, `CacheMinutes`) is kept the same.
    Compliance Functions' custom CSS; the contact line in Getting
    started's page copy. Any others? Live is copied from the preview, so
    they carry over, but the repo needs them too.
-2. **Old `/compliance-matrix/` address.** Whether live has a separate page
-   or a redirect at that address (checklist B7). Launch day adds a
-   redirect either way; the backup and rollback steps depend on which.
-3. **The action form pages.** `/cm-action/` and `/cm-action-done/` will
-   show the new header. Its early-data script then also runs inside the
-   hidden frame each time an action is saved (up to ten extra reads when
-   the browser tab's copy of the data is older than `CacheMinutes`). It
-   works, but a small header change that skips the early data on those
-   two addresses would avoid the extra reads. Decide whether to build it
-   before staging (one batch, tested on the preview first).
-4. Whether live has a site agent.
+2. **The `Home` web template.** Which page templates use it, and which
+   pages use those (checklist B7).
+3. Whether live has a site agent.
+
+Settled: `/compliance-matrix/` is a web page (Draft plus redirects on
+launch day). The action form pages skip the header's early data reads
+(header batch 13, deployed to the preview before staging).
