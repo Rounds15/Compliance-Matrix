@@ -41,24 +41,37 @@ that runs again would overwrite Dataverse with SharePoint's older copy.
 
 ## 2. How Option A works
 
+**What live is today** (checked by Ben on live):
+
+- The old app **is the Home page** (`/`): Home uses the page template
+  `Compliance Matrix`, which draws the whole page itself, with its own
+  header, and moves between screens after `#/`.
+- That page template has **Use Website Header and Footer** unticked, so
+  people using the app do not see the site's shared Header and Footer
+  templates today. Only Power Pages' own pages (sign-in, profile, Access
+  Denied and similar) show them.
+
 The work happens in three stages. The checklist has the exact steps.
 
 1. **Backup** (section 4). Before anything changes, a full read-only copy
    of the live site's records is saved to a new folder, plus a copy of
    each record the launch touches.
-2. **Staging** (section 5), the weeks of January 4 and January 11. The new
-   pages are built on the live site at their final addresses, open to
-   administrators only. Today's `/compliance-matrix/` page keeps working
-   unchanged for everyone. Administrators test the new pages on live, with
-   live's real settings, flows and permissions.
-3. **Launch day** (section 8). A short, ordered set of switches: the
-   site's header and footer, the Home page, the page permissions, the
-   menu and the `/compliance-matrix/` redirects. Then a warm-up, the
-   checks and the announcement.
+2. **Staging** (section 5), the weeks of January 4 and January 11. The
+   preview's Header and Footer go into live's shared header and footer
+   templates. The new pages are built on live at their final addresses,
+   open to administrators only, and the new Home is built at
+   `/cm-home-staging/`. The old app at `/` keeps working unchanged for
+   everyone. Administrators test the new pages on live, with live's real
+   settings, flows and permissions.
+3. **Launch day** (section 8). Home gets the new content and the preview
+   Home's page template; any old `/compliance-matrix/` address is
+   redirected; the page permissions open; the menu is updated. Then a
+   warm-up, the checks and the announcement.
 
-Rollback (section 9) reverses the launch-day switches from the backup.
-The new pages stay in place, restricted to administrators again, so a
-second attempt does not mean rebuilding them.
+Rollback (section 9) puts Home's page template and content back from the
+backup and reverses the other launch steps. The new pages stay in place,
+restricted to administrators again, so a second attempt does not mean
+rebuilding them.
 
 ---
 
@@ -69,13 +82,13 @@ live".
 
 ### 3.1 Addresses and navigation
 
-- **Each screen has its own address.** Live is one page at
-  `/compliance-matrix/` with screens after `#/`. The new pages have one
+- **Each screen has its own address.** Live is one app at the Home page
+  (`/`) with screens after `#/`. The new pages have one
   page per screen, with the Matrix home at the site's Home page (`/`):
 
   | Screen | Live today | New |
   |---|---|---|
-  | Matrix home | `/compliance-matrix/` | `/` |
+  | Matrix home | `/` | `/` |
   | Compliance Functions | `#/functions` | `/browse/functions/` |
   | Function Detail | `#/functions/<id>` | `/function/?id=<id>` |
   | Deadlines | `#/deadlines` | `/browse/deadlines/` |
@@ -190,151 +203,146 @@ the existing `ComplianceMatrix` folder that `deploy-cm.ps1` uses.
 | What | How to back it up | How to restore it |
 |---|---|---|
 | The whole site's records | `pac pages download` of the live site into the new folder (read-only on the site). Checklist step B2. | Restore single records by hand from this copy (below). Do not upload the whole folder back: that could overwrite more than intended. |
-| Home page (page copy, custom JavaScript, custom CSS, page template, permissions) | Copy each into a text file; note the page template and permissions. Screenshot the page. | Paste each back with Edit code (or Power Pages Management > Web Pages > Home), set the page template and permissions back. |
-| Header and Footer templates, and the website record's Header Template and Footer Template fields | Copy the Source of each template live uses (likely `CM Site Header`, `CM Site Footer`) into text files. Note the two fields on Websites > Syracuse Compliance Matrix. | Set the two fields back. The templates themselves are not edited by this plan, so their Source should need no restore. |
+| Home page (page template, page copy, custom JavaScript, custom CSS, permissions) | Write down the page template (`Compliance Matrix`); copy each part into a text file; note the permissions. Screenshot the page. | Set the page template back to `Compliance Matrix`, paste each part back with Edit code (or Power Pages Management > Web Pages > Home), set the permissions back. |
+| The shared Header and Footer templates (the two named on the website record) | Copy each template's Source into a text file. Note the website record's Header Template and Footer Template fields. | Paste the Source back into the template. |
 | Web files (`cm-matrix.js`, `cm-matrix.css`, `cm-site.js`, `cm-site.css`, and any other `cm-*` file or font) | Open each record > download the file in File Content (or Notes); note its parent page, partial URL and publishing state. | Upload the backup file into the record's File Content; set the parent page, partial URL and publishing state back. |
-| Page templates (`Compliance Matrix` and the one Home uses) | Note each one's name, type, web template and "Use Website Header and Footer". | Set the fields back. |
+| Page templates | Note each one's name, type, web template and "Use Website Header and Footer". | Not changed by this plan; the copy is for comparison. |
 | Site settings | Power Pages Management > Site Settings, filtered to this website > Export to Excel. | Retype the value from the export. |
-| Web link set `Default` (the menu) | Screenshot Design Studio > Pages, and export Web Links filtered to the set. | Re-add or reorder the links. |
-| Redirects, web roles (members of Administrators), table permissions, site visibility | Export or screenshot each list. | Not changed by this plan; the copy is for comparison. |
+| Web link set (the menu) | Screenshot Design Studio > Pages, and export Web Links filtered to the set. | Re-add or reorder the links. |
+| Redirects, web roles (members of Administrators), table permissions, site visibility | Export or screenshot each list. | Not changed by this plan, other than new redirects; the copy is for comparison. |
 
 ---
 
 ## 5. Staging without breaking today's live page
 
-### 5.1 What is shared, and what is not
+### 5.1 The approach
 
-- Today's `/compliance-matrix/` page uses the page template `Compliance
-  Matrix`, which has **Use Website Header and Footer** unticked: it
-  renders its own whole page, with its own header. **It does not use the
-  site's Header or Footer template.** Checklist step B4 confirms this on
-  live before anything is relied on.
-- Live's other pages (Home, Profile and the like) use the website's Header
-  and Footer templates (from the repo's setup: `CM Site Header` and `CM
-  Site Footer`).
-- **CSS web files under the Home page are added to the head of each page
-  that uses the website header.** Live's `cm-matrix.css` and `cm-site.css`
-  are under Home, so without a change they would load on the new pages
-  too, and their rules clash with the new stylesheet (the same class
-  names). Section 6 handles this.
+Because the old app at `/` does not use the shared Header and Footer,
+the preview's Header and Footer Source can go straight into live's shared
+header and footer templates during staging, without changing what people
+see in the app:
 
-### 5.2 The approach: a small header and footer router
-
-A page template that skips the website header and footer would have to
-render the whole page itself, including the Power Pages head and the page
-code. That is how the old single page works, but the new pages rely on
-Power Pages' own page rendering, so this plan does not use it.
-
-Instead:
-
-1. Create the new header and footer on live under new names:
-   **`CM Pages Header`** and **`CM Pages Footer`**, with the preview's
-   Header and Footer Source.
-2. Create two small router templates, **`CM Header Router`** and **`CM
-   Footer Router`**. Each checks the page address: the new pages' addresses
-   get the new header or footer; other addresses get today's `CM Site
-   Header` or `CM Site Footer`, unchanged.
-3. Point the website record's Header Template and Footer Template at the
-   two routers. Today's live pages look exactly as before (checked straight
-   after, checklist S3).
+1. Create `ComplianceMatrix/PreviewBanner` = `off` on live **first**. The
+   new header shows the preview banner when that setting is missing.
+2. Move the old styles and script out of the way (CM Legacy, section 6.1)
+   and upload the new web files, so the new header finds its files.
+3. Paste the preview's `Header` Source into the template live's website
+   record names as its Header Template, and the preview's `Footer` Source
+   into its Footer Template. Keep the template names as they are.
 4. Build the new pages at their final addresses (`/browse/...`,
    `/risk/...`, `/function/`, `/executive-team/`, `/definitions/`,
    `/print/`, `/getting-started/`), restricted to **Administrators**.
-5. The new Home cannot be built at `/` while the old Home is there, so it
+5. The new Home cannot be built at `/` while the old app is there, so it
    is staged at **`/cm-home-staging/`** (administrators only) and copied
    into the real Home page on launch day.
 
+### 5.2 Pages that show the new header before launch
+
+Every live page whose page template has **Use Website Header and Footer**
+ticked shows the new header and footer from step 3. Checklist step B7
+lists them on live. Expected:
+
+| Page | Who sees it | What to look at |
+|---|---|---|
+| Sign in (`/SignIn`) | people not yet signed in | the header, the Sign in link, the footer |
+| Profile (`/profile/`) | anyone who opens it | the header with your name and Sign out |
+| Access Denied | anyone who opens a restricted page | the message and the header |
+| Page Not Found, Search (if live has them) | anyone | the header |
+| `/cm-action/`, `/cm-action-done/` (the CM Portal Action form) | nobody: they load in a hidden frame | an action still saves from the old app (checklist S6) |
+| CM Legacy, CM Assets | nobody: they hold files only | nothing |
+
+During staging, the new header's Definitions link and the footer's
+Getting started link point at pages that are still restricted, so people
+who are not administrators get Access Denied from those two links. They
+can only meet them on the pages in the table above, so this is expected
+until launch.
+
 **Header output caching:** Power Pages can cache the header's output
-(site setting `Header/OutputCache/Enabled`). A router that looks at the
-page address needs the header to be rendered for each request. Checklist
-step B3 notes this setting on both sites; live's must match the preview's
-for the new header (it marks the current page and shows your name), and
-must be off for the router during staging.
+(site setting `Header/OutputCache/Enabled`). The new header marks the
+current page and shows your name, so live's setting must match the
+preview's (checklist B3).
 
 **During staging:**
 
-- People who are not administrators see no difference: the new pages are
-  restricted, and Power Pages leaves restricted pages out of their menu.
-- Administrators see the new pages in live's menu and can open them.
+- People who are not administrators see no difference in the app: the new
+  pages are restricted, and Power Pages leaves restricted pages out of
+  their menu.
+- Administrators see the new pages in the menu and can open them.
 - **Changes made on the staged pages are real changes to the matrix**
   (live's flows and write permissions apply). Test changes only on the
   function agreed in D4.
 - **Do not run `deploy-cm.ps1` against live from the start of staging.**
-  It matches web files by partial URL, so it would write the old
-  `cm-site.js` over the new one (section 6). Leave the script and its
-  folder as they are; they are retired at launch.
+  It writes the old header into `CM Site Header` and the old `cm-site.js`
+  over the new one. Leave the script and its folder as they are; they are
+  retired at launch.
 
 ### 5.3 What changes on launch day, in order
 
 1. Fresh backup (section 4).
 2. Site agent off, if live has one.
-3. Old page `/compliance-matrix/`: set to Draft (unpublished), then add
-   the redirects `/compliance-matrix/` and `/compliance-matrix` to `/`
-   (302).
-4. Home page: paste in the staged Home's page copy, custom JavaScript and
-   custom CSS; set its page template to match the preview's Home.
-5. Website record: Header Template = `CM Pages Header`, Footer Template =
-   `CM Pages Footer` (the routers are no longer needed; keep them for
-   rollback).
-6. Page permissions: the new pages to Authenticated Users and
+3. Home page: page template changed to the one the preview's Home uses;
+   the staged Home's page copy, custom JavaScript and custom CSS pasted
+   in.
+4. Redirects for the old `/compliance-matrix/` address (302), so old
+   bookmarks to it land on the new Home.
+5. Page permissions: the new pages to Authenticated Users and
    Administrators; Risk Dashboard, Reports and Flagged for Review stay
    Administrators.
-7. Menu (web link set `Default`): remove the old Compliance Matrix link
-   and set the order as on the preview.
-8. Raise `ComplianceMatrix/AssetVersion` by one; clear the cache
+6. Menu: the order as on the preview; any old link to the app removed.
+7. Raise `ComplianceMatrix/AssetVersion` by one; clear the cache
    (`/_services/about` > Clear cache).
-9. Warm-up, then the launch-day checks (section 8).
-10. Go or roll back; announce.
+8. Warm-up, then the launch-day checks (section 8).
+9. Go or roll back; announce.
 
 ---
 
 ## 6. Name clashes
 
 Live's current records in the left column come from the repo's setup
-instructions for the old single page. Checklist step B4 lists what live
-really has; anything else with a `cm-` name, or the same partial URL as a
-new record, is handled the same way.
+instructions for the old app. Checklist step B6 lists what live really
+has; anything else with a `cm-` name, or the same partial URL as a new
+record, is handled the same way.
 
 ### 6.1 Web files
 
 | Name and address | Live today | New pages | Handling |
 |---|---|---|---|
-| `cm-site.js` at `/cm-site.js` | the old site header's script (under Home) | the new header's script, **same address** | During staging: upload a copy of the old file under a new hidden page **CM Legacy** (`/cm-legacy/cm-site.js`), set `ComplianceMatrix/SiteJsUrl` to that address, check live, then put the new file into the existing `/cm-site.js` record. |
-| `cm-matrix.css` at `/cm-matrix.css` | the old page's stylesheet (under Home, so also added to the head of each page that uses the website header) | the new stylesheet lives under **CM Assets** at `/cm-assets/cm-matrix.css`: different address, same partial URL | Copy the old file to `/cm-legacy/cm-matrix.css`, set `ComplianceMatrix/CssUrl` to it, check `/compliance-matrix/`, then set the Home-level record to Draft so it is no longer added to page heads. Create the new record under CM Assets. |
-| `cm-site.css` at `/cm-site.css` | the old site header's styles, under Home | none | Copy to `/cm-legacy/cm-site.css`, set `ComplianceMatrix/SiteCssUrl`, check live Home, then set the Home-level record to Draft. |
-| `cm-matrix.js` at `/cm-matrix.js` | the old page's script | none | No clash. Leave until the old page is retired. |
+| `cm-site.js` at `/cm-site.js` | the old shared header's script (under Home) | the new header's script, **same address** | Copy the old file to a new hidden page **CM Legacy** (`/cm-legacy/cm-site.js`) and set `ComplianceMatrix/SiteJsUrl` to it, so the old header still works if it is restored in a rollback. Then upload the new file into the existing `/cm-site.js` record. |
+| `cm-matrix.css` at `/cm-matrix.css` | the old app's stylesheet, under Home. Power Pages adds CSS web files under Home to the head of each page that uses the website header, so it would load on each new page and clash with the new stylesheet. | the new stylesheet lives under **CM Assets** at `/cm-assets/cm-matrix.css`: different address, same partial URL | Copy the old file to `/cm-legacy/cm-matrix.css`, set `ComplianceMatrix/CssUrl` to it, check the old app at `/`, then set the Home-level record to Draft. Create the new record under CM Assets. |
+| `cm-site.css` at `/cm-site.css` | the old shared header's styles, under Home (also added to each page's head) | none | Copy to `/cm-legacy/cm-site.css`, set `ComplianceMatrix/SiteCssUrl`, then set the Home-level record to Draft. |
+| `cm-matrix.js` at `/cm-matrix.js` | the old app's script | none | No clash. Leave until the old app is retired. |
 | `cm-vendor.js`, `cm-core.js`, `cm-ui.js` | expected not to exist | new, under Home | Create. If one exists, compare and ask before replacing. |
 | `cm-block-s.png`, `cm-wordmark-knockout.svg`, the eight `sherman-*.woff2` fonts | expected not to exist (the old styles embed the fonts and Block S) | new, under Home | Create. If one exists with the same name, compare the files; keep it if identical, otherwise ask. |
 | `cm-favicon.png` | expected not to exist | new, under CM Assets | Create. |
 | any other CSS web file under Home | check | none | Each one is added to the new pages' heads. Move `cm-*` ones to CM Legacy the same way; leave Power Pages' own theme files. |
 
 **Before relying on the three settings above**, checklist step B4 checks
-that live's `CM Site Header` Source reads `ComplianceMatrix/SiteCssUrl` and
-`ComplianceMatrix/SiteJsUrl`, and that live's `Compliance Matrix` template
-reads `ComplianceMatrix/CssUrl`. If one does not, stop and ask: the fix
-would be a one-line edit to an old template, which this plan avoids.
+that live's `Compliance Matrix` template reads `ComplianceMatrix/CssUrl`
+and that live's header Source reads `ComplianceMatrix/SiteCssUrl` and
+`ComplianceMatrix/SiteJsUrl`. If one does not, stop and ask.
 
 ### 6.2 Web templates
 
-| Name | Live today | Handling |
-|---|---|---|
-| `Header`, `Footer` (built-in) | exist, likely unused | Not used for the new pages (the preview's Header and Footer Source goes into new templates instead). Leave unchanged. |
-| `CM Site Header`, `CM Site Footer`, `Compliance Matrix`, `CM Sign In` | the old page and header | Not edited. Kept for rollback; retired in April. |
-| `CM Pages Header`, `CM Pages Footer`, `CM Header Router`, `CM Footer Router` | new | Create. |
+| Name | Handling |
+|---|---|
+| The shared header and footer templates named on live's website record (likely `CM Site Header` and `CM Site Footer`) | Source replaced with the preview's `Header` and `Footer` Source during staging. Names kept. |
+| `Compliance Matrix`, `CM Sign In` | Not edited. Home moves off `Compliance Matrix` on launch day; kept for rollback; retired in April. |
+| Built-in `Header` and `Footer`, if not the ones named on the website record | Not used. Leave unchanged. |
 
-### 6.3 Pages
+### 6.3 Pages and page templates
 
 | Page | Handling |
 |---|---|
-| Home (`/`) | Content replaced on launch day, from `/cm-home-staging/`. Backed up first. |
-| `/compliance-matrix/` | Kept until April; set to Draft on launch day, replaced by a redirect. |
-| `/cm-action/` (CM Portal Action form) | Kept as it is: the new pages use the same form. |
-| `/browse/`, `/risk/`, `/function/`, `/executive-team/`, `/definitions/`, `/print/`, `/getting-started/`, `/cm-assets/`, `/cm-legacy/`, `/cm-home-staging/` | Create. If live already has a page at one of these addresses, stop and ask. |
-| Access Denied, Profile, sign-in pages | Not changed. Check the Access Denied site marker points at a page that exists. |
+| Home (`/`) | Page template and content replaced on launch day, from `/cm-home-staging/`. Backed up first. |
+| A separate `/compliance-matrix/` page or redirect, if B7 finds one | Kept until April. On launch day: a page is set to Draft and replaced by a redirect to `/`; an existing redirect is pointed at `/`. If none exists, a redirect is still added, so old bookmarks to that address land on Home. |
+| `/cm-action/`, `/cm-action-done/` (CM Portal Action form) | Kept as they are: the new pages use the same form. |
+| `/browse/`, `/risk/`, `/function/`, `/executive-team/`, `/definitions/`, `/print/`, `/getting-started/`, `/cm-assets/`, `/cm-legacy/`, `/cm-home-staging/` | Create. If live already has a page at one of these addresses, stop and ask. On the enhanced data model each page has a root record and an English content record; the partial URL must be right on both (checklist S5). |
+| Page templates the new pages use | Each preview page's page template must exist on live under the same name (checklist B7). If one is missing, stop and ask. |
+| Access Denied, Profile, sign-in pages | Not changed, but they show the new header from staging (section 5.2). Check the Access Denied site marker points at a page that exists. |
 
 ### 6.4 Site settings, redirects, menu
 
-- **Shared setting names** (both the old page and the new pages read them):
+- **Shared setting names** (both the old app and the new pages read them):
   `ComplianceMatrix/Backend`, `AdminWebRole`, `Administrators`,
   `SiteNavigation`, `Flow/*`, `PowerBIUrl`, `PowerBIEmbedUrl`,
   `ComplianceHomeUrl`, `PoliciesUrl`, `ReportConcernUrl`, `ProfileUrl`,
@@ -342,10 +350,10 @@ would be a one-line edit to an old template, which this plan avoids.
 - **Redirects:** the preview has `/browse/` to `/browse/functions/` and
   `/risk/` to `/risk/gaps/`. Create both on live during staging (their
   targets are restricted, so nobody else is affected).
-- **Menu:** both headers read the web link set named by
+- **Menu:** the new header reads the web link set named by
   `ComplianceMatrix/SiteNavigation`. The new pages are added to it during
-  staging (non-administrators do not see restricted pages); the old
-  Compliance Matrix link is removed on launch day.
+  staging (people who are not administrators do not see restricted
+  pages); any old link to the app is removed on launch day.
 
 ---
 
@@ -366,8 +374,8 @@ would be a one-line edit to an old template, which this plan avoids.
 | `ComplianceMatrix/PreviewBanner` | not on live | **Create with `off` at the start of staging.** The new header shows the preview banner when the setting is missing. |
 | `ComplianceMatrix/AssetVersion` | not on live | Create with `1`; raise by one after each web file change. |
 | `ComplianceMatrix/CacheMinutes` | not on live | Create with `5`. |
-| `ComplianceMatrix/CssUrl`, `SiteCssUrl`, `SiteJsUrl` | defaults | Set to the CM Legacy addresses (section 6.1). Old page only. |
-| `Header/OutputCache/Enabled`, `Footer/OutputCache/Enabled` | check | Match the preview's values (section 5.2). |
+| `ComplianceMatrix/CssUrl`, `SiteCssUrl`, `SiteJsUrl` | defaults | Set to the CM Legacy addresses (section 6.1). Read by the old app and the old header only. |
+| `Header/OutputCache/Enabled`, `Footer/OutputCache/Enabled` | check | Match the preview's values when the new header goes in (section 5.2). |
 | Site agent (Design Studio > Set up > AI Assistance > Agents) | check | Off on launch day. Off on the preview already. |
 
 ---
@@ -382,15 +390,14 @@ checks. The checklist's section L has each click.
 1. Go or no-go confirmed (D3).
 2. Fresh backup.
 3. Site agent off.
-4. `/compliance-matrix/` to Draft; redirects added.
-5. Home page content replaced.
-6. Header Template and Footer Template switched.
-7. Page permissions opened.
-8. Menu updated.
-9. AssetVersion raised; cache cleared.
-10. Warm-up (8.2).
-11. Launch-day checks (8.4).
-12. Go or roll back (D3); announce.
+4. Home: page template changed, new content pasted in.
+5. Redirects for old `/compliance-matrix/` addresses.
+6. Page permissions opened.
+7. Menu updated.
+8. AssetVersion raised; cache cleared.
+9. Warm-up (8.2).
+10. Launch-day checks (8.4).
+11. Go or roll back (D3); announce.
 
 ### 8.2 Warm-up
 
@@ -406,9 +413,9 @@ summary. Then open three of them again and check they are quick.
 
 | Old link | How it keeps working |
 |---|---|
-| `/compliance-matrix/` and `/compliance-matrix` | Redirects to `/`, status 302 until the rollback window closes, then 301. |
-| `/compliance-matrix/#/functions/<id>`, `#/deadlines`, `#/directory?person=`, `#/functions?q=` and the other screens | The browser keeps the `#/...` part through the redirect, and Home opens the matching new page. Covered by automated tests. |
-| Calendar invites already sent from live | They link to `/compliance-matrix/#/functions/<id>`: covered by the redirect. |
+| `/#/functions/<id>`, `/#/deadlines`, `/#/directory?person=`, `/#/functions?q=` and the other old screens | They already open Home. The new Home reads the `#/...` part and opens the matching new page. Covered by automated tests. |
+| `/compliance-matrix/` and `/compliance-matrix`, with or without `#/...` | Redirect to `/`, status 302 until the rollback window closes, then 301. The browser keeps the `#/...` part. |
+| Calendar invites already sent from live | They link to the old app's address plus `#/functions/<id>`: covered by the two rows above. |
 | Calendar invites sent from the new pages | They link to the page plus `#/functions/<id>`; each page opens the function. |
 | Deadline Reminders emails | Check a recent one's link on launch day. |
 | The canvas app's links | Not affected. |
@@ -435,27 +442,30 @@ two hours. The person named in D3 decides.
 
 **Steps (about 15 minutes):**
 
-1. Website record: Header Template and Footer Template back to `CM Site
-   Header` and `CM Site Footer`.
-2. Home page: paste back the backed-up page copy, JavaScript and CSS; set
-   its page template and permissions back.
-3. Delete the two `/compliance-matrix/` redirects; set the old page back
-   to Published.
-4. The new pages back to Administrators only.
-5. Menu: put the old Compliance Matrix link back.
-6. Clear the cache; check `/compliance-matrix/`, a deep link
-   (`/compliance-matrix/#/functions/<id>`) and Home, signed in as someone
-   who is not an administrator.
-7. Tell users.
+1. Home page: page template back to `Compliance Matrix`; paste back the
+   backed-up page copy, JavaScript and CSS; permissions back.
+2. Delete the launch-day `/compliance-matrix` redirects (or point them
+   back as they were); set a separate old page back to Published if there
+   was one.
+3. The new pages back to Administrators only.
+4. Menu: put back the links as they were.
+5. Clear the cache; check `/` and an old deep link (`/#/functions/<id>`),
+   signed in as someone who is not an administrator.
+6. Tell users.
 
-The CM Legacy files and settings stay: the old page keeps reading its
-styles and script from there. The new pages stay built, so a second
-launch repeats only section 5.3.
+The shared header and footer keep the new Source after a rollback: the
+old app at `/` does not use them, and the pages that do (sign-in, profile,
+Access Denied) work with it. To restore the old header and footer as
+well, paste back their backed-up Source; they read their old styles and
+script from CM Legacy.
+
+The CM Legacy files and settings stay. The new pages stay built, so a
+second launch repeats only section 5.3.
 
 **One page broken:** set that page to Administrators only, and tell users
-to use the old page for that screen until it is fixed, or roll back fully.
+to use Home for that screen until it is fixed, or roll back fully.
 
-**Data:** both the old page and the new pages read and write the same
+**Data:** both the old app and the new pages read and write the same
 Dataverse tables, so changes made after launch stay after a rollback and
 need no clean-up.
 
@@ -494,7 +504,7 @@ same day and send it for the repo, so the three stay the same.
 | `ComplianceMatrix/Flow/DirectoryCreate` | absent | present (one copy) |
 | CM Portal Action form, cloud flows on the site | none | live's |
 | Access list | testers | live's |
-| Header and Footer template names | `Header`, `Footer` (built-in) | `CM Pages Header`, `CM Pages Footer` (same Source) |
+| Header and Footer template names | `Header`, `Footer` (built-in) | the names on live's website record (same Source) |
 | `ComplianceMatrix/AssetVersion` | its own number | its own number |
 | Power BI and link settings | defaults | live's |
 | Site agent | off | off |
@@ -524,13 +534,13 @@ page permissions, Web API settings, `CacheMinutes`) is kept the same.
 |---|---|
 | Weeks of Dec 7 and Dec 14 | Review this plan with the CFO's office. Decide D1 to D4. Confirm the SharePoint dataflows are off. Ben sends the preview files he has edited by hand, so the repo matches the preview. |
 | Winter break | No changes on either site. |
-| Week of Jan 4 | Backup (section 4). Staging part 1: settings, CM Legacy, routers, web files, the new header and footer. Check live is unchanged for everyone. |
+| Week of Jan 4 | Backup (section 4). Staging part 1: settings (PreviewBanner first), CM Legacy, web files, then the new header and footer. Check the old app is unchanged for everyone, and look at the pages in section 5.2. |
 | Week of Jan 11 | Staging part 2: the pages. Administrators test on live (D4 function). Go or no-go meeting on Thursday, January 14. |
 | **Launch: Tuesday, January 19**, early morning | Section 8. Announce. |
 | Launch to mid-February | Hypercare: daily check of flow runs and reported issues. Rollback possible. |
 | Mid-February | Rollback window closes. Redirects to 301. |
 | Late February to end of March | **Freeze for the March assessment cycle:** no site changes except urgent fixes agreed with the CFO's office. |
-| April | Retire the old page and its files (after a final backup): `/compliance-matrix/`, CM Legacy, `CM Site Header`, `CM Site Footer`, `Compliance Matrix`, `CM Sign In`, the routers, `deploy-cm.ps1`. Retire the old canvas app (Compliance Matrix 2.0), or leave it read-only with a banner. |
+| April | Retire the old app's records (after a final backup): any `/compliance-matrix/` page, CM Legacy, the `Compliance Matrix` page template and web template, `CM Sign In`, `cm-matrix.js`, the Draft Home-level `cm-matrix.css` and `cm-site.css`, and `deploy-cm.ps1`. Retire the old canvas app (Compliance Matrix 2.0), or leave it read-only with a banner. |
 
 ---
 
@@ -541,7 +551,14 @@ page permissions, Web API settings, `CacheMinutes`) is kept the same.
    Compliance Functions' custom CSS; the contact line in Getting
    started's page copy. Any others? Live is copied from the preview, so
    they carry over, but the repo needs them too.
-2. Live's website record: which Header Template and Footer Template it
-   uses today.
-3. Whether live has a site agent.
-4. Whether live already has a page at any address in section 6.3.
+2. **Old `/compliance-matrix/` address.** Whether live has a separate page
+   or a redirect at that address (checklist B7). Launch day adds a
+   redirect either way; the backup and rollback steps depend on which.
+3. **The action form pages.** `/cm-action/` and `/cm-action-done/` will
+   show the new header. Its early-data script then also runs inside the
+   hidden frame each time an action is saved (up to ten extra reads when
+   the browser tab's copy of the data is older than `CacheMinutes`). It
+   works, but a small header change that skips the early data on those
+   two addresses would avoid the extra reads. Decide whether to build it
+   before staging (one batch, tested on the preview first).
+4. Whether live has a site agent.
