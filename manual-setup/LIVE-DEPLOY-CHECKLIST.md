@@ -28,8 +28,18 @@ before each save. If unsure which site a record belongs to, stop.
 - `/compliance-matrix/` is also a web page showing the old app.
 - A web template named `Home` holds only
   `<script>window.location.replace('/Compliance-Matrix/');</script>`: any
-  page drawn with it sends the visitor to the old page. B7 finds where it
-  is used. It is not edited or deleted by this checklist.
+  page drawn with it sends the visitor to the old page. It is not edited
+  or deleted by this checklist.
+- Live's page template **Default studio template** uses that `Home` web
+  template (Use Website Header and Footer ticked). Access Denied, Default
+  Offline Page and Page Not Found use it, so today they forward to the
+  old app.
+
+**Page template plan** (plan section 6.5): from staging, each new page
+uses a new page template **CM Page**, which draws the page normally. On
+launch day, live's Default studio template is pointed at the same normal
+web template, so Access Denied and Page Not Found show their content.
+Rollback points it back at `Home`.
 
 ---
 
@@ -114,17 +124,28 @@ existing `ComplianceMatrix` folder.
     | Permissions | | |
 
     Also confirm Redirects has nothing for `compliance-matrix` yet.
-  - [ ] **Where the `Home` web template is used.** Page Templates, add the
-    **Web Template** column (or open each): list each page template whose
-    Web Template is `Home`. Then, in the Web Pages export, list each page
-    using one of those page templates.
+  - [ ] **Where the `Home` web template is used.** Found so far:
 
-    | Page template using `Home` | Pages using it (name, partial URL, published?) |
+    | Page template using `Home` | Pages using it |
     |---|---|
-    | | |
+    | Default studio template | Access Denied (`access-denied`), Default Offline Page (`default-offline-page`), Page Not Found (`page-not-found`) |
 
-    If `/` or `/compliance-matrix/` is in the right-hand column, stop
-    and ask (B5 and the table above say they use `Compliance Matrix`).
+    Page Templates, Web Template column: confirm no other page template
+    uses `Home`. Web Pages export, filter Page Template = Default studio
+    template: confirm no other page uses it (check root and content
+    pages). Others: ______________________ (stop and ask if any).
+  - [ ] **The normal web template for CM Page.** On the preview: Page
+    Templates > Default studio template > note its **Web Template**:
+    ______________ (expected: `Default studio template`). Open that web
+    template and copy its Source to `preview-default-studio.txt`.
+    On live: Web Templates, find one with the same name. Copy its Source
+    to `live-default-studio.txt` and compare the two files.
+    - [ ] Same Source: CM Page uses live's own copy (S1b).
+    - [ ] Missing or different: S1b creates a new web template **CM Page
+      Body** with the preview's Source.
+    - [ ] Either way, if the Source has `{% include '...' %}` or
+      `{% extends '...' %}`, note each name and confirm a web template
+      with that name exists on live: ______________
   - [ ] **New addresses free:** no page under Home with partial URL
     `browse`, `risk`, `function`, `executive-team`, `definitions`,
     `print`, `getting-started`, `cm-assets`, `cm-legacy`,
@@ -136,7 +157,10 @@ existing `ComplianceMatrix` folder.
     one is missing or differs, stop and ask. In particular, the page
     template Home moves to at L3 must **not** use the `Home` web template:
     Home would then send people to `/Compliance-Matrix/`, which L4
-    redirects back to `/`, over and over.
+    redirects back to `/`, over and over. **Where the preview uses Default
+    studio template, live uses CM Page instead** (live's Default studio
+    template is the redirect until L5); write "CM Page" in the last
+    column.
 
     | Preview page template | Web template | Header and footer ticked? | Used by | Same on live? |
     |---|---|---|---|---|
@@ -144,9 +168,11 @@ existing `ComplianceMatrix` folder.
     | | | | | |
 
   - [ ] **Pages that will show the new header from S4:** live pages whose
-    page template has Use Website Header and Footer ticked. Expected:
-    Sign in, Profile, Access Denied, Page Not Found, Search, `/cm-action/`,
-    `/cm-action-done/`. Others: ______________________
+    page template has Use Website Header and Footer ticked and does not
+    use the `Home` web template. Expected: Sign in, Profile, Search,
+    `/cm-action/`, `/cm-action-done/`. Others: ______________________
+    (Access Denied and Page Not Found keep forwarding to the old app until
+    L5.)
 - [ ] **B8. Site agent.** Design Studio > Set up > AI Assistance: live has
   one? ______ On? ______
 - [ ] **B9. Measure before.** Signed in, F12 > Network > Disable cache:
@@ -181,10 +207,32 @@ from the backup and stop.
 
   **Check:** the old app at `/` works as before.
 
+### S1b. Page template CM Page [6.5]
+
+- [ ] If B7 said "missing or different": Web Templates > New: Name **CM
+  Page Body**, Website = live, Source = `preview-default-studio.txt`.
+- [ ] Page Templates > New (Website = live):
+
+  | Field | Value |
+  |---|---|
+  | Name | `CM Page` |
+  | Type | Web Template |
+  | Web Template | live's `Default studio template` (B7: same Source), or `CM Page Body` |
+  | Use Website Header and Footer | ticked |
+  | Is Default | unticked |
+  | Table Name | Web Page (`adx_webpage` or `mspp_webpage`, as live's Default studio template shows) |
+
+  Write down CM Page's web template here: ______________ (L5 points
+  Default studio template at the same one). **Do not change live's Default
+  studio template now.**
+
+  **Check:** nothing to see yet; no page uses CM Page.
+
 ### S2. CM Legacy [6.1]
 
 - [ ] New web page **CM Legacy**: partial URL `cm-legacy`, parent Home,
-  published, hidden from navigation, permissions as Home.
+  page template **CM Page**, published, hidden from navigation,
+  permissions as Home.
 - [ ] Under CM Legacy, three web files from the B6 downloads:
   `cm-matrix.css`, `cm-site.css`, `cm-site.js` (same names as partial
   URLs). Check each opens at `/cm-legacy/<name>`.
@@ -209,8 +257,8 @@ from the backup and stop.
 Download each from the preview and upload to live. If B6 found it already
 on live, compare: keep live's if identical, otherwise ask.
 
-- [ ] New web page **CM Assets**: partial URL `cm-assets`, as on the
-  preview (hidden from navigation).
+- [ ] New web page **CM Assets**: partial URL `cm-assets`, page template
+  **CM Page**, otherwise as on the preview (hidden from navigation).
 - [ ] Under **Home**: `cm-vendor.js`, `cm-core.js`, `cm-ui.js`,
   `cm-block-s.png`, `cm-wordmark-knockout.svg`, the eight
   `sherman-*.woff2`.
@@ -237,18 +285,28 @@ on live, compare: keep live's if identical, otherwise ask.
   - [ ] Each B7 page shows the new header and footer, no preview banner:
     - Sign in (signed out): header, Sign in link, footer
     - Profile: header with your name and Sign out
-    - Access Denied (open a restricted page as a non-admin, after S5)
-    - Page Not Found (open `/no-such-page/`), Search if live has it
-  - [ ] Expected until launch: the header's Definitions link and the
-    footer's Getting started link give non-admins Access Denied.
+    - Search, if live has it
+  - [ ] Expected until launch: Access Denied and Page Not Found (open
+    `/no-such-page/`) still forward to the old app, and so do the
+    header's Definitions link and the footer's Getting started link for
+    non-admins (their pages are restricted).
 
   If the old app is affected, paste the B4 Source back and stop.
 
 ### S5. Pages, Administrators only [5.1, 6.3]
 
-For each page, match the preview: name, partial URL, parent, page
-template, page copy, custom JavaScript, custom CSS. **Permissions:
-Administrators only** until launch day.
+For each page, match the preview: name, partial URL, parent, page copy,
+custom JavaScript, custom CSS. **Page template: the B7 "Same on live?"
+column** (CM Page where the preview uses Default studio template).
+**Permissions: Administrators only** until launch day.
+
+**Design Studio on live:** a page added with + Page gets the layout you
+pick, and its blank layout is live's Default studio template, which is
+the redirect. Custom page templates such as CM Page may also be offered
+as a layout. Either way, the reliable place to set it is Power Pages
+Management > Web Pages > the page > **Page Template** = CM Page, on the
+root page and on its English content page. It is simplest to create
+these pages in Power Pages Management, not Design Studio.
 
 - [ ] Browse (`browse`), with Compliance Functions (`functions`),
   Deadlines (`deadlines`), Directory (`directory`)
@@ -261,11 +319,15 @@ Administrators only** until launch day.
 - [ ] Printable summary (`print`)
 - [ ] Getting started (`getting-started`)
 - [ ] **CM Home Staging** (`cm-home-staging`), hidden from navigation,
-  with the preview Home's page template, page copy, JavaScript and CSS.
-- [ ] **Partial URL check, for each page above:** in Power Pages
-  Management > Web Pages, the page appears twice (the root page and its
-  English localized content page). Both have the same partial URL and
-  parent, and the content page is published. Open the address to confirm.
+  with the B7 page template for Home (CM Page if the preview's Home uses
+  Default studio template), and the preview Home's page copy, JavaScript
+  and CSS.
+- [ ] **Partial URL and page template check, for each page above:** in
+  Power Pages Management > Web Pages, the page appears twice (the root
+  page and its English localized content page). Both have the same
+  partial URL, parent and page template (none of them Default studio
+  template), and the content page is published. Open the address: the
+  page shows (it does not jump to the old app).
 - [ ] Redirects (Website = live): `/browse/` to `/browse/functions/`,
   `/risk/` to `/risk/gaps/`.
 - [ ] Menu: add the pages to the B3 navigation set in the preview's
@@ -273,12 +335,13 @@ Administrators only** until launch day.
 - [ ] Clear the cache.
 
   **Check as a non-admin:** `/` and the menu as before;
-  `/browse/functions/` shows Access Denied with the new header.
+  `/browse/functions/` ends on the old app (Access Denied forwards there
+  until L5: expected).
 
 ### S6. Test on live as an administrator
 
-- [ ] No preview banner. Each new page loads with data; F12 > Console has
-  no errors.
+- [ ] No preview banner. Each new page loads with data (none jumps to
+  the old app); F12 > Console has no errors.
 - [ ] `/cm-home-staging/` shows the new Home (its Home links go to the old
   app until launch: expected).
 - [ ] Test function only: complete and reverse a deadline, flag and clear,
@@ -310,7 +373,8 @@ Note the time against each step.
 - [ ] **L1.** Fresh backup: repeat B2, B3, B5 into a new dated folder.
 - [ ] **L2.** Site agent off (if B8 found one).
 - [ ] **L3. Home.** Web Pages > Home (root and English content page):
-  Page Template = the preview Home's (from B7, checked not to use the
+  Page Template = the one CM Home Staging uses (CM Page, or the B7 match;
+  never Default studio template before L5, or a template that uses the
   `Home` web template). Edit code: paste in the page copy, JavaScript and
   CSS from live's CM Home Staging. Keep Home's permissions.
 - [ ] **L4. Old page `/compliance-matrix/`.**
@@ -334,21 +398,30 @@ Note the time against each step.
        `/function/?id=<test id>` for the test function.
      - [ ] `/compliance-matrix/#/deadlines` opens Deadlines;
        `/compliance-matrix#/directory` opens Directory.
-     - [ ] Each page in the B7 `Home` table (if any are published): it
-       lands on `/` with the new Home, not the old app.
 
   The `Home` web template stays as it is: with the old page in Draft and
-  the redirects in place, its script now ends on the new Home.
-- [ ] **L5. Permissions:** Browse, Compliance Functions, Deadlines,
+  the redirects in place, anything still drawn with it ends on the new
+  Home.
+- [ ] **L5. System pages.** Page Templates > **Default studio template**
+  (Website = live): Web Template = the one CM Page uses (S1b note).
+  Write down the old value first: `Home`. Clear the cache.
+
+  Check as N in a private window:
+  - [ ] `/no-such-page/` shows Page Not Found with the new header (not
+    the old app or Home).
+  - [ ] `/risk/dashboard/` shows the Access Denied page with its message
+    and the new header.
+  - [ ] `/default-offline-page/` shows its content.
+- [ ] **L6. Permissions:** Browse, Compliance Functions, Deadlines,
   Directory, Risk and Reporting, Gap Tracker, Executive Team, Function
   Detail, Definitions, Printable summary, Getting started: as on the
   preview. Risk Dashboard, Reports, Flagged for Review: stay
   Administrators.
-- [ ] **L6. Menu:** order as on the preview; remove any old link to the
+- [ ] **L7. Menu:** order as on the preview; remove any old link to the
   app.
-- [ ] **L7.** Raise `ComplianceMatrix/AssetVersion` by one. Clear the
+- [ ] **L8.** Raise `ComplianceMatrix/AssetVersion` by one. Clear the
   cache.
-- [ ] **L8. Warm-up** [8.2]. As an admin, then a non-admin, open once:
+- [ ] **L9. Warm-up** [8.2]. As an admin, then a non-admin, open once:
   Home, Compliance Functions, a Function Detail, Deadlines, Directory,
   Executive Team, Gap Tracker, Risk Dashboard, Reports, Flagged for
   Review, Definitions, Getting started, a printable summary. Reopen three
@@ -365,7 +438,7 @@ A = administrator, N = not. Note the time and result.
 | C1 | Sign in and sign out | | |
 | C2 | No preview banner; tab shows the Block S | | |
 | C3 | Each page loads with data, no console errors | | |
-| C4 | N does not see Risk Dashboard, Reports, Flagged for Review; by address, Access Denied | | |
+| C4 | N does not see Risk Dashboard, Reports, Flagged for Review; by address, the Access Denied page with its message (not Home or the old app) | | |
 | C5 | Quick search finds a function and a page | | |
 | C6 | Test function: complete and reverse a deadline | | |
 | C7 | Test function: flag for review and clear | | |
@@ -378,6 +451,8 @@ A = administrator, N = not. Note the time and result.
 | C14 | A new person in Directory (DirectoryCreate) | | |
 | C15 | Power Automate: no failed runs since L1 | | |
 | C16 | A recent Deadline Reminders email link | | |
+| C17 | `/no-such-page/` shows Page Not Found with the new header | | |
+| C18 | Web Pages: no new page, Home or CM Home Staging uses a template whose web template is `Home` | | |
 
 - [ ] **Go:** send the announcement. **Rollback:** section R.
 
@@ -398,11 +473,17 @@ A = administrator, N = not. Note the time and result.
   3. The `Home` web template and the pages in the B7 `Home` table need
      nothing: their script sends people to `/Compliance-Matrix/`, which
      is the old page again, as before launch.
+- [ ] **R2b. System pages.** Page Templates > Default studio template
+  (Website = live): Web Template back to **`Home`** (the B7 value). Access
+  Denied, Page Not Found and Default Offline Page then forward to the old
+  app again, as before launch. CM Page stays as it is (the new pages use
+  it).
 - [ ] **R3.** The new pages back to Administrators only.
 - [ ] **R4. Menu:** links back as in B7.
 - [ ] **R5.** Clear the cache. Check as N in a private window: `/`,
   `/#/functions/<id>`, `/compliance-matrix/` and
-  `/compliance-matrix/#/functions/<id>` open the old app.
+  `/compliance-matrix/#/functions/<id>` open the old app;
+  `/no-such-page/` forwards to the old app (as before launch).
 - [ ] **R6.** Tell users.
 
 The new header and footer can stay (the old app does not use them). To

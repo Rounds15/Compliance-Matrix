@@ -250,7 +250,7 @@ lists them on live. Expected:
 |---|---|---|
 | Sign in (`/SignIn`) | people not yet signed in | the header, the Sign in link, the footer |
 | Profile (`/profile/`) | anyone who opens it | the header with your name and Sign out |
-| Access Denied | anyone who opens a restricted page | the message and the header |
+| Access Denied, Page Not Found, Default Offline Page | not until launch day: today they use live's Default studio template, which forwards to the old app (section 6.5) | from launch day (checklist L5): the message and the header |
 | Page Not Found, Search (if live has them) | anyone | the header |
 | `/cm-action/`, `/cm-action-done/` (the CM Portal Action form) | nobody: they load in a hidden frame | an action still saves from the old app (checklist S6) |
 | CM Legacy, CM Assets | nobody: they hold files only | nothing |
@@ -284,20 +284,23 @@ preview's (checklist B3).
 
 1. Fresh backup (section 4).
 2. Site agent off, if live has one.
-3. Home page: page template changed to the one the preview's Home uses;
+3. Home page: page template changed to CM Page (section 6.5, or the
+   preview Home's own template if it is not Default studio template);
    the staged Home's page copy, custom JavaScript and custom CSS pasted
    in.
 4. The old `/compliance-matrix/` page set to Draft, then redirects from
    `/compliance-matrix/` and `/compliance-matrix` to `/` (302), so old
    bookmarks and deep links land on the new Home.
-5. Page permissions: the new pages to Authenticated Users and
+5. Live's Default studio template pointed at CM Page's web template, so
+   Access Denied and Page Not Found show their content (section 6.5).
+6. Page permissions: the new pages to Authenticated Users and
    Administrators; Risk Dashboard, Reports and Flagged for Review stay
    Administrators.
-6. Menu: the order as on the preview; any old link to the app removed.
-7. Raise `ComplianceMatrix/AssetVersion` by one; clear the cache
+7. Menu: the order as on the preview; any old link to the app removed.
+8. Raise `ComplianceMatrix/AssetVersion` by one; clear the cache
    (`/_services/about` > Clear cache).
-8. Warm-up, then the launch-day checks (section 8).
-9. Go or roll back; announce.
+9. Warm-up, then the launch-day checks (section 8).
+10. Go or roll back; announce.
 
 ---
 
@@ -332,7 +335,7 @@ and that live's header Source reads `ComplianceMatrix/SiteCssUrl` and
 |---|---|
 | The shared header and footer templates named on live's website record (likely `CM Site Header` and `CM Site Footer`) | Source replaced with the preview's `Header` and `Footer` Source during staging. Names kept. |
 | `Compliance Matrix`, `CM Sign In` | Not edited. Home moves off `Compliance Matrix` on launch day; kept for rollback; retired in April. |
-| `Home` (a script sending visitors to `/Compliance-Matrix/`) | Not edited or deleted. Checklist B7 lists the page templates that use it and their pages. Two rules: the page template Home moves to on launch day must not use it (Home would send people to `/Compliance-Matrix/`, which redirects back to `/`, over and over); and after launch its script ends on the new Home, because the old page is in Draft and its address redirects to `/` (checked in L4, including the capitalized `/Compliance-Matrix/`). In a rollback it needs nothing: the address reaches the old page again. Retired in April with the old app. |
+| `Home` (a script sending visitors to `/Compliance-Matrix/`) | Not edited or deleted. Live's Default studio template uses it (section 6.5); on launch day that page template is pointed elsewhere, and back in a rollback. Two rules: the page template Home moves to on launch day must not use it (Home would send people to `/Compliance-Matrix/`, which redirects back to `/`, over and over); and after launch its script ends on the new Home, because the old page is in Draft and its address redirects to `/` (checked in L4, including the capitalized `/Compliance-Matrix/`). In a rollback it needs nothing: the address reaches the old page again. Retired in April with the old app. |
 | Built-in `Header` and `Footer`, if not the ones named on the website record | Not used. Leave unchanged. |
 
 ### 6.3 Pages and page templates
@@ -343,8 +346,9 @@ and that live's header Source reads `ComplianceMatrix/SiteCssUrl` and
 | `/compliance-matrix/` (a web page with the old app) | Kept until April. On launch day: set to Draft, then redirected to `/`. Rollback: the redirects deleted, the page back to Published. |
 | `/cm-action/`, `/cm-action-done/` (CM Portal Action form) | Kept as they are: the new pages use the same form. |
 | `/browse/`, `/risk/`, `/function/`, `/executive-team/`, `/definitions/`, `/print/`, `/getting-started/`, `/cm-assets/`, `/cm-legacy/`, `/cm-home-staging/` | Create. If live already has a page at one of these addresses, stop and ask. On the enhanced data model each page has a root record and an English content record; the partial URL must be right on both (checklist S5). |
-| Page templates the new pages use | Each preview page's page template must exist on live under the same name (checklist B7). If one is missing, stop and ask. |
-| Access Denied, Profile, sign-in pages | Not changed, but they show the new header from staging (section 5.2). Check the Access Denied site marker points at a page that exists. |
+| Page templates the new pages use | Where the preview uses Default studio template, live uses CM Page (section 6.5). Any other preview page template must exist on live with the same name and web template (checklist B7). If one is missing, stop and ask. |
+| Access Denied, Page Not Found, Default Offline Page | Use live's Default studio template, which today forwards to the old app. They show their content from launch day (section 6.5). |
+| Profile, sign-in pages | Not changed, but they show the new header from staging (section 5.2). Check the Access Denied site marker points at a page that exists. |
 
 ### 6.4 Site settings, redirects, menu
 
@@ -360,6 +364,35 @@ and that live's header Source reads `ComplianceMatrix/SiteCssUrl` and
   `ComplianceMatrix/SiteNavigation`. The new pages are added to it during
   staging (people who are not administrators do not see restricted
   pages); any old link to the app is removed on launch day.
+
+---
+
+### 6.5 Live's Default studio template
+
+**Finding:** on live, the page template **Default studio template** uses
+the `Home` web template (the redirect script), with Use Website Header
+and Footer ticked. Access Denied, Default Offline Page and Page Not Found
+use it, so today they forward to the old app. A new page given that
+template would do the same.
+
+| | A. New page template CM Page | B. Repoint Default studio template |
+|---|---|---|
+| What | A new page template on live, pointing at a normal web template (live's own `Default studio template` web template if its Source matches the preview's, else a copy named `CM Page Body`). Each new page uses it. | Live's Default studio template's Web Template changed from `Home` to that normal web template. |
+| Staging | Safe: only the new pages use it; the system pages keep forwarding, as today. | Not before launch: it changes Access Denied and Page Not Found for everyone while the new pages are still hidden. |
+| Launch | Alone, it leaves Access Denied and Page Not Found forwarding to `/Compliance-Matrix/`, which now redirects to `/`. Non-admins opening a restricted page would land on Home, not Access Denied (C4 fails), and broken links would land on Home. | Access Denied and Page Not Found show their content. A page added later in Design Studio with the blank layout also draws normally. |
+| Rollback | Nothing to undo. | One field: Web Template back to `Home`. |
+
+**Recommendation: both.** A from staging (checklist S1b; each new page,
+Home and CM Home Staging use CM Page), and B on launch day (checklist L5),
+reversed in rollback (R2b). The new pages stay on CM Page after launch,
+so they do not depend on what Default studio template points at.
+
+**Design Studio:** a page added with + Page takes the layout picked;
+the blank layout is Default studio template, the redirect, until L5.
+Custom page templates may be offered as layouts too. The reliable place
+to set the template is Power Pages Management > Web Pages > Page
+Template, on the root page and its English content page; checklist S5
+creates the pages there.
 
 ---
 
@@ -397,13 +430,15 @@ checks. The checklist's section L has each click.
 2. Fresh backup.
 3. Site agent off.
 4. Home: page template changed, new content pasted in.
-5. Redirects for old `/compliance-matrix/` addresses.
-6. Page permissions opened.
-7. Menu updated.
-8. AssetVersion raised; cache cleared.
-9. Warm-up (8.2).
-10. Launch-day checks (8.4).
-11. Go or roll back (D3); announce.
+5. Old `/compliance-matrix/` page to Draft; redirects added.
+6. Default studio template pointed at CM Page's web template (Access
+   Denied and Page Not Found show their content).
+7. Page permissions opened.
+8. Menu updated.
+9. AssetVersion raised; cache cleared.
+10. Warm-up (8.2).
+11. Launch-day checks (8.4).
+12. Go or roll back (D3); announce.
 
 ### 8.2 Warm-up
 
@@ -453,9 +488,12 @@ two hours. The person named in D3 decides.
 2. Delete the launch-day `/compliance-matrix` redirects, then set the
    `/compliance-matrix/` page back to Published (root and English content
    page).
-3. The new pages back to Administrators only.
-4. Menu: put back the links as they were.
-5. Clear the cache; check `/` and an old deep link (`/#/functions/<id>`),
+3. Live's Default studio template back to the `Home` web template, so
+   Access Denied, Page Not Found and Default Offline Page forward to the
+   old app as before launch.
+4. The new pages back to Administrators only.
+5. Menu: put back the links as they were.
+6. Clear the cache; check `/` and an old deep link (`/#/functions/<id>`),
    signed in as someone who is not an administrator.
 6. Tell users.
 
@@ -557,10 +595,14 @@ page permissions, Web API settings, `CacheMinutes`) is kept the same.
    Compliance Functions' custom CSS; the contact line in Getting
    started's page copy. Any others? Live is copied from the preview, so
    they carry over, but the repo needs them too.
-2. **The `Home` web template.** Which page templates use it, and which
-   pages use those (checklist B7).
+2. **The preview's Default studio template:** which web template it
+   uses, and whether live has a web template with the same name and
+   Source (checklist B7). This decides whether S1b creates `CM Page
+   Body`.
 3. Whether live has a site agent.
 
-Settled: `/compliance-matrix/` is a web page (Draft plus redirects on
+Settled: live's Default studio template uses the `Home` web template
+(section 6.5: CM Page from staging, repointed on launch day).
+`/compliance-matrix/` is a web page (Draft plus redirects on
 launch day). The action form pages skip the header's early data reads
 (header batch 13, deployed to the preview before staging).
