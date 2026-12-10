@@ -15,6 +15,14 @@
      on the real site, so a page has to say .label or .value); a link-entity
      attribute under "alias.attribute".
    - Strings sort without regard to case, as Dataverse's collation does.
+   - <fetch aggregate="true">: attributes with aggregate="count" or
+     "countcolumn" and alias, and attributes with groupby="true" and alias;
+     null is a group of its own, as in Dataverse. A grouped lookup comes back
+     as { id, name } and a grouped choice as { label, value } (aggregateShape
+     "record", the default), or both as the bare value (aggregateShape
+     "bare"), since the docs do not say which Power Pages hands Liquid. The
+     Liquid pages read either. Self-closing tags are refused here, as the
+     Power Pages docs ask (write <attribute ...></attribute>).
 
    Table permissions are not applied here: the mock's Web API checks them,
    and the pages read the same rows both ways. */
@@ -55,7 +63,7 @@ function conditionValues(xml) {
   return out;
 }
 
-export function makeFetchXml({ dv, schema }) {
+export function makeFetchXml({ dv, schema, aggregateShape = "record" }) {
   const byLogical = schema;
   const tableOf = name => {
     const t = byLogical[name];
@@ -176,6 +184,39 @@ export function makeFetchXml({ dv, schema }) {
     return out;
   }
 
+  /* <fetch aggregate="true">: count per group */
+  function aggregate(entity) {
+    const tableName = entity.attrs.name, t = tableOf(tableName);
+    let rows = rowsOf(tableName);
+    for (const f of kids(entity, "filter")) rows = rows.filter(r => passes(t, r, f));
+    if (kids(entity, "link-entity").length) throw new Error("fetchxml: the mock's aggregate does not join");
+    const attrs = kids(entity, "attribute");
+    const groups = attrs.filter(a => a.attrs.groupby === "true"), counts = attrs.filter(a => a.attrs.aggregate);
+    for (const a of attrs) {
+      if (!a.attrs.alias) throw new Error("fetchxml: an aggregate attribute needs an alias (" + a.attrs.name + ")");
+      if (typeOf(t, a.attrs.name) == null) throw new Error("fetchxml: no column " + a.attrs.name + " on " + tableName);
+      if (a.attrs.aggregate && !["count", "countcolumn"].includes(a.attrs.aggregate)) throw new Error("fetchxml: the mock does not know aggregate " + a.attrs.aggregate);
+    }
+    const shape = (a, r) => {
+      const v = liquidValue(t, tableName, r, a.attrs.name);
+      if (v == null || aggregateShape === "record" || typeof v !== "object") return v;
+      return v.id ?? v.value;
+    };
+    const m = new Map();
+    for (const r of rows) {
+      const key = JSON.stringify(groups.map(a => raw(t, r, a.attrs.name)));
+      if (!m.has(key)) m.set(key, { out: Object.fromEntries(groups.map(a => [a.attrs.alias, shape(a, r)])), rows: [] });
+      m.get(key).rows.push(r);
+    }
+    const out = [...m.values()].map(g => {
+      for (const c of counts) g.out[c.attrs.alias] = c.attrs.aggregate === "count" ? g.rows.length : g.rows.filter(r => raw(t, r, c.attrs.name) != null).length;
+      return g.out;
+    });
+    const orders = kids(entity, "order").map(o => o.attrs.alias);
+    out.sort((a, b) => { for (const k of orders) { const c = cmp(sortKey(a[k]), sortKey(b[k])); if (c) return c; } return 0; });
+    return out;
+  }
+
   return function run(xml) {
     const doc = parseXml(xml);
     const fetch = kids(doc, "fetch")[0];
@@ -189,6 +230,10 @@ export function makeFetchXml({ dv, schema }) {
     number(doc);
     const prepAll = (el, name) => { prep(el, name); for (const le of kids(el, "link-entity")) prepAll(le, le.attrs.name); };
     prepAll(entity, entity.attrs.name);
+    if (fetch.attrs.aggregate === "true") {
+      if (/<[^!>][^>]*\/>/.test(String(xml).replace(/<!--[\s\S]*?-->/g, ""))) throw new Error("fetchxml: a self-closing tag; Power Pages asks for <attribute ...></attribute>");
+      return aggregate(entity);
+    }
     let rows = expand(entity, entity.attrs.name, "", null, null);
     rows.sort((a, b) => {
       for (let i = 0; i < Math.max(a.keys.length, b.keys.length); i++) {

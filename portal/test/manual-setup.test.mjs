@@ -286,3 +286,52 @@ test("html never hands React a style as a string", async () => {
   assert.equal(html`<div style=${o} />`.props.style, o);
   assert.equal(styleObject(undefined), undefined);
 });
+
+/* Server time: Liquid has no lookup tables, so a page that builds one long
+   string from a whole list and then splits it once per row of another list
+   does work that grows with the square of the matrix (the cause of the
+   Compliance Functions page's 7 s wait). A page may still split a short
+   string, such as a count per group. */
+test("server time: no page copy splits a string built from a whole list inside a loop over records", () => {
+  const dir = join(MS, "pages");
+  const bad = [];
+  for (const page of readdirSync(dir)) {
+    const f = join(dir, page, "page-copy.html");
+    if (!existsSync(f)) continue;
+    const src = readFileSync(f, "utf8").replace(/{%\s*comment\s*%}[\s\S]*?{%\s*endcomment\s*%}/g, "");
+    /* walk the tags, keeping the stack of open for-loops */
+    const tags = [...src.matchAll(/{%\s*(\w+)([\s\S]*?)%}/g)];
+    const stack = [], built = new Set(), uses = [];
+    for (const [, name, rest] of tags) {
+      if (name === "for") stack.push(/\.results\.entities/.test(rest));
+      else if (name === "endfor") stack.pop();
+      else if (name === "assign") {
+        const m = rest.match(/^\s*(\w+)\s*=\s*(\w+)\s*\|\s*append\b/);
+        if (m && m[1] === m[2] && stack.some(Boolean)) built.add(m[1]);
+        const s = rest.match(/=\s*(\w+)\s*\|\s*split\b/);
+        if (s && stack.some(Boolean)) uses.push(s[1]);
+      }
+    }
+    /* a string built over records and split inside a loop over records, unless it holds one entry per group of an aggregate query */
+    const groupStrings = new Set([...src.matchAll(/{%\s*for\s+\w+\s+in\s+(\w+)\.results\.entities\s*%}{%\s*assign\s+\w+\s*=[^%]*%}{%\s*assign\s+(\w+)\s*=/g)]
+      .filter(m => new RegExp("fetchxml " + m[1] + " %}\\s*<fetch aggregate=\"true\"").test(src)).map(m => m[2]));
+    for (const v of uses) if (built.has(v) && !groupStrings.has(v)) bad.push(page + ": " + v);
+  }
+  assert.deepEqual([...new Set(bad)], [], "split inside a loop over records, on a string built from a whole list");
+});
+
+test("server time: Compliance Functions counts with aggregate fetchxml, written the way Power Pages asks", () => {
+  const src = readFileSync(join(MS, "pages", "functions", "page-copy.html"), "utf8");
+  const fetches = [...src.matchAll(/{%\s*fetchxml\s+(\w+)\s*%}([\s\S]*?){%\s*endfetchxml\s*%}/g)];
+  const names = fetches.map(m => m[1]);
+  assert.deepEqual(names, ["cm_byarea", "cm_bydomain", "cm_byrating", "cm_bygov", "cm_areas", "cm_domains"]);
+  for (const [, n, xml] of fetches) {
+    assert.ok(!/<[^!>][^>]*\/>/.test(xml), n + ": no self-closing tags");
+    if (/^cm_by/.test(n)) {
+      assert.match(xml, /<fetch aggregate="true">/, n);
+      assert.match(xml, /aggregate="count"/, n);
+      for (const a of xml.matchAll(/<attribute [^>]*>/g)) assert.match(a[0], /alias="/, n + ": each attribute has an alias");
+    }
+  }
+  assert.ok(!/su_functionownership|su_compliancegap|su_functionflag|su_functionlink/.test(src), "no per-function lookups on the server");
+});

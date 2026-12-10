@@ -257,21 +257,36 @@ await session("Parity · phone: the rows as cards, with the same parts", { admin
   for (const { cls, px } of sizes.filter(s => /\b(fname|nm|ti)\b/.test(s.cls))) assert.ok(px >= 14, "." + cls + " is " + px + "px");
 }, { width: 390 });
 
-await session("Liquid · the page before any script: what Design Studio's canvas shows", { admin: true }, async ({ portal }) => {
+/* the page as the server sends it: the frame and the rail's counts from the
+   count queries, no rows (the script draws them from the data). Both shapes
+   a grouped value might come back in are tried. */
+for (const aggregateShape of ["record", "bare"]) await session("Liquid · the page before any script: the frame and the counts, no rows (grouped values as " + aggregateShape + ")", { admin: true, aggregateShape }, async ({ portal }) => {
   const res = await fetch(portal.base + "/browse/functions/");
   const htmlText = await res.text();
-  const rows = [...htmlText.matchAll(/<tr data-id="([^"]+)"[^>]*?( hidden)?>/g)];
-  assert.equal(rows.length, 35, "one row per function");
-  assert.equal(rows.filter(r => !r[2]).length, 15, "page 1 showing, the rest hidden");
+  const body = htmlText.split('id="cm-root"')[1].replace(/<template[\s\S]*?<\/template>/g, "");
+  assert.equal([...body.matchAll(/<tr data-id=/g)].length, 0, "no rows from the server");
+  assert.match(htmlText, /<template id="cm-fn-row"><tr tabindex="0">/, "the row template");
+  assert.match(htmlText, /id="cm-fn-loading"[\s\S]*?Loading the Compliance Matrix/, "the loading message");
   assert.match(htmlText, /<span class="count" id="cm-fn-count">35 functions<\/span>/);
   assert.match(htmlText, /Page 1 of 3 · 35 functions/);
   assert.match(htmlText, /End of list · 35 functions/);
+  assert.match(htmlText, /data-facet="area" data-value=""><span>All risk areas<\/span><span class="n">35<\/span>/, "the total");
   assert.match(htmlText, /<span>Research Integrity<\/span><span class="n">9<\/span>/, "a risk area's count");
   assert.match(htmlText, /data-value="Unrated"><span><i class="mx-dot" style="background:var\(--cm-neutral-270\)"><\/i>Not rated<\/span><span class="n">8<\/span>/, "a rating's count");
-  assert.ok(!/mx-results cm-pending/.test(htmlText), "an unfiltered address is not held back");
-  assert.match(await (await fetch(portal.base + "/browse/functions/?risk=High")).text(), /mx-results cm-pending/, "a filtered address waits for the script");
+  /* each count as the data has it */
+  const fns = portal.dv.su_compliancefunctions;
+  const shown = f => ({ 100000001: "High", 100000002: "Moderate", 100000003: "Low" })[f.su_assessedrisk || f.su_risk] || "Unrated";
+  for (const r of ["High", "Moderate", "Low"]) assert.match(htmlText, new RegExp('data-value="' + r + '"><span><i[^>]*></i>' + r + '</span><span class="n">' + fns.filter(f => shown(f) === r).length + "<"), r);
+  for (const d of portal.dv.su_domains) {
+    const n = fns.filter(f => f._su_domain_value === d.su_domainid).length;
+    assert.match(htmlText, new RegExp('data-value="' + d.su_domainid + '"><span>[^<]*</span><span class="n">' + n + "<"), d.su_name);
+  }
+  assert.ok(!/cm-pending/.test(htmlText.split("<template")[0].split('id="cm-root"')[1]), "nothing held back: the rows wait for the data anyway");
+  /* the count queries only: no query reads the functions' rows, owners, gaps, flags or links */
+  const qs = portal.fetchxml.map(q => q.xml || q).join("\n");
+  assert.ok(!/<entity name="su_(functionownership|compliancegap|functionflag|functionlink)"/.test(qs), "no per-function lookups on the server");
   /* nothing personal or for administrators only */
-  assert.ok(!/Add new function|Risk areas and domains|Assigned to/.test(htmlText.split('id="cm-root"')[1].replace(/<script[\s\S]*?<\/script>/g, "")), "no personal or administrators' parts");
+  assert.ok(!/Add new function|Risk areas and domains|Assigned to/.test(body.replace(/<script[\s\S]*?<\/script>/g, "")), "no personal or administrators' parts");
 });
 
 await session("Liquid · the address: filters kept in it, and a filtered address opens filtered", { admin: true }, async ({ portal, open }) => {
@@ -352,7 +367,6 @@ await session("New feature · governing body: Liquid's counts, the facet, its ch
   assert.deepEqual(heads.slice(-3), ["Risk rating", "Governing body", "Record status"]);
   for (const [v, label, count] of [["", "Any governing body", fns.length], ["Federal", "Federal", n("Federal")], ["State", "State", n("State")], ["Other", "Other", n("Other")], ["none", "Not recorded", n("")]])
     assert.match(htmlText, new RegExp('data-facet="gov" data-value="' + v + '"><span>' + label + '</span><span class="n">' + count + "</span>"), label);
-  assert.match(await (await fetch(portal.base + "/browse/functions/?gov=State")).text(), /mx-results cm-pending/, "a filtered address waits for the script");
 
   const page = await openLiquid(open, portal);
   await facet("State")(page);

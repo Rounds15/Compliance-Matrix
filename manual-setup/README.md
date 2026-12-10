@@ -485,9 +485,14 @@ someone on the site's access list.
 
 ## Step 5. Pages 2 and 3: Browse and Compliance Functions
 
-Compliance Functions is the first page drawn by Liquid on the server. Its
-custom JavaScript adds the behavior on top (search, filters, paging, lenses, "Assigned to", View as,
-the administrators' buttons).
+Liquid draws the frame of Compliance Functions on the server: the title,
+search bar, lens tabs and the rail with its counts. The counts come from
+four small count queries (aggregate fetchxml), so the server does not read
+or draw each function. The custom JavaScript draws the table rows from the
+data the shell loads (the same data the other pages use), then adds the
+behavior (search, filters, paging, lenses, "Assigned to", View as, the
+administrators' buttons). Until the data is in, the table area shows
+"Loading the Compliance Matrix".
 
 ### 5a. Browse (`/browse/`)
 
@@ -535,24 +540,27 @@ anyone who opens `/browse/` to Compliance Functions.
    this page; that is expected.
 
 From here on, edit this page only with Edit code. You can change the
-wording in the page copy (title, intro, column headings, rail headings).
-Keep the ids, class names and `data-` attributes: the script reads them.
-Four lines are also written by the script after each filter change, so an
-edit to them in the page copy shows only until the page loads: the count
-line ("368 functions"), the pager's "Page 1 of ...", "End of list ...",
-and the rail toggle's label.
+wording in the page copy (title, intro, column headings, rail headings,
+and the words in the row template near the end: "Not assigned", "Not
+rated", "gap" and "gaps", "open gap" and "open gaps", "Flagged"). Keep the
+ids, class names and `data-` attributes: the script reads them. Four lines
+are also written by the script after each filter change, so an edit to
+them in the page copy shows only until the page loads: the count line
+("368 functions"), the pager's "Page 1 of ...", "End of list ...", and the
+rail toggle's label.
 
-The page reads seven tables with fetchxml: Compliance Function, Risk Area,
-Domain, Function Ownership (with Compliance Directory), Compliance Gap,
-Function Flag and Function Link. The table permissions in step 1 cover
+The page reads three tables with fetchxml: Compliance Function (counts
+only), Risk Area and Domain. The rows come from the Web API, as on the
+other pages. The table permissions and Web API settings in step 1 cover
 them; no new permission or site setting is needed.
 
 **How to check pages 2 and 3, on the preview site**, signed in as an
 administrator:
 
 - The title, intro, search box and lens tabs, the count line with the
-  number of functions, the rail with each risk area's count and the four
-  ratings' counts, and the first 15 rows of the table, in name order.
+  number of functions, and the rail with each risk area's count and the
+  four ratings' counts, at once. "Loading the Compliance Matrix" shows in
+  the table area for a moment, then the first 15 rows, in name order.
 - Each row: name, the red open gaps count, Flagged, risk area / domain,
   statute / citation, the first Compliance Owner with "+n", their unit,
   their photo or initials in a coloured circle, and the rating badge.
@@ -896,13 +904,17 @@ that need sign-off before live are marked.
   **Needs sign-off before live.**
 - **Lens groups** (Risk Areas, Domains, Statutes) are drawn by the script,
   so an edit to their markup in the page copy has no effect.
-- **A filtered address** (from a Home figure, Back, or a shared link)
-  keeps the results hidden for a moment, until the script applies the
-  filter; `?mine=1` waits for the data, about as long as live's loading
-  screen.
-- **If the data cannot load**, the list, search and filters still work
-  from what Liquid drew; only "Assigned to", View as and the
-  administrators' buttons are missing. Live shows its error screen instead.
+- **Load time:** the server sends the frame and the rail's counts only (four
+  count queries), and the script draws the rows once the data is in, so
+  the server's wait no longer grows with the number of functions. The
+  table area shows "Loading the Compliance Matrix" until then, about as
+  long as live's loading screen; the title, search box and rail show at
+  once. A filtered address (from a Home figure, Back, or a shared link)
+  opens filtered once the rows are drawn. The rail's counts before the data
+  is in are for the whole matrix; they then follow the search and filters.
+- **If the data cannot load**, the table area shows "The matrix could not
+  be loaded", the error and Try again, in place of live's error screen;
+  the title, search box and rail stay.
 - **Risk areas and domains changed after the page was drawn** (the
   manager dialog, or a cached page): the script draws the rail again from
   the data.
@@ -953,6 +965,10 @@ that need sign-off before live are marked.
   row under Governing statute ("Not recorded" when blank). Administrators
   set it in Edit and New function. Live's page does not read the column.
   **New feature.**
+- **Load time:** the related functions in the rail come from a query for
+  the function's own risk area, and Previous and Next from a list of ids
+  alone, so the server's wait grows much less with the number of
+  functions. What the page shows is unchanged.
 - **Previous and Next record** step through the functions in name order, as
   live does (live sorts all functions by name; the canvas app has only
   Back). They do not follow the filtered list on Compliance Functions.

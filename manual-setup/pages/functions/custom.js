@@ -2,9 +2,10 @@
    "Compliance Functions" (/browse/functions/). Paste into the page's
    Edit code > JavaScript.
 
-   Liquid in the page copy draws the page: the rail with its counts and one
-   table row per function. This script adds the behavior to that markup,
-   without drawing its own copy of the rows:
+   Liquid in the page copy draws the frame: the rail with its counts (from
+   count queries) and a row template. This script draws one table row per
+   function from the data the shell loads, copying that template, and adds
+   the behavior:
    - search, the rail's filters and their counts, the filter chips and
      Clear all, the lens tabs, paging 15 at a time
    - the filters kept in the address (?q=&area=&domain=&risk=&gov=
@@ -45,18 +46,57 @@
   const $ = id => document.getElementById(id);
   const lc = v => String(v == null ? "" : v).toLowerCase();
 
-  /* ---- what Liquid drew ---- */
   const text = (el, sel) => { const x = el && el.querySelector(sel); return x ? x.textContent.trim() : ""; };
-  function readRows() {
-    return [...document.querySelectorAll("#cm-fn-rows > tr[data-id]")].map(el => {
-      const d = el.dataset, td = el.children;
-      return {
-        el, id: lc(d.id), name: text(td[0], ".fname"),
-        topicId: lc(d.area), areaId: lc(d.domain), topic: text(td[1], ".mx-cell"), area: text(td[1], ".sub"),
-        statute: text(td[2], ".mx-cell"), citation: text(td[2], ".sub"), statuteUrl: d.statuteUrl || "",
-        risk: d.risk || "Unrated", gov: d.gov || "", gaps: Number(d.gaps) || 0, flagged: d.flagged === "1",
-        owner: d.owner || "", search: lc(d.search)
+
+  /* ---- the rows, from the data, in the page copy's row template ---- */
+  /* the first Compliance Owner: the first Primary by name, else the first by
+     name; +n for the others */
+  function ownersOf(f) {
+    const co = [...((f.chain && f.chain.compliance) || [])].filter(r => r.person).sort((a, b) => a.person.n.localeCompare(b.person.n));
+    const pick = co.find(r => r.sub === "Primary") || co[0];
+    return { p: pick ? pick.person : null, more: Math.max(0, co.length - 1), names: co.map(r => r.person.n) };
+  }
+  function fillRow(tpl, r) {
+    const tr = tpl.content.firstElementChild.cloneNode(true);
+    const f = k => tr.querySelector('[data-f="' + k + '"]');
+    const many = (el, n) => (n === 1 ? el.dataset.one : el.dataset.many) || "";
+    const d = tr.dataset;
+    d.id = r.id; d.area = r.topicId; d.domain = r.areaId; d.risk = r.risk; d.gov = r.gov; d.owner = r.owner;
+    f("name").textContent = r.name;
+    const g = f("gaps");
+    if (r.gaps > 0) { g.title = r.gaps + " " + many(g, r.gaps); f("gapn").textContent = r.gaps; const w = f("gapword"); w.textContent = many(w, r.gaps); } else g.remove();
+    if (!r.flagged) f("flag").remove();
+    f("topic").textContent = r.topic;
+    f("area").textContent = r.area;
+    if (r.statute) f("statutetext").textContent = r.statute; else f("statute").remove();
+    f("citation").textContent = r.citation;
+    const nm = f("owner"), av = f("av");
+    nm.textContent = r.owner ? r.owner + (r.more > 0 ? " +" + r.more : "") : nm.dataset.none || "";
+    f("unit").textContent = r.unit;
+    av.title = r.owner || nm.dataset.none || "";
+    if (r.personId) av.dataset.person = r.personId;
+    paintAvatar(av, r.owner);
+    const rk = f("risk");
+    rk.className = "risk " + r.risk;
+    rk.textContent = r.risk === "Unrated" ? rk.dataset.unrated || r.risk : r.risk;
+    return tr;
+  }
+  function buildRows(ds) {
+    const tpl = $("cm-fn-row");
+    const gapsBy = new Map();
+    (ds.gaps || []).forEach(g => { if (g.open) gapsBy.set(lc(g.functionId), (gapsBy.get(lc(g.functionId)) || 0) + 1); });
+    const flagged = new Set((ds.flags || []).map(x => lc(x.functionId)));
+    return ds.fns.map(fn => {
+      const o = ownersOf(fn), id = lc(fn.id);
+      const r = {
+        id, name: fn.name, topicId: lc(fn.topicId), areaId: lc(fn.areaId), topic: fn.topic, area: fn.area,
+        statute: fn.statute, citation: fn.citation, statuteUrl: fn.statuteUrl || "",
+        risk: fn.displayRisk || "Unrated", gov: fn.governingBody || "", gaps: gapsBy.get(id) || 0, flagged: flagged.has(id),
+        owner: o.p ? o.p.n : "", unit: o.p ? o.p.u || "" : "", personId: o.p ? String(o.p.id) : "", more: o.more,
+        search: lc([fn.name, fn.code, fn.statute, fn.citation, fn.topic, fn.area, ...o.names, ...(fn.links || []).map(l => l.label)].join(" "))
       };
+      r.el = fillRow(tpl, r);
+      return r;
     });
   }
   function readTaxonomy() {
@@ -147,8 +187,10 @@
   }
 
   function FunctionsLive() {
-    const { ds, status: loadStatus, adminUi, actingPerson, adapter, openFn, newFn } = useApp();
-    const [rows] = useState(readRows);
+    const { ds, status: loadStatus, error: loadError, retry, adminUi, actingPerson, adapter, openFn, newFn } = useApp();
+    /* the rows wait for the data */
+    const rows = useMemo(() => (ds ? buildRows(ds) : []), [ds]);
+    const ready = !!ds;
     const [filter, setFilter] = useState(() => filterFromUrl());
     const [open, setOpen] = useState({});
     const [railOpen, setRailOpen] = useState(false);
@@ -170,7 +212,7 @@
 
     /* "Assigned to": waits for the data */
     const mineSet = useMemo(() => (filter.mine && ds ? new Set(functionsFor(actingPerson, ds.fns).map(f => lc(f.id))) : null), [filter.mine, ds, actingPerson]);
-    const waiting = filter.mine && !ds && loadStatus !== "error";
+    const waiting = !ds && loadStatus !== "error";
 
     const searched = useMemo(() => {
       const t = q.trim().toLowerCase();
@@ -210,27 +252,35 @@
     const clearAll = useCallback(() => set({ q: "", area: "", domain: "", risk: "", gov: "", status: "", mine: false }), [set]);
 
     /* ---- the markup follows the filter ---- */
+    /* Until the data is in, Liquid's counts and the loading message stay, and
+       only the controls follow a click. The counts then follow the data. */
     const order = useRef("");
+    const drawn = useRef(null);
     useEffect(() => {
-      if (waiting) return;
-      const body = $("cm-fn-rows");
-      const key = list.map(f => f.id).join(",");
-      if (body && key !== order.current) { list.forEach(f => body.appendChild(f.el)); order.current = key; }
-      rows.forEach(f => { f.el.hidden = !shown.has(f); });
       const flat = lens === "flat";
-      $("cm-fn-table").hidden = !list.length || !flat;
-      const pager = $("cm-fn-pager");
-      pager.hidden = !(flat && list.length > PER);
-      $("cm-fn-pagecount").textContent = "Page " + (cur + 1) + " of " + pages + " · " + list.length + " functions";
-      pager.querySelector("[data-page=prev]").disabled = cur === 0;
-      pager.querySelector("[data-page=next]").disabled = cur >= pages - 1;
-      $("cm-fn-empty").hidden = !!list.length;
-      $("cm-fn-clear2").hidden = !chips.length;
-      const end = $("cm-fn-end");
-      end.hidden = !list.length;
-      end.textContent = "End of list · " + list.length + " function" + (list.length === 1 ? "" : "s");
-      $("cm-fn-count").textContent = list.length === rows.length ? rows.length + " functions" : list.length + " of " + rows.length + " functions";
-      $("cm-fn-groups").hidden = !(list.length && groups);
+      const n = (el, v) => { if (ready) el.querySelector(".n").textContent = v; };
+      if (ready) {
+        const body = $("cm-fn-rows");
+        if (drawn.current !== rows) { body.replaceChildren(); order.current = ""; drawn.current = rows; }
+        const key = list.map(f => f.id).join(",");
+        if (key !== order.current) { list.forEach(f => body.appendChild(f.el)); order.current = key; }
+        rows.forEach(f => { f.el.hidden = !shown.has(f); });
+        const loading = $("cm-fn-loading");
+        if (loading) loading.remove();
+        $("cm-fn-table").hidden = !list.length || !flat;
+        const pager = $("cm-fn-pager");
+        pager.hidden = !(flat && list.length > PER);
+        $("cm-fn-pagecount").textContent = "Page " + (cur + 1) + " of " + pages + " · " + list.length + " functions";
+        pager.querySelector("[data-page=prev]").disabled = cur === 0;
+        pager.querySelector("[data-page=next]").disabled = cur >= pages - 1;
+        $("cm-fn-empty").hidden = !!list.length;
+        $("cm-fn-clear2").hidden = !chips.length;
+        const end = $("cm-fn-end");
+        end.hidden = !list.length;
+        end.textContent = "End of list · " + list.length + " function" + (list.length === 1 ? "" : "s");
+        $("cm-fn-count").textContent = list.length === rows.length ? rows.length + " functions" : list.length + " of " + rows.length + " functions";
+        $("cm-fn-groups").hidden = !(list.length && groups);
+      }
       const input = $("cm-fn-q");
       if (input.value !== q) input.value = q;
       document.querySelectorAll(".mx-lens [data-lens]").forEach(b => {
@@ -243,38 +293,38 @@
       const facet = (f, v) => rail.querySelector('[data-facet="' + f + '"][data-value="' + v + '"]');
       const allAreas = facet("area", "");
       allAreas.classList.toggle("on", !area);
-      allAreas.querySelector(".n").textContent = searched.length;
+      n(allAreas, searched.length);
       taxonomy.forEach(t => {
         const on = lc(area) === t.id;
-        const n = searched.filter(f => f.topicId === t.id).length;
+        const tn = searched.filter(f => f.topicId === t.id).length;
         const b = t.el.querySelector(".mx-facet");
         b.classList.toggle("on", on && !domain);
         b.setAttribute("aria-expanded", on ? "true" : "false");
-        b.querySelector(".n").textContent = n;
+        n(b, tn);
         t.el.querySelector(".mx-sub").hidden = !on;
         const all = t.el.querySelector('.mx-subf[data-value=""]');
-        if (all) { all.classList.toggle("on", !domain); all.querySelector(".n").textContent = n; }
+        if (all) { all.classList.toggle("on", !domain); n(all, tn); }
         t.domains.forEach(d => {
           d.el.classList.toggle("on", lc(domain) === d.id);
-          d.el.querySelector(".n").textContent = searched.filter(f => f.areaId === d.id).length;
+          n(d.el, searched.filter(f => f.areaId === d.id).length);
         });
       });
       const anyRisk = facet("risk", "");
       anyRisk.classList.toggle("on", !risk);
-      anyRisk.querySelector(".n").textContent = searched.filter(inArea).length;
+      n(anyRisk, searched.filter(inArea).length);
       RATINGS.forEach(([k]) => {
         const b = facet("risk", k);
         b.classList.toggle("on", risk === k);
-        b.querySelector(".n").textContent = searched.filter(f => inArea(f) && f.risk === k).length;
+        n(b, searched.filter(f => inArea(f) && f.risk === k).length);
       });
       /* the governing body: counts follow the search, "Assigned to" and the risk area, as the ratings do */
       const anyGov = facet("gov", "");
       anyGov.classList.toggle("on", !gov);
-      anyGov.querySelector(".n").textContent = searched.filter(inArea).length;
+      n(anyGov, searched.filter(inArea).length);
       GOVS.forEach(k => {
         const b = facet("gov", k);
         b.classList.toggle("on", gov === k);
-        b.querySelector(".n").textContent = searched.filter(f => inArea(f) && ofGov(f, k)).length;
+        n(b, searched.filter(f => inArea(f) && ofGov(f, k)).length);
       });
       ["", "gaps", "flagged"].forEach(k => facet("status", k).classList.toggle("on", status === k));
       /* a closed heading shows its active filter, e.g. "Risk rating · High" */
@@ -378,8 +428,7 @@
       });
     }, [active.areas, risk, gov, status]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    /* avatars: initials and colour, then photos */
-    useEffect(() => { rows.forEach(r => { const av = r.el.querySelector("[data-cm-av]"); if (av) paintAvatar(av, r.owner); }); }, [rows]);
+    /* avatars: photos (the initials and colour are drawn with each row) */
     useEffect(() => (ds ? watchPhotos(rows, adapter) : undefined), [ds, rows, adapter]);
 
     /* ---- what this script draws: chips, lens groups, administrators' buttons ---- */
@@ -390,6 +439,12 @@
       return s;
     }, []);
     const groupsHost = $("cm-fn-groups"), actions = $("cm-fn-actions"), railAdd = $("cm-fn-railadd");
+    /* the data could not be loaded: the message in place of the loading one */
+    const loadingHost = loadStatus === "error" ? $("cm-fn-loading") : null;
+    useEffect(() => {
+      const el = $("cm-fn-loading");
+      if (el) el.querySelectorAll(":scope > :not([data-cm-error])").forEach(x => { x.hidden = loadStatus === "error"; });
+    }, [loadStatus]);
 
     const Groups = groups && !!list.length && html`<${React.Fragment}>
       <div className="mx-groups-h">${groups.length + " " + (lens === "topic" ? "risk area" : lens === "area" ? "domain" : "statute") + (groups.length === 1 ? "" : "s") + " · " + list.length + " function" + (list.length === 1 ? "" : "s")}
@@ -429,6 +484,12 @@
         ${area && nameOf(taxonomy, area) && html`<a className="button button-secondary-outline button-sm mx-print" href=${printUrl("area", area)}><${Icon} n="print" s=${13} />Print this risk area</a>`}
       <//>`, chipHost)}
       ${groupsHost && createPortal(Groups || null, groupsHost)}
+      ${loadingHost && createPortal(html`<div data-cm-error>
+        <${Icon} n="alert" s=${34} style=${ { color: "var(--high)" } } />
+        <h2 style=${ { margin: "var(--s-3) 0 var(--s-1)" } }>The matrix could not be loaded</h2>
+        <p>${(loadError && loadError.message) || String(loadError || "")}</p>
+        ${retry && html`<button className="button button-primary" style=${ { margin: "var(--s-4) auto 0" } } onClick=${retry}>Try again</button>`}
+      </div>`, loadingHost)}
       ${actions && adminUi && createPortal(html`<${React.Fragment}>
         <button className="button button-secondary-outline button-sm" onClick=${() => setTax(true)}><${Icon} n="layers" s=${14} />Risk areas and domains</button>
         <button className="button button-primary button-sm" onClick=${newFn}><${Icon} n="plus" s=${14} />Add new function</button>

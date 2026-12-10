@@ -108,7 +108,7 @@ liquid.registerTag("fetchxml", {
   }
 });
 
-export async function startPortal({ backend = "sharepoint", admin = true, user = { email: "cruiz@syr.edu", name: "Camila Ruiz" }, settings: extra = {}, formWithout = null, formDone = null, webApiOff = [], refuse = [], readOnly = false, assessments = false, tokenFail = false, webRoleMembers = null, pages = false, navWithoutHome = false, governingBody = !pages, promoted = false } = {}) {
+export async function startPortal({ backend = "sharepoint", admin = true, user = { email: "cruiz@syr.edu", name: "Camila Ruiz" }, settings: extra = {}, formWithout = null, formDone = null, webApiOff = [], refuse = [], readOnly = false, assessments = false, tokenFail = false, webRoleMembers = null, pages = false, navWithoutHome = false, governingBody = !pages, promoted = false, aggregateShape = "record" } = {}) {
   /* Webapi/<table>/fields: governingBody false is a site without su_governingbody
      in it (the preview today), so the page has to ask again without it */
   const FIELDS = governingBody ? WEBAPI_FIELDS_WITH_OPTIONAL : WEBAPI_FIELDS;
@@ -507,7 +507,7 @@ export async function startPortal({ backend = "sharepoint", admin = true, user =
      the site's CM Self permission on contact, Power Pages returns only the
      signed-in contact; webRoleMembers stands for a site where
      administrators can read contacts */
-  const runFetchXml = makeFetchXml({ dv, schema: DV_SCHEMA });
+  const runFetchXml = makeFetchXml({ dv, schema: DV_SCHEMA, aggregateShape });
   const fetchxml = {
     queries: [],
     rows: xml => {

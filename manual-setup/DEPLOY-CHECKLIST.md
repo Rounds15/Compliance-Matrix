@@ -343,6 +343,61 @@ template's Source with `web-templates/footer.liquid`. Raise
 
 ---
 
+## 11. Compliance Functions and Function Detail load time
+
+Both pages exist already; this replaces three of their files. No new
+page, site setting, table permission or web file, and no AssetVersion
+change (no web file changed).
+
+| Page | File | Replace with |
+|---|---|---|
+| Compliance Functions | `.webpage.copy.html` | `pages/functions/page-copy.html` |
+| Compliance Functions | `customjs.js` | `pages/functions/custom.js` |
+| Function Detail | `.webpage.copy.html` | `pages/function-detail/page-copy.html` |
+
+Compliance Functions' `customcss.css` and Function Detail's script and CSS
+stay as they are.
+
+**Measure before and after**, the same way each time:
+
+1. Before replacing anything: open the page, F12 > Network, tick
+   **Disable cache**, reload three times. Click the page's own request
+   (the first row, `functions/` or `function/?id=...`) > **Timing**, and
+   note **Waiting for server response** from the middle reload. Do this
+   for Compliance Functions, one Function Detail record (note its address)
+   and Directory (the control: it does not change).
+2. Replace the files, save, and clear the cache (`/_services/about` >
+   Clear cache).
+3. Open each page once (the first load after a cache clear is slower), then
+   repeat step 1 on the same three pages.
+
+**Checks:**
+
+1. Compliance Functions: the title, search box and rail with its counts
+   show at once; the table area shows "Loading the Compliance Matrix",
+   then the first 15 rows.
+2. The rail's counts match the ones before the change (All risk areas,
+   each risk area, each rating, each governing body).
+3. Search, a risk area and a domain, a rating, the governing body,
+   "Has an open gap", "Flagged for review", the lenses, Next and Previous
+   page, "Assigned to" from Home's first figure, and View as work as
+   before.
+4. Each row shows the same name, gaps, Flagged, risk area / domain,
+   statute / citation, first Compliance Owner with "+n", unit, avatar or
+   photo and rating as before.
+5. A filtered address (for example `?risk=High`) opens filtered.
+6. Function Detail: Previous and Next record, and "Related in <risk
+   area>" with its "All n in <risk area>" link, are the same as before.
+7. F12 > Console on both pages: no red errors.
+
+If the rail's counts before the rows load show 0 while the rows show
+functions, the site handed back the counts in a shape the page does not
+read; the rows and the counts after the data loads are still right. Send
+the page source's rail section (View page source, search for
+`All risk areas`).
+
+---
+
 ## After the last page
 
 - Menu order under Risk and Reporting: Gap Tracker, Risk Dashboard,

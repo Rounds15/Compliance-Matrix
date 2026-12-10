@@ -91,15 +91,26 @@
 {% assign cm_gov = "" %}{% if cm_f.su_governingbody %}{% assign cm_gov = cm_f.su_governingbody.label %}{% endif %}
 {% assign cm_risk = "Unrated" %}{% if cm_f.su_assessedrisk %}{% assign cm_risk = cm_f.su_assessedrisk.label %}{% elsif cm_f.su_risk %}{% assign cm_risk = cm_f.su_risk.label %}{% endif %}
 {% assign cm_handrisk = "Unrated" %}{% if cm_f.su_risk %}{% assign cm_handrisk = cm_f.su_risk.label %}{% endif %}
-{% comment %} every function by name, for Previous / Next record and the related functions {% endcomment %}
+{% comment %} every function by name, for Previous / Next record: the id alone {% endcomment %}
 {% fetchxml cm_all %}
 <fetch>
   <entity name="su_compliancefunction">
     <attribute name="su_compliancefunctionid" />
+    <order attribute="su_name" />
+  </entity>
+</fetch>
+{% endfetchxml %}
+{% comment %} the functions in the same risk area (or with none, when this one has none), for the related functions and their count {% endcomment %}
+{% fetchxml cm_same %}
+<fetch>
+  <entity name="su_compliancefunction">
+    <attribute name="su_compliancefunctionid" />
     <attribute name="su_name" />
-    <attribute name="su_riskarea" />
     <attribute name="su_risk" />
     <attribute name="su_assessedrisk" />
+    <filter>
+      {% if cm_topicid != "" %}<condition attribute="su_riskarea" operator="eq" value="{{ cm_topicid }}" />{% else %}<condition attribute="su_riskarea" operator="null" />{% endif %}
+    </filter>
     <order attribute="su_name" />
   </entity>
 </fetch>
@@ -183,13 +194,10 @@
 </fetch>
 {% endfetchxml %}
 {% comment %} ---- Previous / Next record: the functions in name order ---- {% endcomment %}
-{% assign cm_prev = "" %}{% assign cm_next = "" %}{% assign cm_last = "" %}{% assign cm_found = false %}{% assign cm_intopic = 0 %}
-{% for x in cm_all.results.entities %}
-{% if cm_found and cm_next == "" %}{% assign cm_next = x.su_compliancefunctionid %}{% endif %}
-{% if x.su_compliancefunctionid == cm_f.su_compliancefunctionid %}{% assign cm_found = true %}{% assign cm_prev = cm_last %}{% endif %}
-{% assign cm_last = x.su_compliancefunctionid %}
-{% assign cm_xtopic = x.su_riskarea.id | default: "" %}{% if cm_xtopic == cm_topicid %}{% assign cm_intopic = cm_intopic | plus: 1 %}{% endif %}
-{% endfor %}
+{% comment %} one pass, on one line so it adds no blank lines to the page {% endcomment %}
+{% assign cm_prev = "" %}{% assign cm_next = "" %}{% assign cm_last = "" %}{% assign cm_found = false %}{% assign cm_myid = cm_f.su_compliancefunctionid %}
+{% for x in cm_all.results.entities %}{% if cm_found and cm_next == "" %}{% assign cm_next = x.su_compliancefunctionid %}{% endif %}{% if x.su_compliancefunctionid == cm_myid %}{% assign cm_found = true %}{% assign cm_prev = cm_last %}{% endif %}{% assign cm_last = x.su_compliancefunctionid %}{% endfor %}
+{% assign cm_intopic = cm_same.results.entities | size %}
 {% comment %} ---- the flag, the open gaps and the links ---- {% endcomment %}
 {% assign cm_flag = cm_flags.results.entities | first %}
 {% assign cm_gapcount = cm_gaps.results.entities | size %}
@@ -404,18 +412,10 @@
         </div>
         {% comment %} ---- related: up to four others in the same risk area, highest rating first, then by name ---- {% endcomment %}
         {% assign cm_rel = 0 %}
-        {% capture cm_related %}
+        {% comment %} the loops read only this risk area's functions, and sit on one line so they add no blank lines {% endcomment %}
         {% assign cm_levels = "Critical|High|Moderate|Medium|Low|Unrated" | split: "|" %}
-        {% for cm_level in cm_levels %}
-          {% for x in cm_all.results.entities %}
-            {% assign cm_xtopic = x.su_riskarea.id | default: "" %}
-            {% assign cm_xr = "Unrated" %}{% if x.su_assessedrisk %}{% assign cm_xr = x.su_assessedrisk.label %}{% elsif x.su_risk %}{% assign cm_xr = x.su_risk.label %}{% endif %}
-            {% if cm_rel < 4 and cm_xtopic == cm_topicid and x.su_compliancefunctionid != cm_f.su_compliancefunctionid and cm_xr == cm_level %}{% assign cm_rel = cm_rel | plus: 1 %}
-          <button type="button" class="rail-rel" data-cm-fn="{{ x.su_compliancefunctionid }}"><span>{{ x.su_name | default: "Untitled function" | escape }}</span><span class="risk {{ cm_xr | escape }}">{% if cm_xr == "Unrated" %}Not rated{% else %}{{ cm_xr | escape }}{% endif %}</span></button>
-            {% endif %}
-          {% endfor %}
-        {% endfor %}
-        {% endcapture %}
+        {% capture cm_related %}{% for cm_level in cm_levels %}{% for x in cm_same.results.entities %}{% assign cm_xr = "Unrated" %}{% if x.su_assessedrisk %}{% assign cm_xr = x.su_assessedrisk.label %}{% elsif x.su_risk %}{% assign cm_xr = x.su_risk.label %}{% endif %}{% if cm_rel < 4 and x.su_compliancefunctionid != cm_myid and cm_xr == cm_level %}{% assign cm_rel = cm_rel | plus: 1 %}
+          <button type="button" class="rail-rel" data-cm-fn="{{ x.su_compliancefunctionid }}"><span>{{ x.su_name | default: "Untitled function" | escape }}</span><span class="risk {{ cm_xr | escape }}">{% if cm_xr == "Unrated" %}Not rated{% else %}{{ cm_xr | escape }}{% endif %}</span></button>{% endif %}{% endfor %}{% endfor %}{% endcapture %}
         {% if cm_rel > 0 %}{% assign cm_shown = cm_rel | plus: 1 %}
         <div class="rail-card quiet" id="cm-fd-related">
           <div class="rail-t">Related in {{ cm_topic | escape }}</div>
