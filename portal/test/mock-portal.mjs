@@ -576,7 +576,7 @@ export async function startPortal({ backend = "sharepoint", admin = true, user =
       return res.end("<!DOCTYPE html><html><head><meta charset=utf-8><title>Sign in</title></head><body><p>Sign in.</p></body></html>");
     }
     /* promoted: the redirects the promotion plan adds on the live site
-       (PROMOTION-PLAN.md, section 5). The browser keeps the #/... part. */
+       (PROMOTION-PLAN.md, section 8.3). The browser keeps the #/... part. */
     if (promoted && (path === "/compliance-matrix/" || path === "/compliance-matrix")) { res.writeHead(302, { Location: "/" }); return res.end(); }
     const folder = MS_PAGES[path];
     if (folder === undefined) return undefined;
