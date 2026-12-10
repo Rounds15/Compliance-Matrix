@@ -170,8 +170,12 @@ existing `ComplianceMatrix` folder.
     `/cm-action/`, `/cm-action-done/`. Others: ______________________
     (Access Denied and Page Not Found keep forwarding to the old app until
     L5.)
-- [ ] **B8. Site agent.** Design Studio > Set up > AI Assistance: live has
-  one? ______ On? ______
+- [x] **B8. Site agent.** Done; result: Design Studio > Set up > AI
+  Assistance shows the site agent **turned on**, with one agent,
+  "Syracuse Compliance Matrix bot" (no roles, last published about two
+  months before this check, never set up). L2 turns the site agent off.
+  The bot itself stays in Copilot Studio as it is: not edited, not
+  unpublished, not deleted.
 - [ ] **B9. Measure before.** Signed in, F12 > Network > Disable cache:
   load time of `/`: ______
 
@@ -368,7 +372,12 @@ these pages in Power Pages Management, not Design Studio.
 Note the time against each step.
 
 - [ ] **L1.** Fresh backup: repeat B2, B3, B5 into a new dated folder.
-- [ ] **L2.** Site agent off (if B8 found one).
+- [ ] **L2. Site agent off.** Design Studio (live) > Set up > AI
+  Assistance: turn the site agent **off**. Do not change, unpublish or
+  delete "Syracuse Compliance Matrix bot" in Copilot Studio.
+
+  Check: open a new page with F12 > Network: no agent or chat widget
+  requests, and no chat button on the page.
 - [ ] **L3. Home.** Web Pages > Home (root and English content page):
   Page Template = the one CM Home Staging uses (CM Page, or the B7 match;
   never Default studio template before L5, or a template that uses the
@@ -484,6 +493,9 @@ A = administrator, N = not. Note the time and result.
   `/compliance-matrix/#/functions/<id>` open the old app;
   `/no-such-page/` forwards to the old app (as before launch).
 - [ ] **R6.** Tell users.
+
+The site agent stays off after a rollback: the bot was never set up, so
+the old app does not need it.
 
 The new header and footer can stay (the old app does not use them). To
 put the old ones back too, paste the B4 Source into both templates. Leave

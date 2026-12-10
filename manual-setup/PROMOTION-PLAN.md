@@ -283,7 +283,7 @@ preview's (checklist B3).
 ### 5.3 What changes on launch day, in order
 
 1. Fresh backup (section 4).
-2. Site agent off, if live has one.
+2. Site agent off (live has it on, with an unused bot; section 7).
 3. Home page: page template changed to CM Page (section 6.5, or the
    preview Home's own template if it is not Default studio template);
    the staged Home's page copy, custom JavaScript and custom CSS pasted
@@ -415,7 +415,7 @@ creates the pages there.
 | `ComplianceMatrix/CacheMinutes` | not on live | Create with `5`. |
 | `ComplianceMatrix/CssUrl`, `SiteCssUrl`, `SiteJsUrl` | defaults | Set to the CM Legacy addresses (section 6.1). Read by the old app and the old header only. |
 | `Header/OutputCache/Enabled`, `Footer/OutputCache/Enabled` | check | Match the preview's values when the new header goes in (section 5.2). |
-| Site agent (Design Studio > Set up > AI Assistance > Agents) | check | Off on launch day. Off on the preview already. |
+| Site agent (Design Studio > Set up > AI Assistance > Agents) | on, with one agent, "Syracuse Compliance Matrix bot" (no roles, never set up) | Off on launch day (checklist L2), and stays off after a rollback. The bot stays in Copilot Studio as it is. Off on the preview already. |
 
 ---
 
@@ -595,9 +595,9 @@ page permissions, Web API settings, `CacheMinutes`) is kept the same.
    Compliance Functions' custom CSS; the contact line in Getting
    started's page copy. Any others? Live is copied from the preview, so
    they carry over, but the repo needs them too.
-2. Whether live has a site agent.
 
-Settled: the preview's Default studio template page template uses the
+Settled: live has the site agent on, with an unused bot (off on launch
+day; the bot left as it is). The preview's Default studio template page template uses the
 standard Default studio template web template, and live's copy of that
 web template has the same Source, so CM Page uses it. Live's Default studio
 template page template uses the `Home` web template
