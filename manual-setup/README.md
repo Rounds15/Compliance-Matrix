@@ -30,11 +30,11 @@ manual-setup/
 | # | Page name | URL (partial URL) | Navigation | Parent page | Who can see it | Status |
 |---|---|---|---|---|---|---|
 | 1 | Home (the Matrix home) | `/` (the site's own Home page) | the site's root | none | unrestricted; signed-out visitors go to sign in | **ready** |
-| 2 | Browse | `/browse/` (`browse`), sent on to `/browse/functions/` by a Redirect | Main navigation | Home | Authenticated Users, Administrators | **ready** (no code) |
+| 2 | Browse | `/browse/` (`browse`), sent on to `/browse/functions/` by a Redirect | Main navigation | Home | Authenticated Users, Administrators | **ready** (Redirect, plus one line of custom JavaScript: `pages/browse/custom.js`) |
 | 3 | Compliance Functions | `/browse/functions/` (`functions`), `?q=&area=&domain=&risk=&status=&mine=1&lens=&page=` | Main navigation, under Browse | Browse | from Browse | **ready** (Liquid) |
 | 4 | Deadlines | `/browse/deadlines/` (`deadlines`), `?scope=&view=&month=&q=&sort=&all=1` | Main navigation, under Browse | Browse | from Browse | **ready** (Liquid) |
 | 5 | Directory | `/browse/directory/` (`directory`), `?q=&unit=&role=&sort=&view=&person=` | Main navigation, under Browse | Browse | from Browse | **ready** (Liquid) |
-| 6 | Risk and Reporting | `/risk/` (`risk`) | Main navigation | Home | Authenticated Users, Administrators | **ready** (no code; a Redirect to Gap Tracker) |
+| 6 | Risk and Reporting | `/risk/` (`risk`) | Main navigation | Home | Authenticated Users, Administrators | **ready** (a Redirect to Gap Tracker, plus one line of custom JavaScript: `pages/risk-and-reporting/custom.js`) |
 | 7 | Gap Tracker | `/risk/gaps/` (`gaps`), `?tab=closed&level=` | Main navigation, under Risk and Reporting | Risk and Reporting | from Risk and Reporting | **ready** (Liquid) |
 | 8 | Compliance Risk Dashboard | `/risk/dashboard/` (`dashboard`) | Main navigation, under Risk and Reporting | Risk and Reporting | Administrators | **ready** (Liquid) |
 | 9 | Reports | `/risk/reports/` (`reports`), `?tab=data` or `?tab=export` | Main navigation, under Risk and Reporting | Risk and Reporting | Administrators | **ready** (Liquid) |
@@ -530,9 +530,9 @@ anyone who opens `/browse/` to Compliance Functions.
    `window.location.replace("/browse/functions/");` (and for Risk and
    Reporting, `window.location.replace("/risk/gaps/");`). **On live, the
    Redirects caught only the form without the slash, so both pages have
-   this line there** (LIVE-DEPLOY-CHECKLIST, Launch record 4). On the
-   preview, `/browse/` and `/risk/` with the slash move on correctly
-   (checked December 11).
+   this line there** (LIVE-DEPLOY-CHECKLIST, Launch record 4), **and since
+   December 11 the preview does too.** The two lines are in
+   `pages/browse/custom.js` and `pages/risk-and-reporting/custom.js`.
 
 ### 5b. Compliance Functions (`/browse/functions/`)
 

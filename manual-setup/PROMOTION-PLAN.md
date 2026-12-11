@@ -586,9 +586,10 @@ same day and send it for the repo, so the three stay the same.
 
 Everything else (page code, web files, the Footer Source, page
 addresses, page permissions, Web API settings, `CacheMinutes`) is kept
-the same. Browse and Risk and Reporting move on to Compliance Functions and Gap
-Tracker on both sites, with or without the slash (checked on the preview
-December 11).
+the same. Browse and Risk and Reporting use the same Redirect plus the same
+one-line custom JavaScript on both sites (`pages/browse/custom.js`,
+`pages/risk-and-reporting/custom.js`), so they move on with or without
+the slash.
 
 ### 10.3 Keeping them in step
 
@@ -612,8 +613,8 @@ December 11).
 |---|---|
 | December 10 | Live backup (`LiveBackup-2026-12-10`) and checks B1 to B8. |
 | **Launch: Friday, December 11** (done) | Staging and launch on live; see the checklist's Launch record. The plan had January 19. |
-| Launch to mid-January (proposed) | Hypercare: daily check of flow runs and reported issues, including over winter break. Rollback possible (checklist section R). |
-| Mid-January (proposed) | Rollback window closes. Redirects to 301. |
+| Launch to mid-January | Hypercare: daily check of flow runs and reported issues, including over winter break. Rollback possible (checklist section R). |
+| **Mid-January** (confirmed) | Rollback window closes. The two `/compliance-matrix` redirects change to 301. |
 | Late February to end of March | **Freeze for the March assessment cycle:** no site changes except urgent fixes agreed with the CFO's office. |
 | April | Retire the old app's records (after a final backup): the old page (now `compliance-matrix-retired`), CM Legacy and its `cm-matrix.css`, the setting `ComplianceMatrix/CssUrl`, the Draft Home-level `cm-matrix.css`, `cm-matrix.js` (under Home), the `Compliance Matrix` page template and web template, `CM Sign In` if live has it, the `Home` web template (once nothing uses it), and `deploy-cm.ps1`. Retire the old canvas app (Compliance Matrix 2.0), or leave it read-only with a banner. |
 
@@ -626,11 +627,10 @@ December 11).
    Compliance Functions' custom CSS; the contact line in Getting
    started's page copy. Any others? Live is copied from the preview, so
    they carry over, but the repo needs them too.
-2. **Hypercare end date:** confirm mid-January for closing the rollback
-   window and changing the redirects to 301.
 
-Settled: on the preview, `/browse/` and `/risk/` (with the slash) move on
-correctly (checked December 11). Before launch: live had the site agent on, with an unused bot (off on launch
+Settled: the preview's Browse and Risk and Reporting pages have the same
+one-line custom JavaScript as live (added December 11). The hypercare end
+is mid-January (confirmed). Before launch: live had the site agent on, with an unused bot (off on launch
 day; the bot left as it is). The preview's Default studio template page template uses the
 standard Default studio template web template, and live's copy of that
 web template has the same Source, so CM Page uses it. Live's Default studio

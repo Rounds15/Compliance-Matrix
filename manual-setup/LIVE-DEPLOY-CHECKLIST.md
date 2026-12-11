@@ -36,6 +36,10 @@ this section and the corrected step say what actually happened.
    JavaScript is one line, so the form with the slash also moves on:
    - Browse: `window.location.replace("/browse/functions/");`
    - Risk and Reporting: `window.location.replace("/risk/gaps/");`
+
+   The preview's two pages have the same line (added December 11), so
+   both sites match. Files: `pages/browse/custom.js`,
+   `pages/risk-and-reporting/custom.js`.
 5. **The old `/compliance-matrix/` page:** Draft alone was not enough
    (administrators still see Draft pages), and Deactivate gave a server
    error. It was **renamed** to partial URL `compliance-matrix-retired`
@@ -588,8 +592,9 @@ the new web files and the new pages in place. The Home-level
 
 ## A. After launch [10]
 
-- [ ] Daily to mid-February: flow run history and reported issues.
-- [ ] Mid-February: the `/compliance-matrix` redirects to 301.
+- [ ] Daily to mid-January: flow run history and reported issues.
+- [ ] Mid-January (confirmed): the rollback window closes; the two
+  `/compliance-matrix` redirects change to 301.
 - [ ] Each change: preview first, then copy from the preview to live;
   raise AssetVersion if a web file changed; clear the cache; warm up the
   changed pages; run the batch's checks; add a deploy log line.
