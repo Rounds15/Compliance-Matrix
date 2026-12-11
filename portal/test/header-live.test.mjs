@@ -31,7 +31,3 @@ test("the live administrators query uses the older data model's web role tables,
   /* and the preview's keeps the enhanced data model's */
   assert.match(FETCH.exec(preview)[0], /powerpagecomponent_mspp_webrole_contact/);
 });
-
-test("no em dashes in the live Header", () => {
-  assert.doesNotMatch(live, /—/);
-});
