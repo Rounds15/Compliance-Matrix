@@ -622,11 +622,13 @@ the slash.
 
 ## 12. Open items for Ben
 
-1. **Hand edits on the preview.** Known: the merged `.util`, `.lockup
-   .unit` and font rules in `cm-matrix.css`; the `#cm-fn-rail` rule in
-   Compliance Functions' custom CSS; the contact line in Getting
-   started's page copy. Any others? Live is copied from the preview, so
-   they carry over, but the repo needs them too.
+1. **Hand edits on the preview** (confirmed by Ben on December 11: no
+   others). The merged `.util`, `.lockup .unit` and font rules in
+   `cm-matrix.css` and the `#cm-fn-rail` rule in Compliance Functions'
+   custom CSS are already in the repo. **Still to copy into the repo:**
+   the Getting started contact line, as it reads on the site (the repo's
+   `pages/getting-started/page-copy.html` still has "Email the Office of
+   Compliance at compliance@syr.edu.").
 
 Settled: the preview's Browse and Risk and Reporting pages have the same
 one-line custom JavaScript as live (added December 11). The hypercare end
