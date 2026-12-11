@@ -1,8 +1,58 @@
 # Live deploy checklist (Option A)
 
-Follow in order, by hand. Tick each box; note the date and anything
-unexpected. Reasons are in `PROMOTION-PLAN.md` (section numbers in
-brackets).
+**Status: launched on live on Friday, December 11, 2026.** This file is
+now the record of the launch (the steps below, corrected to what was
+done) and the reference for a rollback or a second site. Reasons are in
+`PROMOTION-PLAN.md` (section numbers in brackets).
+
+## Launch record (December 11, 2026)
+
+What was done on live, and what was learned. Where a step below differs,
+this section and the corrected step say what actually happened.
+
+1. **Live runs on the older Power Pages data model** (the preview runs on
+   the enhanced one). The preview Header's administrators query
+   (`powerpagecomponent` tables) does not work on live. Live's **Header**
+   is `web-templates/header-live.liquid`: the same file except that query,
+   which joins `adx_webrole_contact` (on `contactid`) to `adx_webrole`
+   (on `adx_webroleid`), filtered on `adx_name` and
+   `adx_websiteid = website.id`. **Never paste the preview Header
+   (`header.liquid`) into live unchanged.** A test checks the two files
+   differ only in that query and their opening comment. The Footer is the
+   same on both sites.
+2. **CM Legacy:** live had no `cm-site.css` or `cm-site.js`. Only
+   `cm-matrix.css` moved, to `/cm-legacy/cm-matrix.css`, with site setting
+   `ComplianceMatrix/CssUrl` pointing at it. The Home-level `cm-matrix.css`
+   is in Draft; `cm-matrix.js` stays under Home.
+3. **Page templates:** each new page was created in Power Pages
+   Management (not Design Studio) on page template **CM Page**, whose web
+   template is live's own **Default studio template**. Live's **Default
+   studio template** page template now points at the standard **Default
+   studio template** web template (it pointed at `Home`, the redirect
+   script), so Access Denied, Page Not Found and Default Offline Page show
+   their content.
+4. **Browse and Risk and Reporting:** the Redirects for `/browse/` and
+   `/risk/` only catch the form without the slash. Each page's custom
+   JavaScript is one line, so the form with the slash also moves on:
+   - Browse: `window.location.replace("/browse/functions/");`
+   - Risk and Reporting: `window.location.replace("/risk/gaps/");`
+5. **The old `/compliance-matrix/` page:** Draft alone was not enough
+   (administrators still see Draft pages), and Deactivate gave a server
+   error. It was **renamed** to partial URL `compliance-matrix-retired`
+   and left in Draft. Redirects `/compliance-matrix/` and
+   `/compliance-matrix` use **Web Page = Home** with the Redirect URL
+   empty (an empty target with no Web Page gives an error).
+6. **Access:** the new pages' rules include **Authenticated Users**
+   (and Administrators); Risk Dashboard, Reports and Flagged Items are
+   Administrators only. The site agent is off (the bot is left as it is
+   in Copilot Studio). Microsoft Entra ID is the default sign-in provider
+   on live.
+7. **From now on:** change on the preview, check it there, then copy the
+   same file to live. The one exception is the Header: change
+   `header.liquid` and `header-live.liquid` together, and paste
+   `header-live.liquid` into live (plan section 10).
+
+---
 
 **Sites.** Live = **Syracuse Compliance Matrix**
 (syracuse-compliance-matrix.powerappsportals.com). Preview = **Compliance
@@ -295,8 +345,9 @@ on live, compare: keep live's if identical, otherwise ask.
   nothing to do. If one has been set since, set live's
   `Header/OutputCache/Enabled` and `Footer/OutputCache/Enabled` to the
   preview's values.
-- [ ] Web Templates > **Header** (Website = live): replace its Source
-  with the preview's `Header` Source. Keep the name.
+- [x] Web Templates > **Header** (Website = live): replace its Source
+  with **`web-templates/header-live.liquid`**, not the preview's Header
+  (Launch record 1). Keep the name.
 - [ ] **Footer** (Website = live): replace its Source with the preview's
   `Footer` Source. Keep the name.
 - [ ] Clear the cache.
@@ -350,8 +401,12 @@ these pages in Power Pages Management, not Design Studio.
   partial URL, parent and page template (none of them Default studio
   template), and the content page is published. Open the address: the
   page shows (it does not jump to the old app).
-- [ ] Redirects (Website = live): `/browse/` to `/browse/functions/`,
-  `/risk/` to `/risk/gaps/`.
+- [x] Redirects (Website = live): `/browse/` to `/browse/functions/`,
+  `/risk/` to `/risk/gaps/`. These caught only `/browse` and `/risk`
+  (no slash), so each page also has one line of custom JavaScript
+  (Launch record 4): Browse
+  `window.location.replace("/browse/functions/");`, Risk and Reporting
+  `window.location.replace("/risk/gaps/");`.
 - [ ] Menu: add the pages to the B3 navigation set in the preview's
   order. Leave existing links.
 - [ ] Clear the cache.
@@ -404,12 +459,15 @@ Note the time against each step.
   never Default studio template before L5, or a template that uses the
   `Home` web template). Edit code: paste in the page copy, JavaScript and
   CSS from live's CM Home Staging. Keep Home's permissions.
-- [ ] **L4. Old page `/compliance-matrix/`.**
+- [x] **L4. Old page `/compliance-matrix/`.** As done (Launch record 5):
   1. Web Pages > the `/compliance-matrix/` page: Publishing State =
-     **Draft**, on the English content page and on the root page. Do not
-     delete it.
+     **Draft**, and Partial URL renamed to **`compliance-matrix-retired`**,
+     on the English content page and on the root page. Draft alone left
+     the page visible to administrators; Deactivate gave a server error.
+     Do not delete it.
   2. Redirects > New (Website = live, Status Code 302, Inbound URL as
-     shown, Redirect URL `/`):
+     shown, **Web Page = Home**, Redirect URL left empty; an empty target
+     with no Web Page gives an error):
      - `/compliance-matrix/`
      - `/compliance-matrix`
   3. Clear the cache.
@@ -441,11 +499,12 @@ Note the time against each step.
   - [ ] `/risk/dashboard/` shows the Access Denied page with its message
     and the new header.
   - [ ] `/default-offline-page/` shows its content.
-- [ ] **L6. Permissions:** Browse, Compliance Functions, Deadlines,
+- [x] **L6. Permissions:** Browse, Compliance Functions, Deadlines,
   Directory, Risk and Reporting, Gap Tracker, Executive Team, Function
-  Detail, Definitions, Printable summary, Getting started: as on the
-  preview. Risk Dashboard, Reports, Flagged for Review: stay
-  Administrators.
+  Detail, Definitions, Printable summary, Getting started: rules include
+  **Authenticated Users** (and Administrators), as on the preview. Risk
+  Dashboard, Reports, Flagged Items: Administrators only. Microsoft Entra
+  ID is the default sign-in provider on live.
 - [ ] **L7. Menu:** order as on the preview; remove any old link to the
   app.
 - [ ] **L8.** Raise `ComplianceMatrix/AssetVersion` by one. Clear the
@@ -496,9 +555,9 @@ A = administrator, N = not. Note the time and result.
   1. Redirects: delete the ones L4 added (`/compliance-matrix/`,
      `/compliance-matrix`, and `/Compliance-Matrix/` if added). Do this
      first, so the address reaches the page again.
-  2. Web Pages > the `/compliance-matrix/` page: Publishing State back to
-     the B7 value (Published), on the root page and the English content
-     page.
+  2. Web Pages > the retired page (`compliance-matrix-retired`): Partial
+     URL back to `compliance-matrix`, Publishing State back to Published,
+     on the root page and the English content page.
   3. The `Home` web template and the pages in the B7 `Home` table need
      nothing: their script sends people to `/Compliance-Matrix/`, which
      is the old page again, as before launch.
@@ -536,7 +595,7 @@ the new web files and the new pages in place. The Home-level
   changed pages; run the batch's checks; add a deploy log line.
 - [ ] Monthly: download both sites into dated folders and compare [10.3].
 - [ ] Late February to end of March: freeze.
-- [ ] April: final backup, then retire the `/compliance-matrix/` page,
+- [ ] April: final backup, then retire the old page (now `compliance-matrix-retired`),
   CM Legacy and its `cm-matrix.css`, the setting
   `ComplianceMatrix/CssUrl`, the Draft Home-level `cm-matrix.css`,
   `cm-matrix.js` (under Home), the `Compliance Matrix` page template and

@@ -1,0 +1,165 @@
+{% comment %}
+  Header, LIVE site (Syracuse Compliance Matrix): the same as
+  header.liquid (the preview's Header) except for the administrators
+  query below. Live runs on the older (standard) Power Pages data model,
+  where web roles are adx_webrole records joined to contacts through
+  adx_webrole_contact; the preview runs on the enhanced data model
+  (powerpagecomponent). Never paste header.liquid into live unchanged.
+  A test checks that the two files differ only in this comment and that
+  query.
+
+  Paste: Power Pages Management > Web Templates > Header (website
+  Syracuse Compliance Matrix) > Source: this whole file. Websites >
+  Syracuse Compliance Matrix > Header Template = Header.
+  Do not use Design Studio's Edit site header: it rewrites this template.
+
+  On every page of the site it draws, in the Compliance Matrix's look:
+    - the fixed preview banner (site setting ComplianceMatrix/PreviewBanner;
+      shown unless it is exactly "off"; on live it is "off")
+    - the navy utility strip: Portal Home, Compliance Home Page, Policies,
+      Definitions, Report a Concern, the administrators' View as switch
+      (filled by the page's script), and your name with Sign out
+    - the white masthead with the Block S, and the main menu built from the
+      site's Main navigation (web link set "Default", the one Design
+      Studio's Pages workspace edits). A page with subpages becomes a
+      dropdown; Power Pages leaves out pages the viewer cannot open.
+    - the phone menu, from the same links
+  And it hands the page's script what it needs:
+    - #cm-config: who is signed in, administrator or not, the backend and
+      its site settings (the single-page template's data- attributes)
+    - #cm-site-links: the Main navigation links, for the quick search
+    - the tab icon, the Block S (web file cm-favicon.png under the CM
+      Assets page; the line after it moves it into the page's head)
+    - the stylesheet (web file cm-matrix.css under the CM Assets page, so
+      Power Pages does not add a second copy to the head, as it does for a
+      CSS web file under Home), cm-site.js, and an import map that adds
+      ?v={{ ComplianceMatrix/AssetVersion }} to the shared modules, so a
+      new upload is not served from a stale browser cache. Change that
+      setting after you change a web file.
+
+  None of this is a security boundary. What stops a read is the page's
+  access rule and the table permissions; on live, writes go through
+  live's table permissions and its ComplianceMatrix/Flow/* flows.
+{% endcomment %}{% assign cm_v = settings['ComplianceMatrix/AssetVersion'] | default: '1' %}{% assign cm_home = '/' %}{% assign cm_set = settings['ComplianceMatrix/SiteNavigation'] | default: 'Default' %}{% assign cm_nav = weblinks[cm_set] %}{% assign cm_path = request.path | downcase %}{% assign cm_admin_role = settings['ComplianceMatrix/AdminWebRole'] | default: 'Administrators' %}{% assign cm_is_admin = false %}{% if user %}{% for r in user.roles %}{% if r == cm_admin_role %}{% assign cm_is_admin = true %}{% endif %}{% endfor %}{% endif %}{% assign cm_banner = settings['ComplianceMatrix/PreviewBanner'] | default: 'on' %}
+<script type="importmap">{ "imports": { "/cm-vendor.js": "/cm-vendor.js?v={{ cm_v | url_escape }}", "/cm-core.js": "/cm-core.js?v={{ cm_v | url_escape }}", "/cm-ui.js": "/cm-ui.js?v={{ cm_v | url_escape }}" } }</script>
+<link rel="stylesheet" href="/cm-assets/cm-matrix.css?v={{ cm_v | url_escape }}">
+<link rel="icon" type="image/png" id="cm-favicon" href="/cm-assets/cm-favicon.png?v={{ cm_v | url_escape }}"><script>document.head.appendChild(document.getElementById("cm-favicon"));</script>
+<link rel="modulepreload" href="/cm-vendor.js?v={{ cm_v | url_escape }}">
+<link rel="modulepreload" href="/cm-core.js?v={{ cm_v | url_escape }}">
+<link rel="modulepreload" href="/cm-ui.js?v={{ cm_v | url_escape }}">
+{% unless cm_banner == 'off' %}<style>:root { --cm-banner-h: var(--s-6); }</style>
+<div class="cm-preview-banner" role="note">Preview site. Changes are not saved.</div>{% endunless %}
+{% if user %}{% comment %} administrators only: who holds the administrator web role on THIS site, for the View as preview. Both sites have a role with this name in the same environment, so the query is limited to this website. {% endcomment %}{% assign cm_admin_emails = '' %}{% if cm_is_admin %}{% fetchxml cm_admins %}
+<fetch distinct="true" top="500">
+  <entity name="contact">
+    <attribute name="emailaddress1" />
+    <link-entity name="adx_webrole_contact" from="contactid" to="contactid" intersect="true">
+      <link-entity name="adx_webrole" from="adx_webroleid" to="adx_webroleid">
+        <filter>
+          <condition attribute="adx_name" operator="eq" value="{{ cm_admin_role | escape }}" />
+          <condition attribute="adx_websiteid" operator="eq" value="{{ website.id | escape }}" />
+        </filter>
+      </link-entity>
+    </link-entity>
+  </entity>
+</fetch>
+{% endfetchxml %}{% assign cm_sep = '' %}{% capture cm_admin_emails %}[{% for c in cm_admins.results.entities %}{% if c.emailaddress1 %}{{ cm_sep }}"{{ c.emailaddress1 | replace: '"', '' }}"{% assign cm_sep = ',' %}{% endif %}{% endfor %}]{% endcapture %}{% endif %}
+<div id="cm-config" hidden
+  data-backend="{{ settings['ComplianceMatrix/Backend'] | default: 'dataverse' | escape }}"
+  data-user-email="{{ user.emailaddress1 | escape }}"
+  data-user-name="{{ user.fullname | escape }}"
+  data-user-id="{{ user.id | escape }}"
+  data-is-admin="{{ cm_is_admin }}"
+  data-admin-emails="{{ cm_admin_emails | escape }}"
+  data-administrators="{% if cm_is_admin %}{{ settings['ComplianceMatrix/Administrators'] | escape }}{% endif %}"
+  data-flow-read="{{ settings['ComplianceMatrix/Flow/Read'] | escape }}"
+  data-flow-write="{{ settings['ComplianceMatrix/Flow/Write'] | escape }}"
+  data-flow-admin-write="{{ settings['ComplianceMatrix/Flow/AdminWrite'] | escape }}"
+  data-flow-find-person="{{ settings['ComplianceMatrix/Flow/FindPerson'] | escape }}"
+  data-flow-action="{{ settings['ComplianceMatrix/Flow/Action'] | escape }}"
+  data-flow-calendar="{{ settings['ComplianceMatrix/Flow/Calendar'] | escape }}"
+  data-dataverse-sets="{{ settings['ComplianceMatrix/Dataverse/EntitySets'] | escape }}"
+  data-time-zone="{{ settings['ComplianceMatrix/TimeZone'] | default: 'America/New_York' | escape }}"
+  data-cache-minutes="{{ settings['ComplianceMatrix/CacheMinutes'] | default: '5' | escape }}"
+  data-compliance-home-url="{{ settings['ComplianceMatrix/ComplianceHomeUrl'] | default: 'https://finance.syr.edu/office-of-compliance/' | escape }}"
+  data-policies-url="{{ settings['ComplianceMatrix/PoliciesUrl'] | default: 'https://policies.syr.edu/policies/' | escape }}"
+  data-report-concern-url="{{ settings['ComplianceMatrix/ReportConcernUrl'] | default: 'https://finance.syr.edu/office-of-compliance/confidential-hotline/' | escape }}"
+  data-power-bi-url="{{ settings['ComplianceMatrix/PowerBIUrl'] | default: 'https://app.powerbi.com' | escape }}"
+  data-power-bi-embed-url="{{ settings['ComplianceMatrix/PowerBIEmbedUrl'] | escape }}"></div>
+{% comment %} Early data: start the matrix's Web API reads now, while the page and its scripts download; cm-core.js uses them (window.cmEarly) in place of its own first reads. Skipped when this browser tab has a fresh copy of the data (ComplianceMatrix/CacheMinutes), when ComplianceMatrix/Dataverse/EntitySets renames a table, and on the CM Portal Action form's pages (/cm-action/ and /cm-action-done/), which the page's script loads in a hidden frame to save an action, so saving does not start the reads again. The addresses must match cm-core.js (shellReadPaths); a test checks them. {% endcomment %}{% assign cm_backend = settings['ComplianceMatrix/Backend'] | default: 'dataverse' %}{% assign cm_sets = settings['ComplianceMatrix/Dataverse/EntitySets'] | default: '' %}{% assign cm_early = true %}{% if cm_path == '/cm-action/' or cm_path == '/cm-action' or cm_path == '/cm-action-done/' or cm_path == '/cm-action-done' %}{% assign cm_early = false %}{% endif %}{% if cm_backend == 'dataverse' and cm_sets == '' and cm_early %}
+<script>(function () {
+  try {
+    var mins = Number("{{ settings['ComplianceMatrix/CacheMinutes'] | default: '5' | escape }}"), who = "{{ user.id | escape }}";
+    var box = /^\{"backend":"dataverse","user":"([^"]*)","t":(\d+)/.exec((sessionStorage.getItem("cm-matrix-cache-v1") || "").slice(0, 300));
+    if (box && box[1] === who && mins > 0 && Date.now() - Number(box[2]) < mins * 60000) return;
+    var gone = JSON.parse(sessionStorage.getItem("cm-dv-missing-columns") || "[]");
+    var reads = [
+      "su_riskareas?$select=su_riskareaid,su_name,su_colorhex,su_sortorder",
+      "su_domains?$select=su_domainid,su_name,_su_riskarea_value",
+      "su_compliancedirectorys?$select=su_compliancedirectoryid,su_name,su_email,su_jobtitle,su_unit,su_phone,su_location,su_netid,su_active,_su_contact_value",
+      "su_compliancefunctions?$select=su_compliancefunctionid,su_name,su_functioncode,_su_riskarea_value,_su_domain_value,su_statute,su_citation,su_statuteurl,su_resourcelabel,su_resourceurl,su_risk,su_assessedrisk,su_lastreviewed,_su_executiveowner_value,_su_unitowner_value,_su_complianceowner_value" + (gone.indexOf("su_compliancefunction.su_governingbody") < 0 ? ",su_governingbody" : ""),
+      "su_functionownerships?$select=su_functionownershipid,_su_function_value,_su_person_value,su_role,su_subrole",
+      "su_compliancedeadlines?$select=su_compliancedeadlineid,su_name,_su_function_value,su_duedate,su_cadence,su_cadencetext,su_complete,su_completeddate,su_completedreason,su_notes,su_deadlinetype,su_narrative,su_reportingrequirement,_su_owner_value,_su_changedby_value,su_changedon",
+      "su_compliancegaps?$select=su_compliancegapid,su_name,su_gapcode,_su_function_value,su_severity,su_status,su_openeddate,su_closeddate,su_targetquarter,su_targetfy,su_note,su_closenote,_su_owner_value,su_responsibleunit,su_gapsource",
+      "su_functionflags?$select=su_functionflagid,_su_function_value,su_reason,su_status,_su_flaggedby_value,su_flaggedon,su_respondentemail",
+      "su_counselassignments?$select=su_counselassignmentid,_su_riskarea_value,_su_attorney_value,su_isdefault",
+      "su_functionlinks?$select=su_functionlinkid,su_name,_su_function_value,su_url,su_linktype,su_sortorder,su_source"
+    ];
+    var early = window.cmEarly = {};
+    reads.forEach(function (r) {
+      var u = "/_api/" + r;
+      early[u] = fetch(u, { headers: { Accept: "application/json", Prefer: "odata.maxpagesize=5000" }, credentials: "same-origin" });
+      early[u].catch(function () {});
+    });
+  } catch (e) { /* the page reads the data itself */ }
+})();</script>{% endif %}
+{% endif %}<template id="cm-site-links">{% if cm_nav %}{% for link in cm_nav.weblinks %}<a href="{{ link.url | escape }}"{% if link.open_in_new_window %} target="_blank"{% endif %}>{{ link.name | escape }}</a>{% endfor %}{% endif %}</template>
+{% comment %} icon paths, by page address (the same drawings as the single-page header) {% endcomment %}{% capture cm_svg_a %}<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{% endcapture %}{% capture cm_svg_b %}"/></svg>{% endcapture %}{% capture cm_svg_d %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{% endcapture %}{% capture cm_chev %}<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:.65" aria-hidden="true"><path d="M6 9.5 12 15.5l6-6"/></svg>{% endcapture %}
+<a class="cmh-skip" href="#mainContent">Skip to main content</a>
+<div class="util" id="cmh">
+  <div class="util-in">
+    <a href="/">Portal Home</a>
+    <a href="{{ settings['ComplianceMatrix/ComplianceHomeUrl'] | default: 'https://finance.syr.edu/office-of-compliance/' | escape }}" target="_blank" rel="noopener">Compliance Home Page</a>
+    <a href="{{ settings['ComplianceMatrix/PoliciesUrl'] | default: 'https://policies.syr.edu/policies/' | escape }}" target="_blank" rel="noopener">Policies</a>
+    <a href="/definitions/"{% if cm_path == '/definitions/' %} class="here" aria-current="page"{% endif %}>Definitions</a>
+    <a class="sp" href="{{ settings['ComplianceMatrix/ReportConcernUrl'] | default: 'https://finance.syr.edu/office-of-compliance/confidential-hotline/' | escape }}" target="_blank" rel="noopener">Report a Concern</a>
+    {% if cm_is_admin %}<span id="cm-viewas" class="cmh-slot"></span>{% endif %}
+    {% if user %}<span class="cmh-user" data-cmh-menu><button type="button" class="cmh-me" data-cmh-toggle="cmh-user-menu" aria-expanded="false" aria-controls="cmh-user-menu">{{ user.fullname | escape }}{{ cm_chev }}</button>
+      <span class="cmh-user-menu menu" id="cmh-user-menu" role="menu" hidden><span class="cmh-who"><b>{{ user.fullname | escape }}</b>{{ user.emailaddress1 | escape }}</span>
+        <a class="mi" role="menuitem" href="{{ settings['ComplianceMatrix/ProfileUrl'] | default: '/profile' | escape }}">Profile</a>
+        <a class="mi" role="menuitem" href="/Account/Login/LogOff?returnUrl=%2F">Sign out</a></span></span>
+    {% else %}<a href="/SignIn?returnUrl={{ request.path_and_query | url_escape }}" data-cm-signin="/SignIn">Sign in</a>{% endif %}
+  </div>
+</div>
+<header class="hdr" id="cmh-bar">
+  <div class="hdr-in">
+    <a class="lockup" href="{{ cm_home }}" title="Compliance Matrix home">
+      <img class="block-s" src="/cm-block-s.png" alt="" aria-hidden="true">
+      <span><span class="app">Syracuse University</span><span class="unit">Compliance Matrix</span></span>
+    </a>
+    <nav class="cm-nav" aria-label="Compliance Matrix">
+      {% comment %} Main navigation, as the live Matrix's menu: Home (the site's Home page, "/", drawn here whether or not Main navigation lists it), the Browse and Risk and Reporting dropdowns (pages with subpages), Executive Team. Home is on only on "/" (every page is under it). {% endcomment %}<a class="navbtn{% if cm_path == cm_home %} on{% endif %}" href="/"{% if cm_path == cm_home %} aria-current="page"{% endif %}>{{ cm_svg_a }}M3 10.5 12 3l9 7.5M5.5 9.5V20h13V9.5{{ cm_svg_b }}Home</a>{% if cm_nav %}{% for link in cm_nav.weblinks %}{% assign cm_url = link.url | downcase %}{% if cm_url != cm_home %}{% assign cm_on = false %}{% if cm_url == cm_home %}{% if cm_path == cm_home %}{% assign cm_on = true %}{% endif %}{% assign cm_label = 'Home' %}{% else %}{% if link.is_sitemap_current or link.is_sitemap_ancestor or cm_url == cm_path %}{% assign cm_on = true %}{% endif %}{% assign cm_label = link.name %}{% endif %}{% if cm_url == '/browse/' and cm_path == '/function/' %}{% assign cm_on = true %}{% endif %}{% case cm_url %}{% when '/' %}{% assign cm_ic = 'M3 10.5 12 3l9 7.5M5.5 9.5V20h13V9.5' %}{% assign cm_d = '' %}{% when '/browse/' %}{% assign cm_ic = 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z' %}{% assign cm_d = '' %}{% when '/risk/' %}{% assign cm_ic = 'M4 20V4M4 20h16M8 17V11M12.5 17V7M17 17v-4' %}{% assign cm_d = '' %}{% when '/executive-team/' %}{% assign cm_ic = 'M16.5 20v-1.5a3.5 3.5 0 0 0-3.5-3.5H7a3.5 3.5 0 0 0-3.5 3.5V20M10 11.5a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5M17 5.2a3.5 3.5 0 0 1 0 6.6M20.5 20v-1.5a3.4 3.4 0 0 0-2-3' %}{% assign cm_d = '' %}{% when '/browse/functions/' %}{% assign cm_ic = 'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01' %}{% assign cm_d = 'Every obligation, filter by risk area or domain' %}{% when '/browse/deadlines/' %}{% assign cm_ic = 'M4 6h16v15H4zM4 10h16M9 3v4M15 3v4' %}{% assign cm_d = 'Upcoming and recurring due dates' %}{% when '/browse/directory/' %}{% assign cm_ic = 'M16.5 20v-1.5a3.5 3.5 0 0 0-3.5-3.5H7a3.5 3.5 0 0 0-3.5 3.5V20M10 11.5a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5M17 5.2a3.5 3.5 0 0 1 0 6.6M20.5 20v-1.5a3.4 3.4 0 0 0-2-3' %}{% assign cm_d = 'Owners, titles, units, contacts' %}{% when '/risk/gaps/' %}{% assign cm_ic = 'M12 4 2.5 20.5h19zM12 10v4.5M12 17.5h.01' %}{% assign cm_d = 'Open gaps and closure workflow' %}{% when '/risk/dashboard/' %}{% assign cm_ic = 'M4 20V4M4 20h16M8 17V11M12.5 17V7M17 17v-4' %}{% assign cm_d = 'Heat map and risk rollups' %}{% when '/risk/reports/' %}{% assign cm_ic = 'M12 3 3 7.5l9 4.5 9-4.5zM3 12.5 12 17l9-4.5M3 17 12 21.5 21 17' %}{% assign cm_d = 'Power BI datasets and exports' %}{% when '/risk/flags/' %}{% assign cm_ic = 'M5 21V4h9l-1 3h6l-1.5 5H21l-2 5H5' %}{% assign cm_d = 'Functions flagged for compliance review' %}{% else %}{% assign cm_ic = '' %}{% assign cm_d = '' %}{% endcase %}
+      {% if link.weblinks.size > 0 %}<div class="cmh-dd" data-cmh-menu>
+        <button type="button" class="navbtn{% if cm_on %} on{% endif %}" data-cmh-toggle="cmh-p-{{ forloop.index }}" aria-expanded="false" aria-haspopup="menu" aria-controls="cmh-p-{{ forloop.index }}">{% if cm_ic != '' %}{{ cm_svg_a }}{{ cm_ic }}{{ cm_svg_b }}{% endif %}{{ cm_label | escape }}{{ cm_chev }}</button>
+        <div class="menu" id="cmh-p-{{ forloop.index }}" role="menu" hidden>
+          {% for kid in link.weblinks %}{% assign cm_k = kid.url | downcase %}{% case cm_k %}{% when '/' %}{% assign cm_ic = 'M3 10.5 12 3l9 7.5M5.5 9.5V20h13V9.5' %}{% assign cm_d = '' %}{% when '/browse/' %}{% assign cm_ic = 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z' %}{% assign cm_d = '' %}{% when '/risk/' %}{% assign cm_ic = 'M4 20V4M4 20h16M8 17V11M12.5 17V7M17 17v-4' %}{% assign cm_d = '' %}{% when '/executive-team/' %}{% assign cm_ic = 'M16.5 20v-1.5a3.5 3.5 0 0 0-3.5-3.5H7a3.5 3.5 0 0 0-3.5 3.5V20M10 11.5a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5M17 5.2a3.5 3.5 0 0 1 0 6.6M20.5 20v-1.5a3.4 3.4 0 0 0-2-3' %}{% assign cm_d = '' %}{% when '/browse/functions/' %}{% assign cm_ic = 'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01' %}{% assign cm_d = 'Every obligation, filter by risk area or domain' %}{% when '/browse/deadlines/' %}{% assign cm_ic = 'M4 6h16v15H4zM4 10h16M9 3v4M15 3v4' %}{% assign cm_d = 'Upcoming and recurring due dates' %}{% when '/browse/directory/' %}{% assign cm_ic = 'M16.5 20v-1.5a3.5 3.5 0 0 0-3.5-3.5H7a3.5 3.5 0 0 0-3.5 3.5V20M10 11.5a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5M17 5.2a3.5 3.5 0 0 1 0 6.6M20.5 20v-1.5a3.4 3.4 0 0 0-2-3' %}{% assign cm_d = 'Owners, titles, units, contacts' %}{% when '/risk/gaps/' %}{% assign cm_ic = 'M12 4 2.5 20.5h19zM12 10v4.5M12 17.5h.01' %}{% assign cm_d = 'Open gaps and closure workflow' %}{% when '/risk/dashboard/' %}{% assign cm_ic = 'M4 20V4M4 20h16M8 17V11M12.5 17V7M17 17v-4' %}{% assign cm_d = 'Heat map and risk rollups' %}{% when '/risk/reports/' %}{% assign cm_ic = 'M12 3 3 7.5l9 4.5 9-4.5zM3 12.5 12 17l9-4.5M3 17 12 21.5 21 17' %}{% assign cm_d = 'Power BI datasets and exports' %}{% when '/risk/flags/' %}{% assign cm_ic = 'M5 21V4h9l-1 3h6l-1.5 5H21l-2 5H5' %}{% assign cm_d = 'Functions flagged for compliance review' %}{% else %}{% assign cm_ic = '' %}{% assign cm_d = '' %}{% endcase %}{% if kid.description %}{% assign cm_d = kid.description %}{% endif %}
+          <a class="mi{% if kid.is_sitemap_current %} on{% endif %}" role="menuitem" href="{{ kid.url | escape }}"{% if kid.open_in_new_window %} target="_blank" rel="noopener"{% endif %}>{% if cm_ic != '' %}{{ cm_svg_a }}{{ cm_ic }}{{ cm_svg_b }}{% endif %}<span><span class="mi-t">{{ kid.name | escape }}</span>{% if cm_k == '/risk/gaps/' %}<span class="gapbadge" data-cm-badge="gaps" style="margin-left:var(--s-2)" hidden></span>{% endif %}{% if cm_d != '' %}<span class="mi-sub">{{ cm_d | escape }}</span>{% endif %}</span></a>{% endfor %}
+        </div>
+      </div>{% else %}<a class="navbtn{% if cm_on %} on{% endif %}" href="{{ link.url | escape }}"{% if cm_on %} aria-current="page"{% endif %}{% if link.open_in_new_window %} target="_blank" rel="noopener"{% endif %}>{% if cm_ic != '' %}{{ cm_svg_a }}{{ cm_ic }}{{ cm_svg_b }}{% endif %}{{ cm_label | escape }}</a>{% endif %}{% endif %}{% endfor %}{% endif %}
+    </nav>
+    <div class="hdr-right">
+      <button type="button" class="hdr-find" data-cmh-find aria-label="Search the matrix" title="Search the matrix (Ctrl K)">{{ cm_svg_a }}M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M20.5 20.5 16 16{{ cm_svg_b }}<span class="t">Search</span><kbd>Ctrl K</kbd></button>
+      <button type="button" class="hamb" id="cmh-hamb" aria-label="Menu" aria-expanded="false" aria-controls="cmh-drawer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="drawer" id="cmh-drawer" hidden>
+  {% comment %} the phone menu, as the live Matrix's: Home, each dropdown as a group, then More: the other top-level pages and Definitions {% endcomment %}<a class="di" href="/">{{ cm_svg_d }}M3 10.5 12 3l9 7.5M5.5 9.5V20h13V9.5{{ cm_svg_b }}Home</a>{% if cm_nav %}
+  {% for link in cm_nav.weblinks %}{% if link.weblinks.size > 0 %}<div class="dgrp">{{ link.name | escape }}</div>
+  {% for kid in link.weblinks %}{% assign cm_k = kid.url | downcase %}{% case cm_k %}{% when '/' %}{% assign cm_ic = 'M3 10.5 12 3l9 7.5M5.5 9.5V20h13V9.5' %}{% assign cm_d = '' %}{% when '/browse/' %}{% assign cm_ic = 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z' %}{% assign cm_d = '' %}{% when '/risk/' %}{% assign cm_ic = 'M4 20V4M4 20h16M8 17V11M12.5 17V7M17 17v-4' %}{% assign cm_d = '' %}{% when '/executive-team/' %}{% assign cm_ic = 'M16.5 20v-1.5a3.5 3.5 0 0 0-3.5-3.5H7a3.5 3.5 0 0 0-3.5 3.5V20M10 11.5a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5M17 5.2a3.5 3.5 0 0 1 0 6.6M20.5 20v-1.5a3.4 3.4 0 0 0-2-3' %}{% assign cm_d = '' %}{% when '/browse/functions/' %}{% assign cm_ic = 'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01' %}{% assign cm_d = 'Every obligation, filter by risk area or domain' %}{% when '/browse/deadlines/' %}{% assign cm_ic = 'M4 6h16v15H4zM4 10h16M9 3v4M15 3v4' %}{% assign cm_d = 'Upcoming and recurring due dates' %}{% when '/browse/directory/' %}{% assign cm_ic = 'M16.5 20v-1.5a3.5 3.5 0 0 0-3.5-3.5H7a3.5 3.5 0 0 0-3.5 3.5V20M10 11.5a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5M17 5.2a3.5 3.5 0 0 1 0 6.6M20.5 20v-1.5a3.4 3.4 0 0 0-2-3' %}{% assign cm_d = 'Owners, titles, units, contacts' %}{% when '/risk/gaps/' %}{% assign cm_ic = 'M12 4 2.5 20.5h19zM12 10v4.5M12 17.5h.01' %}{% assign cm_d = 'Open gaps and closure workflow' %}{% when '/risk/dashboard/' %}{% assign cm_ic = 'M4 20V4M4 20h16M8 17V11M12.5 17V7M17 17v-4' %}{% assign cm_d = 'Heat map and risk rollups' %}{% when '/risk/reports/' %}{% assign cm_ic = 'M12 3 3 7.5l9 4.5 9-4.5zM3 12.5 12 17l9-4.5M3 17 12 21.5 21 17' %}{% assign cm_d = 'Power BI datasets and exports' %}{% when '/risk/flags/' %}{% assign cm_ic = 'M5 21V4h9l-1 3h6l-1.5 5H21l-2 5H5' %}{% assign cm_d = 'Functions flagged for compliance review' %}{% else %}{% assign cm_ic = '' %}{% assign cm_d = '' %}{% endcase %}<a class="di" href="{{ kid.url | escape }}">{% if cm_ic != '' %}{{ cm_svg_d }}{{ cm_ic }}{{ cm_svg_b }}{% endif %}{{ kid.name | escape }}{% if cm_k == '/risk/gaps/' %}<span class="gapbadge" data-cm-badge="gaps" style="margin-left:var(--s-1)" hidden></span>{% endif %}</a>{% endfor %}
+  {% endif %}{% endfor %}{% endif %}
+  <div class="dgrp">More</div>
+  {% if cm_nav %}{% for link in cm_nav.weblinks %}{% assign cm_url = link.url | downcase %}{% if link.weblinks.size == 0 and cm_url != cm_home %}{% case cm_url %}{% when '/' %}{% assign cm_ic = 'M3 10.5 12 3l9 7.5M5.5 9.5V20h13V9.5' %}{% assign cm_d = '' %}{% when '/browse/' %}{% assign cm_ic = 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z' %}{% assign cm_d = '' %}{% when '/risk/' %}{% assign cm_ic = 'M4 20V4M4 20h16M8 17V11M12.5 17V7M17 17v-4' %}{% assign cm_d = '' %}{% when '/executive-team/' %}{% assign cm_ic = 'M16.5 20v-1.5a3.5 3.5 0 0 0-3.5-3.5H7a3.5 3.5 0 0 0-3.5 3.5V20M10 11.5a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5M17 5.2a3.5 3.5 0 0 1 0 6.6M20.5 20v-1.5a3.4 3.4 0 0 0-2-3' %}{% assign cm_d = '' %}{% when '/browse/functions/' %}{% assign cm_ic = 'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01' %}{% assign cm_d = 'Every obligation, filter by risk area or domain' %}{% when '/browse/deadlines/' %}{% assign cm_ic = 'M4 6h16v15H4zM4 10h16M9 3v4M15 3v4' %}{% assign cm_d = 'Upcoming and recurring due dates' %}{% when '/browse/directory/' %}{% assign cm_ic = 'M16.5 20v-1.5a3.5 3.5 0 0 0-3.5-3.5H7a3.5 3.5 0 0 0-3.5 3.5V20M10 11.5a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5M17 5.2a3.5 3.5 0 0 1 0 6.6M20.5 20v-1.5a3.4 3.4 0 0 0-2-3' %}{% assign cm_d = 'Owners, titles, units, contacts' %}{% when '/risk/gaps/' %}{% assign cm_ic = 'M12 4 2.5 20.5h19zM12 10v4.5M12 17.5h.01' %}{% assign cm_d = 'Open gaps and closure workflow' %}{% when '/risk/dashboard/' %}{% assign cm_ic = 'M4 20V4M4 20h16M8 17V11M12.5 17V7M17 17v-4' %}{% assign cm_d = 'Heat map and risk rollups' %}{% when '/risk/reports/' %}{% assign cm_ic = 'M12 3 3 7.5l9 4.5 9-4.5zM3 12.5 12 17l9-4.5M3 17 12 21.5 21 17' %}{% assign cm_d = 'Power BI datasets and exports' %}{% when '/risk/flags/' %}{% assign cm_ic = 'M5 21V4h9l-1 3h6l-1.5 5H21l-2 5H5' %}{% assign cm_d = 'Functions flagged for compliance review' %}{% else %}{% assign cm_ic = '' %}{% assign cm_d = '' %}{% endcase %}<a class="di" href="{{ link.url | escape }}"{% if link.open_in_new_window %} target="_blank" rel="noopener"{% endif %}>{% if cm_ic != '' %}{{ cm_svg_d }}{{ cm_ic }}{{ cm_svg_b }}{% endif %}{{ link.name | escape }}</a>
+  {% endif %}{% endfor %}{% endif %}<a class="di" href="/definitions/">{{ cm_svg_d }}M4 5.5A2 2 0 0 1 6 4h13v16H6a2 2 0 0 0-2 2zM19 16.5H6{{ cm_svg_b }}Definitions</a>
+</div>
+<script src="/cm-site.js?v={{ cm_v | url_escape }}" defer></script>

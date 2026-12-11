@@ -1,9 +1,26 @@
 # Compliance Matrix: plan for launching the new pages on the live site (Option A)
 
-**Status:** draft for review with the CFO's office. Writing this plan
-changes nothing on either site. Ben carries out each step by hand, from
-`LIVE-DEPLOY-CHECKLIST.md`; nothing is changed on the live site by any
-automated tool.
+**Status: launched on live on Friday, December 11, 2026**, by Ben, by
+hand, from `LIVE-DEPLOY-CHECKLIST.md`. Sections 1 to 9 are the plan as
+written before launch; the checklist's "Launch record" says what was
+actually done and learned, and section 10 is the workflow from now on.
+Nothing is changed on the live site by any automated tool.
+
+**What launch day changed from this plan** (details in the checklist's
+Launch record):
+
+- Live runs on the **older Power Pages data model**, so live's Header is
+  `web-templates/header-live.liquid` (the administrators query uses
+  `adx_webrole` and `adx_webrole_contact`), not the preview's Header.
+- Only `cm-matrix.css` moved to CM Legacy (live had no `cm-site.*`).
+- The new pages were created in Power Pages Management on page template
+  CM Page; live's Default studio template now uses the standard web
+  template.
+- `/browse/` and `/risk/` also need one line of custom JavaScript each,
+  because the Redirects catch only the form without the slash.
+- The old page was renamed to `compliance-matrix-retired` (Draft), and
+  the `/compliance-matrix` redirects use Web Page = Home.
+- Launch was on December 11, before the planned January date.
 
 **Decision made:** Option A. The new pages are rebuilt on the live site.
 The preview site stays as the permanent testing ground: read-only,
@@ -531,6 +548,12 @@ This section is the basis for the handoff guide.
 3. **Live:** the same files, copied **from the preview** (Edit code for
    page code; download and upload for web files; the template Source),
    so live gets exactly what was tested, including any hand edits.
+   **Except the Header:** live runs on the older Power Pages data model,
+   so a Header change is made in both `web-templates/header.liquid`
+   (preview) and `web-templates/header-live.liquid` (live), and live gets
+   `header-live.liquid`. Never paste the preview Header into live
+   unchanged: its administrators query reads tables live does not have.
+   A test fails if the two files differ anywhere but that query.
 4. **Live finish:** raise `ComplianceMatrix/AssetVersion` by one if a web
    file changed, clear the cache, open the changed pages once (warm-up),
    run the batch's checks.
@@ -551,13 +574,20 @@ same day and send it for the repo, so the three stay the same.
 | `ComplianceMatrix/Flow/DirectoryCreate` | absent | present (one copy) |
 | CM Portal Action form, cloud flows on the site | none | live's |
 | Access list | testers | live's |
-| Header and Footer template names | `Header`, `Footer` (built-in) | the names on live's website record (same Source) |
+| Power Pages data model | enhanced (`powerpagecomponent`) | older (`adx_` tables) |
+| Header template Source | `web-templates/header.liquid` | `web-templates/header-live.liquid` (same, except the administrators query) |
+| Footer template Source | `web-templates/footer.liquid` | the same |
+| Page template of the new pages | Default studio template | CM Page (live's Default studio template web template) |
+| Old app records | none | `compliance-matrix-retired` (Draft), CM Legacy, `ComplianceMatrix/CssUrl`, `cm-matrix.js` (until April) |
+| Default sign-in provider | as set on the preview | Microsoft Entra ID |
 | `ComplianceMatrix/AssetVersion` | its own number | its own number |
 | Power BI and link settings | defaults | live's |
 | Site agent | off | off |
 
-Everything else (page code, web files, template Source, page addresses,
-page permissions, Web API settings, `CacheMinutes`) is kept the same.
+Everything else (page code, web files, the Footer Source, page
+addresses, page permissions, Web API settings, `CacheMinutes`) is kept
+the same. That includes the one-line custom JavaScript on Browse and Risk
+and Reporting, if the preview needs it too (section 12).
 
 ### 10.3 Keeping them in step
 
@@ -579,15 +609,12 @@ page permissions, Web API settings, `CacheMinutes`) is kept the same.
 
 | When | What |
 |---|---|
-| Weeks of Dec 7 and Dec 14 | Review this plan with the CFO's office. Decide D1 to D4. Confirm the SharePoint dataflows are off. Ben sends the preview files he has edited by hand, so the repo matches the preview. |
-| Winter break | No changes on either site. |
-| Week of Jan 4 | Backup (section 4). Staging part 1: settings (PreviewBanner first), CM Legacy, web files, then the new header and footer. Check the old app is unchanged for everyone, and look at the pages in section 5.2. |
-| Week of Jan 11 | Staging part 2: the pages. Administrators test on live (D4 function). Go or no-go meeting on Thursday, January 14. |
-| **Launch: Tuesday, January 19**, early morning | Section 8. Announce. |
-| Launch to mid-February | Hypercare: daily check of flow runs and reported issues. Rollback possible. |
-| Mid-February | Rollback window closes. Redirects to 301. |
+| December 10 | Live backup (`LiveBackup-2026-12-10`) and checks B1 to B8. |
+| **Launch: Friday, December 11** (done) | Staging and launch on live; see the checklist's Launch record. The plan had January 19. |
+| Launch to mid-January (proposed) | Hypercare: daily check of flow runs and reported issues, including over winter break. Rollback possible (checklist section R). |
+| Mid-January (proposed) | Rollback window closes. Redirects to 301. |
 | Late February to end of March | **Freeze for the March assessment cycle:** no site changes except urgent fixes agreed with the CFO's office. |
-| April | Retire the old app's records (after a final backup): the `/compliance-matrix/` page, CM Legacy and its `cm-matrix.css`, the setting `ComplianceMatrix/CssUrl`, the Draft Home-level `cm-matrix.css`, `cm-matrix.js` (under Home), the `Compliance Matrix` page template and web template, `CM Sign In` if live has it, the `Home` web template (once nothing uses it), and `deploy-cm.ps1`. Retire the old canvas app (Compliance Matrix 2.0), or leave it read-only with a banner. |
+| April | Retire the old app's records (after a final backup): the old page (now `compliance-matrix-retired`), CM Legacy and its `cm-matrix.css`, the setting `ComplianceMatrix/CssUrl`, the Draft Home-level `cm-matrix.css`, `cm-matrix.js` (under Home), the `Compliance Matrix` page template and web template, `CM Sign In` if live has it, the `Home` web template (once nothing uses it), and `deploy-cm.ps1`. Retire the old canvas app (Compliance Matrix 2.0), or leave it read-only with a banner. |
 
 ---
 
@@ -598,8 +625,16 @@ page permissions, Web API settings, `CacheMinutes`) is kept the same.
    Compliance Functions' custom CSS; the contact line in Getting
    started's page copy. Any others? Live is copied from the preview, so
    they carry over, but the repo needs them too.
+2. **Browse and Risk and Reporting on the preview:** open `/browse/` and
+   `/risk/` (with the slash) on the preview. If either shows its empty
+   page instead of moving on, add the same one line of custom JavaScript
+   as live (Browse `window.location.replace("/browse/functions/");`, Risk
+   and Reporting `window.location.replace("/risk/gaps/");`), so the two
+   sites stay the same.
+3. **Hypercare end date:** confirm mid-January for closing the rollback
+   window and changing the redirects to 301.
 
-Settled: live has the site agent on, with an unused bot (off on launch
+Settled before launch: live had the site agent on, with an unused bot (off on launch
 day; the bot left as it is). The preview's Default studio template page template uses the
 standard Default studio template web template, and live's copy of that
 web template has the same Source, so CM Page uses it. Live's Default studio

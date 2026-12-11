@@ -404,6 +404,8 @@ The Matrix's header and footer live in the site's built-in **Header** and
    `web-templates/header.liquid`. Save.
 2. Web Templates > **Footer**: replace Source with
    `web-templates/footer.liquid`. Save.
+   (Preview site only. Live's Header is `web-templates/header-live.liquid`;
+   see "The live site" in the handoff guide.)
 3. Websites > Compliance Matrix Preview: **Header Template** = Header,
    **Footer Template** = Footer. Save.
 4. Design Studio > **Sync**, or `/_services/about` > Clear cache.
@@ -523,8 +525,14 @@ anyone who opens `/browse/` to Compliance Functions.
 3. Open `/browse/` and `/browse` (without the slash). Microsoft notes that
    a redirect may match only one of the two. If one still shows the empty
    Browse page, add a second Redirect with that form as its Inbound URL.
-   If neither redirects while the Browse page exists, tell me: the
-   fallback is one line of JavaScript in the Browse page.
+   If neither redirects while the Browse page exists, use the fallback:
+   one line in the Browse page's custom JavaScript,
+   `window.location.replace("/browse/functions/");` (and for Risk and
+   Reporting, `window.location.replace("/risk/gaps/");`). **On live, the
+   Redirects caught only the form without the slash, so both pages have
+   this line there** (LIVE-DEPLOY-CHECKLIST, Launch record 4). Check the
+   preview the same way, and add the line there too if needed, so the two
+   sites match.
 
 ### 5b. Compliance Functions (`/browse/functions/`)
 
@@ -723,9 +731,11 @@ marker and the site's default Access Denied page as they are.
 
 ## Promotion notes: flows and their site settings
 
-The plan for launching the new pages on the live site (Option A: backup,
-staging, launch day, rollback and timeline) is in `PROMOTION-PLAN.md`, and
-the hand checklist is `LIVE-DEPLOY-CHECKLIST.md`.
+**The new pages launched on live on December 11, 2026** (Option A).
+`LIVE-DEPLOY-CHECKLIST.md` starts with the Launch record: what was done on
+live and what was learned. `PROMOTION-PLAN.md` holds the plan, the
+rollback, the differences between the two sites and the workflow from now
+on (its section 10).
 
 The preview's code calls each flow exactly as live does: the same site
 setting, the same request and the same answer. `portal/test/flow-parity.test.mjs`
@@ -1206,9 +1216,42 @@ that need sign-off before live are marked.
 - After editing a web file, raise `ComplianceMatrix/AssetVersion` by one
   and clear the cache (`/_services/about` > Clear cache), so browsers and
   the site fetch the new file.
-- Risk Dashboard, Reports and Flagged for Review are restricted pages on
-  the preview. This differs from live's current menu and needs sign-off
-  before it goes to live.
+- Risk Dashboard, Reports and Flagged for Review are restricted to
+  Administrators, on the preview and (since December 11) on live. The
+  other new pages' rules include Authenticated Users.
+
+### The live site (since December 11, 2026)
+
+- **Change the preview first.** Make the change on the preview, check it
+  there, then copy the same file to live (Edit code for page code;
+  download and upload for web files; the template Source). Raise
+  `ComplianceMatrix/AssetVersion` on live too if a web file changed, and
+  clear live's cache.
+- **Never paste the preview Header into live unchanged.** Live runs on the
+  older Power Pages data model, so its Header is
+  `web-templates/header-live.liquid`: the same as `header.liquid` except
+  the administrators query, which joins `adx_webrole_contact` (on
+  `contactid`) to `adx_webrole` (on `adx_webroleid`), filtered on
+  `adx_name` and `adx_websiteid = website.id`. A Header change goes into
+  both files; paste `header-live.liquid` into live's Header.
+  `portal/test/header-live.test.mjs` fails if the two drift apart. The
+  Footer is the same on both sites.
+- **New pages on live:** create them in Power Pages Management, on page
+  template **CM Page** (web template: live's Default studio template), and
+  set the Partial URL on the page and its English localized content
+  record. Live's Default studio template page template now uses the
+  standard web template too (it pointed at `Home`, a redirect script to
+  the old app).
+- **Live's settings differ on purpose:** `ComplianceMatrix/PreviewBanner`
+  is `off`; the flow settings, write permissions and the CM Portal Action
+  form are live's; Microsoft Entra ID is the default sign-in provider; the
+  site agent is off. The full list is in `PROMOTION-PLAN.md`, section
+  10.2.
+- **The old app's records stay until April:** the old page (partial URL
+  `compliance-matrix-retired`, Draft), CM Legacy with `cm-matrix.css`
+  (read through `ComplianceMatrix/CssUrl`), `cm-matrix.js`, and the
+  `Compliance Matrix` page template. Do not run `deploy-cm.ps1` against
+  live.
 
 ## Changing a file later
 
