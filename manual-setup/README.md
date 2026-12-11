@@ -530,9 +530,9 @@ anyone who opens `/browse/` to Compliance Functions.
    `window.location.replace("/browse/functions/");` (and for Risk and
    Reporting, `window.location.replace("/risk/gaps/");`). **On live, the
    Redirects caught only the form without the slash, so both pages have
-   this line there** (LIVE-DEPLOY-CHECKLIST, Launch record 4). Check the
-   preview the same way, and add the line there too if needed, so the two
-   sites match.
+   this line there** (LIVE-DEPLOY-CHECKLIST, Launch record 4). On the
+   preview, `/browse/` and `/risk/` with the slash move on correctly
+   (checked December 11).
 
 ### 5b. Compliance Functions (`/browse/functions/`)
 

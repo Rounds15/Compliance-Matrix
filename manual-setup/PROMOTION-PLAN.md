@@ -586,8 +586,9 @@ same day and send it for the repo, so the three stay the same.
 
 Everything else (page code, web files, the Footer Source, page
 addresses, page permissions, Web API settings, `CacheMinutes`) is kept
-the same. That includes the one-line custom JavaScript on Browse and Risk
-and Reporting, if the preview needs it too (section 12).
+the same. Browse and Risk and Reporting move on to Compliance Functions and Gap
+Tracker on both sites, with or without the slash (checked on the preview
+December 11).
 
 ### 10.3 Keeping them in step
 
@@ -625,16 +626,11 @@ and Reporting, if the preview needs it too (section 12).
    Compliance Functions' custom CSS; the contact line in Getting
    started's page copy. Any others? Live is copied from the preview, so
    they carry over, but the repo needs them too.
-2. **Browse and Risk and Reporting on the preview:** open `/browse/` and
-   `/risk/` (with the slash) on the preview. If either shows its empty
-   page instead of moving on, add the same one line of custom JavaScript
-   as live (Browse `window.location.replace("/browse/functions/");`, Risk
-   and Reporting `window.location.replace("/risk/gaps/");`), so the two
-   sites stay the same.
-3. **Hypercare end date:** confirm mid-January for closing the rollback
+2. **Hypercare end date:** confirm mid-January for closing the rollback
    window and changing the redirects to 301.
 
-Settled before launch: live had the site agent on, with an unused bot (off on launch
+Settled: on the preview, `/browse/` and `/risk/` (with the slash) move on
+correctly (checked December 11). Before launch: live had the site agent on, with an unused bot (off on launch
 day; the bot left as it is). The preview's Default studio template page template uses the
 standard Default studio template web template, and live's copy of that
 web template has the same Source, so CM Page uses it. Live's Default studio
