@@ -101,10 +101,9 @@ Rollback points it back at `Home`.
 
 ## P. Prepare (week of December 14)
 
-- [ ] **P1.** Send any preview files you have edited by hand. Known: the
-  merged rules in `cm-matrix.css`; the `#cm-fn-rail` rule in Compliance
-  Functions' custom CSS; the Getting started contact line.
-  Others: ______________________
+- [x] **P1.** Preview hand edits: done December 11. The `cm-matrix.css`
+  rules and the `#cm-fn-rail` rule are in the repo; the Getting started
+  contact line is unchanged and matches the repo. No others.
 - [ ] **P2.** Freeze the preview from S1 to launch (fixes only, copied to
   live the same day).
 - [ ] **P3.** SharePoint dataflows are off (Power Apps > Dataflows).

@@ -622,22 +622,27 @@ the slash.
 
 ## 12. Open items for Ben
 
-1. **Hand edits on the preview** (confirmed by Ben on December 11: no
-   others). The merged `.util`, `.lockup .unit` and font rules in
-   `cm-matrix.css` and the `#cm-fn-rail` rule in Compliance Functions'
-   custom CSS are already in the repo. **Still to copy into the repo:**
-   the Getting started contact line, as it reads on the site (the repo's
-   `pages/getting-started/page-copy.html` still has "Email the Office of
-   Compliance at compliance@syr.edu.").
+**None: closed December 11, 2026.**
 
-Settled: the preview's Browse and Risk and Reporting pages have the same
-one-line custom JavaScript as live (added December 11). The hypercare end
-is mid-January (confirmed). Before launch: live had the site agent on, with an unused bot (off on launch
-day; the bot left as it is). The preview's Default studio template page template uses the
-standard Default studio template web template, and live's copy of that
-web template has the same Source, so CM Page uses it. Live's Default studio
-template page template uses the `Home` web template
-(section 6.5: CM Page from staging, repointed on launch day).
-`/compliance-matrix/` is a web page (Draft plus redirects on
-launch day). The action form pages skip the header's early data reads
-(header batch 13, deployed to the preview before staging).
+Settled:
+
+- **Hand edits on the preview:** the repo matches the preview. The merged
+  `.util`, `.lockup .unit` and font rules in `cm-matrix.css` and the
+  `#cm-fn-rail` rule in Compliance Functions' custom CSS are in the repo.
+  The Getting started contact line on the site is unchanged and matches
+  the repo ("Email the Office of Compliance at compliance@syr.edu", with a
+  mailto link). Ben confirmed there are no other hand edits.
+- **Browse and Risk and Reporting:** both sites have the same one-line
+  custom JavaScript (`pages/browse/custom.js`,
+  `pages/risk-and-reporting/custom.js`).
+- **Hypercare:** ends mid-January (confirmed), when the two
+  `/compliance-matrix` redirects change to 301.
+- **Site agent:** off on live since launch; the bot is left as it is in
+  Copilot Studio.
+- **Page templates:** the new pages use CM Page (live's Default studio
+  template web template), and live's Default studio template page
+  template uses the standard web template again (section 6.5).
+- **The old `/compliance-matrix/` page:** renamed to
+  `compliance-matrix-retired` (Draft), with redirects to Home.
+- **The action form pages** skip the header's early data reads (header
+  batch 13).
